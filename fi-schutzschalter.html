@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="fi-schutzschalter|sim|0b4b8c377111">
+<meta name="hfs-app" content="fi-schutzschalter|sim|59bd3e63554b">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="FI-Schutzschalter im Sch">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -18,7 +18,7 @@
 :root{
   --bg:#E8EBE6; --surface:#F6F7F4; --raised:#FFFFFF; --ink:#1B211F; --muted:#56615C; --line:#C8CFC9;
   --accent:#0F5F8A; --accent-ink:#FFFFFF; --accent-soft:#D6E7F1;
-  --pL:#A9561B; --pN:#2463B3; --fault:#C42B22; --fault-soft:#F7DEDB; --test:#7340AE; --test-soft:#ECE2F6; --flux:#B0287A; --ok:#26734A; --off:#8A5A00;
+  --pL:#E0574C; --pN:#EF9A94; --fault:#C42B22; --fault-soft:#F7DEDB; --test:#A0153E; --test-soft:#F8E1E8; --flux:#B0287A; --ok:#26734A; --off:#8A5A00;
   --stage-a:#F3F4F0; --stage-b:#CDD4CC; --tag-bg:rgba(255,255,255,.9); --tag-ink:#1B211F; --shadow:0 1px 2px rgba(20,30,25,.08),0 6px 18px rgba(20,30,25,.06);
   --f-display:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
   --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -27,13 +27,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1311; --surface:#161B19; --raised:#1D2320; --ink:#E3E8E4; --muted:#9AA59F; --line:#2D3632;
   --accent:#62B4E0; --accent-ink:#04202F; --accent-soft:#16303F;
-  --pL:#F0A050; --pN:#6FA8F0; --fault:#FF6B62; --fault-soft:#3D1D1B; --test:#C29BFF; --test-soft:#2A2040; --flux:#F27AC0; --ok:#6FCB95; --off:#E2B24A;
+  --pL:#FF8A80; --pN:#FFC9C4; --fault:#FF6B62; --fault-soft:#3D1D1B; --test:#FF6F9A; --test-soft:#3A1824; --flux:#F27AC0; --ok:#6FCB95; --off:#E2B24A;
   --stage-a:#252C29; --stage-b:#0B0E0D; --tag-bg:rgba(22,27,25,.88); --tag-ink:#E3E8E4; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.3);
   color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0F1311; --surface:#161B19; --raised:#1D2320; --ink:#E3E8E4; --muted:#9AA59F; --line:#2D3632;
   --accent:#62B4E0; --accent-ink:#04202F; --accent-soft:#16303F;
-  --pL:#F0A050; --pN:#6FA8F0; --fault:#FF6B62; --fault-soft:#3D1D1B; --test:#C29BFF; --test-soft:#2A2040; --flux:#F27AC0; --ok:#6FCB95; --off:#E2B24A;
+  --pL:#FF8A80; --pN:#FFC9C4; --fault:#FF6B62; --fault-soft:#3D1D1B; --test:#FF6F9A; --test-soft:#3A1824; --flux:#F27AC0; --ok:#6FCB95; --off:#E2B24A;
   --stage-a:#252C29; --stage-b:#0B0E0D; --tag-bg:rgba(22,27,25,.88); --tag-ink:#E3E8E4; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.3);
   color-scheme:dark }
 *{box-sizing:border-box}
@@ -598,11 +598,11 @@ const sparks=[ZL,ZN].map(z=>({z,core:add3(new THREE.Mesh(new THREE.BufferGeometr
 /* --- Teilchen: Stromfluss, Prüfstrom, Sekundärstrom, Fluss --- */
 function particles(n,r,color,geo){const g=geo||new THREE.SphereGeometry(r,10,8);const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true});
   const m=add3(new THREE.InstancedMesh(g,mat,n));m.raycast=()=>{};const c=new THREE.Color(color);for(let i=0;i<n;i++)m.setColorAt(i,c);m.instanceColor.needsUpdate=true;m.userData={off:0,base:c};return m}
-const pL=particles(96,.55,0xFFB13B),pN=particles(96,.55,0x4FA8FF),pT=particles(40,.45,0xB57BFF),pS=particles(44,.38,0x5CE07A),pM=particles(16,.42,0xFF6A4D);
+const pL=particles(96,.55,0xFF8A80),pN=particles(96,.55,0xFFC9C4),pT=particles(40,.45,0xC2185B),pS=particles(44,.38,0xFF5A4E),pM=particles(16,.42,0xFF6A4D);
 const coneG=new THREE.ConeGeometry(.75,2,10);
 const fxL=particles(9,0,0xFFB13B,coneG),fxN=particles(9,0,0x4FA8FF,coneG),fxD=particles(9,0,0xE040A0,new THREE.ConeGeometry(1.05,2.6,12));
 const dummy=new THREE.Object3D(),UP=V3(0,1,0);
-const cRed=new THREE.Color(0xFF3B30);
+const cRed=new THREE.Color(0xE00000);
 function runAlong(m,pts,dist,vis,scale=1,colorFn){m.visible=vis>.02;if(!m.visible)return;
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));const tot=cum[cum.length-1];if(!tot)return;
   m.userData.off=((m.userData.off+dist)%tot+tot)%tot;const n=m.count,sp=tot/n;const arr=[];for(let i=0;i<n;i++)arr.push([((m.userData.off+i*sp)%tot),i]);arr.sort((a,b)=>a[0]-b[0]);
@@ -710,7 +710,7 @@ const netAmp=mA=>mA<=0?0:clamp(.25+.75*Math.log10(mA/5)/Math.log10(30),.2,1);
 function stWandler(mA,cam,real,extra){return {title:'Summenstromwandler erkennt die Differenz',
   text:`Außen- und Neutralleiter laufen beide durch den Ringkern. Ihre Magnetfelder (orange und blau) sind normalerweise gleich groß und heben sich auf. Jetzt fließen im Außenleiter ${mA} mA mehr als im Neutralleiter zurückkommen. Im Kern bleibt ein Restfluss übrig (violette Pfeile).${extra||''}`,
   dur:4.2,real,cam,update(u){S.net=lerp(0,netAmp(mA),ease(u))}}}
-function stSek(mA,real){return {title:'Sekundärwicklung liefert den Auslösestrom',text:'Weil Wechselstrom fließt, ändert sich der Restfluss ständig. Dadurch wird in der Sekundärwicklung eine Spannung induziert. Sie treibt einen kleinen Strom (grün) durch die Spule des Auslöserelais.',
+function stSek(mA,real){return {title:'Sekundärwicklung liefert den Auslösestrom',text:'Weil Wechselstrom fließt, ändert sich der Restfluss ständig. Dadurch wird in der Sekundärwicklung eine Spannung induziert. Sie treibt einen kleinen Strom (rot) durch die Spule des Auslöserelais.',
   dur:3.6,real,cam:'relais',update(u){S.sec=lerp(0,netAmp(mA),ease(u))}}}
 function stAnker(real){return {title:'Haltemagnet wird geschwächt, der Anker fällt ab',text:'Im Relais hält ein Dauermagnet den Anker gegen die Kraft der Abreißfeder fest (rote Feldlinien). Das Feld der Spule wirkt dem Dauermagneten entgegen. Die Haltekraft reicht nicht mehr, die Feder reißt den Anker los. Er stößt gegen die Auslösebrücke.',
   dur:3,real,cam:'relais',update(u){S.holdF=lerp(1,.3,ease(clamp(u/.45)));S.arm=eIn(clamp((u-.4)/.6));S.k=klFromTrip()}}}
@@ -734,7 +734,7 @@ function scOff(){return [{title:'Ausschalten von Hand',text:'Der Knebel geht auf
   dur:1.8,enter(){this.p0=S.phi},update(u){S.phi=lerp(this.p0,PHI_OFF,ease(u));if(S.c>.4&&u<.6){S.spark=Math.sin(Math.PI*clamp((u-.15)/.45))*.6;S.flowVis=Math.max(0,S.flowVis-.1)}else if(u>=.6){S.spark=0;S.Ifac=0;S.flowVis=0}}}]}
 
 function scFault(mA,free){const R=RTIME[mA];
-  const first={title:'Isolationsfehler im Gerät',text:`Im Gerät berührt der Außenleiter das Metallgehäuse (Körperschluss), der Schutzleiter ist unterbrochen. Eine Person fasst das Gehäuse an. Ein Fehlerstrom von ${mA} mA fließt durch den Körper zur Erde. Er kehrt nicht über den Neutralleiter zurück (rote Teilchen im Außenleiter).`,
+  const first={title:'Isolationsfehler im Gerät',text:`Im Gerät berührt der Außenleiter das Metallgehäuse (Körperschluss), der Schutzleiter ist unterbrochen. Eine Person fasst das Gehäuse an. Ein Fehlerstrom von ${mA} mA fließt durch den Körper zur Erde. Er kehrt nicht über den Neutralleiter zurück (kräftig rote Teilchen im Außenleiter).`,
     dur:4,real:R?[0,R[0]]:[0,.02],cam:free?'schloss':'gesamt',enter(){S.scene='person'},update(u){S.faultOn=ease(u);S.Id=mA*ease(u)}};
   if(!R){return [first,stWandler(mA,'wandler',[.02,.05]),stSek(mA,[.05,.1]),
     {title:'Haltekraft reicht noch aus',text:'Das Spulenfeld schwächt den Dauermagneten nur wenig. Die Haltekraft bleibt größer als die Federkraft, der Anker bleibt angezogen. 10 mA liegen unter 0,5 · IΔn = 15 mA. In diesem Bereich darf der RCD nicht auslösen.',
@@ -747,7 +747,7 @@ function scFault(mA,free){const R=RTIME[mA];
     ...(S.hold?[holdStep()]:[]),
     stReset('Knebel auf 0, Anker wird zurückgestellt','Der Knebel springt in Stellung 0, das Schaltschloss rastet wieder ein. Dabei drückt ein Rückstellhebel den Anker wieder an den Dauermagneten. Der RCD ist wieder einschaltbereit.',[R[5],R[5]+.2])]}
 function scTest(){const R=RTIME[70];return [
-  {title:'Prüftaste T wird gedrückt',text:'Die Taste schließt einen Prüfstromkreis: vom Außenleiter hinter dem Wandler über den Prüfwiderstand (etwa 3,3 kΩ) zum Neutralleiter vor dem Wandler. Der Prüfstrom von etwa 70 mA fließt durch den Wandler hin, aber nicht zurück (violett).',
+  {title:'Prüftaste T wird gedrückt',text:'Die Taste schließt einen Prüfstromkreis: vom Außenleiter hinter dem Wandler über den Prüfwiderstand (etwa 3,3 kΩ) zum Neutralleiter vor dem Wandler. Der Prüfstrom von etwa 70 mA fließt durch den Wandler hin, aber nicht zurück (karminrot).',
     dur:3.6,real:[0,R[0]],cam:'pruef',enter(){S.scene='test'},update(u){S.btn=ease(clamp(u/.4));if(u>.4){const f=ease((u-.4)/.6);S.testI=f;S.Id=70*f;S.faultOn=f}}},
   stWandler(70,'wandler',[R[0],R[1]],' Für den Wandler sieht der Prüfstrom genauso aus wie ein echter Fehlerstrom.'),stSek(70,[R[1],R[2]]),stAnker([R[2],R[3]]),stKlinke([R[3],R[4]]),
   stOpen('Beide Kontakte öffnen. Da der Prüfkreis hinter den Kontakten angeschlossen ist, endet damit auch der Prüfstrom.',[R[4],R[5]]),

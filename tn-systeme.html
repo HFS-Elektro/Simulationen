@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="hfs-app" content="tn-systeme|sim|7f214afbaa8d">
+<meta name="theme-color" content="#13202A">
+<meta name="apple-mobile-web-app-title" content="TN-Systeme: vom Trafo bi">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TN-Systeme Simulation</title>
+<link rel="stylesheet" href="fonts/barlow.css">
+<link rel="stylesheet" href="fonts/barlowsemicondensed.css">
+<style>
+/* VOICE: sachlich, werkstattnah, für Azubis klar lesbar
+   IDEA: Schnittbild einer Straße wie in einer Netzbetreiber-Broschüre – vom Trafo bis zur Steckdose
+   PICTURE: der Straßenquerschnitt selbst, mit Kamera-Flug entlang der Kabel
+   COLOUR and TYPE: Kupfer #c8742c als Akzent, Anthrazit-Kopf, Normfarben der Leiter; Barlow
+   LAYOUT: Bühne links, Werkzeug-Panel rechts (auf Phone/iPad hochkant unten) */
+:root{color-scheme:light;--ink:#1d2327;--mut:#5b666d;--line:#d9dee1;--bg:#f3f1ec;--panel:#ffffff;--cu:#c8742c;--head:#22282c;--ok:#1f8a4c;--warn:#d9822b;--bad:#d63a2f;--n:#2d6fd8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,select,input{font:inherit}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:var(--head);color:#fff}
+header h1{font:700 19px/1.1 "Barlow Semi Condensed",sans-serif;margin:0 auto 0 0;letter-spacing:.2px}
+header h1 span{color:#f0a35e;font-weight:600}
+.seg{display:inline-flex;background:#353d42;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:#d6dde1;padding:7px 11px;border-radius:8px;cursor:pointer;min-height:38px;font-weight:600;font-size:15px}
+.seg button.on{background:var(--cu);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30vw,390px);flex:1;min-height:0}
+#stage{position:relative;overflow:hidden;background:#dfeef6;touch-action:none}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#schem{background:#fbfaf7}
+#banner{position:absolute;left:12px;right:12px;top:10px;padding:9px 13px;border-radius:10px;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:15px;border-left:6px solid var(--ok);pointer-events:none;max-width:860px}
+#banner.warn{border-color:var(--warn)}#banner.bad{border-color:var(--bad);background:#fff3f1}#banner.task{border-color:#7b5cd6;background:#f6f2ff}
+#banner b{font-weight:700}
+#locbar{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 90px)}
+.chip{border:1px solid #c9d0d4;background:rgba(255,255,255,.95);border-radius:20px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;min-height:38px;color:var(--ink)}
+.chip.cur{background:var(--head);color:#fff;border-color:var(--head)}
+.chip.go{border-color:var(--cu);color:#8a4a14}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:12px;border:1px solid #c9d0d4;background:#fff;font-size:22px;font-weight:700;cursor:pointer;color:var(--ink)}
+#legend{position:absolute;right:66px;bottom:12px;background:rgba(255,255,255,.94);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;max-width:420px}
+#legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:12px 10px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;min-height:46px;font-size:15px}
+.tabs button.on{color:var(--ink);border-color:var(--cu)}
+.pane{display:none;padding:14px;overflow-y:auto;flex:1}
+.pane.on{display:block}
+h2{font:700 18px/1.2 "Barlow Semi Condensed",sans-serif;margin:4px 0 10px}
+h3{font:700 15px/1.2 Barlow,sans-serif;margin:16px 0 6px;color:var(--mut)}
+p.s{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.btn{border:1px solid #c9d0d4;background:#fff;border-radius:10px;padding:9px 11px;cursor:pointer;font-weight:600;min-height:44px;text-align:left;color:var(--ink)}
+.btn.pri{background:var(--cu);border-color:var(--cu);color:#fff;text-align:center}
+.btn.dark{background:var(--head);border-color:var(--head);color:#fff;text-align:center}
+.btn.on{border-color:var(--cu);box-shadow:inset 0 0 0 2px var(--cu)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row>.btn{flex:1}
+label.ck{display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:15px;cursor:pointer}
+label.ck input{width:22px;height:22px;accent-color:var(--cu)}
+.load{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.load .nm{flex:1;font-weight:600;font-size:15px}
+.load .sub{font-size:13px;color:var(--mut);font-weight:400}
+.load .st{font-size:12px;padding:2px 7px;border-radius:8px;background:#eef1f2;color:var(--mut);white-space:nowrap}
+.load .st.on{background:#fdecea;color:#c62828}.load .st.off{background:#fde8e6;color:var(--bad)}
+.tog{position:relative;width:50px;height:30px;flex:none}
+.tog input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.tog span{position:absolute;inset:0;background:#c9d0d4;border-radius:20px;transition:.2s;pointer-events:none}
+.tog span:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog input:checked+span{background:var(--ok)}.tog input:checked+span:after{left:23px}
+.tog input:focus-visible+span{outline:3px solid #7aa7ff}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl .btn small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.res{background:#f6f7f8;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.res table{width:100%;border-collapse:collapse}
+.res td{padding:3px 0;border-bottom:1px solid #e6e9eb;vertical-align:top}
+.res td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:8px}
+.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,#3cb371 0 8%,#e3c443 8% 22%,#f08a24 22% 40%,#d63a2f 40% 100%);position:relative;margin:8px 0 2px}
+.meter b{position:absolute;top:-4px;width:4px;height:20px;background:#111;border-radius:2px}
+.task{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.task .hd{display:flex;gap:8px;align-items:center;cursor:pointer}
+.task .hd b{flex:1;font-size:15px}
+.tag{font-size:12px;border-radius:6px;padding:1px 6px;background:#eef1f2;color:var(--mut);white-space:nowrap}
+.tag.E{background:#efe8ff;color:#5a3fb5}.tag.done{background:#e3f4ea;color:var(--ok)}
+.task .bd{display:none;margin-top:8px}
+.task.open .bd{display:block}
+.opt{display:block;width:100%;text-align:left;margin:5px 0}
+.opt.right{background:#e3f4ea;border-color:var(--ok)}.opt.wrong{background:#fde8e6;border-color:var(--bad)}
+.fb{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:14.5px;display:none}
+.fb.show{display:block}.fb.ok{background:#e3f4ea}.fb.no{background:#fde8e6}
+input[type=number],select{border:1px solid #c9d0d4;border-radius:10px;padding:9px 10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--cu)}
+.sym{margin:6px 0 4px;padding-left:18px;font-size:14.5px}
+#info h2{margin-top:0}
+.kv{font-size:14.5px}
+.kv td{padding:3px 6px 3px 0;border-bottom:1px solid #eceff1}
+table.cur{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cur th,table.cur td{padding:4px 4px;border-bottom:1px solid #eceff1;text-align:right}
+table.cur th:first-child,table.cur td:first-child{text-align:left}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+/* SVG */
+.flow{fill:none;stroke-linecap:round;stroke-dasharray:1.4 10.6;animation:fl 1s linear infinite}
+.flow.rev{animation-direction:reverse}
+.real .flow{stroke:#ff3b30}.real .flow.h{stroke:#fff;opacity:.75}.sch .flow{stroke:#e0261b}.sch .flow.h{display:none}
+@keyframes fl{to{stroke-dashoffset:-24}}
+.fdots{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:2 11;animation:fl .45s linear infinite}
+.pulse{animation:pu 1s ease-in-out infinite alternate}
+@keyframes pu{from{opacity:.35}to{opacity:1}}
+[data-hit]{cursor:pointer}
+.hl{animation:hl 1s ease-in-out 3}
+@keyframes hl{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.flow,.fdots{animation-duration:4s}.pulse{animation:none}}
+@media (max-width:860px){
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,56%) minmax(0,44%)}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ header h1{font-size:17px;width:100%}
+ .seg button{padding:6px 9px;font-size:14px}
+ #legend{display:none}
+ #banner{font-size:14px}
+}
+</style>
+<link rel="stylesheet" href="hfs-app.css">
+</head>
+<body>
+<div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">TN-Systeme: vom Trafo bis zur Steckdose</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
+
+<header>
+ <h1>TN-Systeme <span>· vom Trafo bis zur Steckdose</span></h1>
+ <div class="seg" id="segView"><button data-v="schem">Prinzipplan</button><button data-v="real" class="on">Reales Netz</button></div>
+ <div class="seg" id="segSys"><button data-v="TN-C">TN-C</button><button data-v="TN-S">TN-S</button><button data-v="TN-C-S" class="on">TN-C-S</button></div>
+ <div class="seg" id="segLvl"><button data-v="basis" class="on">Basis</button><button data-v="erw">Erweitert</button></div>
+</header>
+<main>
+ <div id="stage">
+  <svg id="real" class="real" xmlns="http://www.w3.org/2000/svg"><defs id="rdefs"></defs><g id="art"></g><g id="dyn"></g><circle id="flydot" r="9" fill="#ffe14d" stroke="#fff" stroke-width="3" opacity="0"/></svg>
+  <svg id="schem" class="sch" xmlns="http://www.w3.org/2000/svg" style="display:none"><g id="sdyn"></g></svg>
+  <div id="banner"></div>
+  <div id="locbar"></div>
+  <div id="legend"><span><i style="background:#7b4a1f"></i>L1</span><span><i style="background:#1c1c1c"></i>L2</span><span><i style="background:#8e8e8e"></i>L3</span><span><i style="background:#2d6fd8"></i>N</span><span><i style="background:repeating-linear-gradient(90deg,#2a9a3c 0 5px,#f2cf0b 5px 10px)"></i>PE</span><span><i style="background:repeating-linear-gradient(90deg,#2a9a3c 0 5px,#f2cf0b 5px 10px);box-shadow:inset 0 -2px 0 #2d6fd8"></i>PEN</span><span><i style="background:#ff3b30;height:8px;width:8px;border:2px solid #fff;box-shadow:0 0 0 1px #c62828;border-radius:50%"></i>Stromfluss</span><span><i style="background:#ff3b30"></i>Fehlerstrom</span></div>
+  <div id="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zfit" aria-label="Übersicht">⤢</button></div>
+ </div>
+ <aside>
+  <div class="tabs" id="tabs"><button data-t="orte" class="on">Orte</button><button data-t="last">Verbraucher</button><button data-t="fehler">Fehler</button><button data-t="aufg">Aufgaben</button><button data-t="info">Info</button></div>
+  <div class="pane on" id="p-orte">
+   <h2>Unterwegs im Netz</h2>
+   <p class="s">Tippe einen Ort an – die Kamera reist <b>durch die Leitung</b> dorthin. Im Bild kannst du jedes Bauteil antippen.</p>
+   <div class="grid2" id="locs"></div>
+   <h3>Darstellung</h3>
+   <label class="ck"><input type="checkbox" id="ckFlow" checked> Stromfluss animieren</label>
+   <label class="ck"><input type="checkbox" id="ckVals" checked> Leitungstyp &amp; Ströme an den Kabeln</label>
+   <p class="s">Hinweis: Wechselstrom ändert 50-mal pro Sekunde die Richtung. Die Punkte zeigen eine Momentaufnahme: hin über L, zurück über N bzw. PEN. Ihre Geschwindigkeit steigt mit der Stromstärke.</p>
+  </div>
+  <div class="pane" id="p-last"><h2>Verbraucher schalten</h2><p class="s">Schalte Geräte ein und beobachte die Ströme in L1–L3 und im N/PEN. Bei symmetrischer Last (Herd) bleibt der Neutralleiter stromlos.</p><div id="loads"></div><h3>Ströme je Abschnitt</h3><div id="curTab"></div></div>
+  <div class="pane" id="p-fehler">
+   <h2>Fehler simulieren</h2>
+   <label class="s" for="selTarget">Fehlerort</label>
+   <select id="selTarget" style="width:100%;margin:4px 0 10px"><option value="E">Einfamilienhaus</option><option value="W1">Mehrfamilienhaus – Wohnung EG</option></select>
+   <div class="fl" id="faults"></div>
+   <h3>Anlage</h3>
+   <label class="ck"><input type="checkbox" id="ckRcd" checked> Fehlerstrom-Schutzschalter (RCD 30 mA) vorhanden</label>
+   <div id="optKs">
+    <label class="ck"><input type="checkbox" id="ckPe"> Schutzleiter zur Waschmaschine unterbrochen</label>
+    <label class="ck"><input type="checkbox" id="ckPers"> Person berührt das Gehäuse</label>
+   </div>
+   <div id="optSt"><label class="s" for="rgSt">Standortübergangswiderstand R<sub>St</sub>: <b id="vSt"></b></label><input type="range" id="rgSt" min="50" max="3000" step="50" value="200"></div>
+   <div id="optRa"><label class="s" for="rgRa">Anlagenerder (Fundamenterder) R<sub>A</sub>: <b id="vRa"></b></label><input type="range" id="rgRa" min="1" max="100" step="1" value="10"></div>
+   <div class="row"><button class="btn pri" id="bFault">Fehler einschalten</button><button class="btn" id="bClear">Fehler beheben</button></div>
+   <div class="row"><button class="btn" id="bReset">Wiedereinschalten</button><button class="btn" id="bGoto">Zum Fehlerort</button></div>
+   <div id="fres"></div>
+  </div>
+  <div class="pane" id="p-aufg"><h2>Aufgaben</h2><p class="s">Die Lösung erscheint erst nach deiner Eingabe. Im Modus „Erweitert“ kommen Rechenaufgaben dazu.</p><div id="tasks"></div></div>
+  <div class="pane" id="p-info"><div id="info"><h2>Info</h2><p class="s">Tippe im Bild auf ein Bauteil, eine Leitung oder ein Gerät.</p></div></div>
+ </aside>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const f1=(v,d=1)=>Number(v).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fA=v=>v>=100?f1(v,0)+' A':v>=10?f1(v,1)+' A':v>=1?f1(v,2)+' A':f1(v*1000,0)+' mA';
+const COL={L1:'#7b4a1f',L2:'#1c1c1c',L3:'#8e8e8e',N:'#2d6fd8',PE:'#2a9a3c',PEN:'#2a9a3c'};
+const G=3.4;
+const RB=2,RK=1000,ZT=0.0102,KAP=56;
+
+const state={view:'real',sys:'TN-C-S',lvl:'basis',target:'E',rcd:true,peBroken:false,person:false,RSt:200,RA:10,fault:'ks',faultOn:false,tripped:{},flow:true,vals:true,loc:'ov',hidden:false,clickTask:null,huntFault:null};
+
+/* ---------- Verbraucher ---------- */
+const DEV={
+ wm_E:{n:'Waschmaschine',b:'E',uv:'UV_E',ph:['L1'],P:2200,on:true,len:18,A:2.5,ls:'B16'},
+ herd_E:{n:'Elektroherd (3~)',b:'E',uv:'UV_E',ph:['L1','L2','L3'],P:6000,on:false,len:15,A:2.5,ls:'B16 3-polig'},
+ out_E:{n:'Außensteckdose Garten',b:'E',uv:'UV_E',ph:['L2'],P:700,on:false,len:25,A:2.5,ls:'B16'},
+ wm_W1:{n:'Waschmaschine',b:'W1',uv:'UV_W1',ph:['L1'],P:2200,on:false,len:18,A:2.5,ls:'B16'},
+ herd_W1:{n:'Elektroherd (3~)',b:'W1',uv:'UV_W1',ph:['L1','L2','L3'],P:6000,on:true,len:15,A:2.5,ls:'B16 3-polig'},
+ out_W1:{n:'Außensteckdose Terrasse',b:'W1',uv:'UV_W1',ph:['L2'],P:700,on:false,len:25,A:2.5,ls:'B16'},
+ wk_W2:{n:'Wasserkocher',b:'W2',uv:'UV_W2',ph:['L2'],P:2000,on:true,len:12,A:2.5,ls:'B16'},
+ tv_W2:{n:'Fernseher',b:'W2',uv:'UV_W2',ph:['L3'],P:150,on:true,len:14,A:2.5,ls:'B16'},
+ th_M:{n:'Treppenhauslicht',b:'A',uv:'ZP_M',ph:['L3'],P:60,on:true,len:30,A:1.5,ls:'B10'}
+};
+const BNAME={E:'Einfamilienhaus',W1:'MFH Wohnung EG',W2:'MFH Wohnung 1. OG',A:'MFH Allgemein'};
+
+/* ---------- Knoten (Sammelschienen / Klemmen) ---------- */
+const Y5=(a,s)=>({L1:a,L2:a+s,L3:a+2*s,N:a+3*s,PE:a+4*s});
+const NODE={
+ ST:{x1:345,x2:485,y:Y5(600,12)},KVS:{x1:1098,x2:1242,y:Y5(618,10)},
+ HAK_E:{x1:1484,x2:1536,y:Y5(612,11)},ZP_E:{x1:1596,x2:1656,y:Y5(562,9)},UV_E:{x1:1662,x2:1726,y:Y5(562,9)},
+ HAK_M:{x1:2404,x2:2456,y:Y5(612,11)},ZP_M:{x1:2488,x2:2632,y:Y5(562,9)},UV_W1:{x1:2694,x2:2786,y:Y5(572,9)},UV_W2:{x1:2660,x2:2740,y:Y5(402,9)},
+ wm_E:{x1:1872,x2:1888,y:{L1:600,N:606,PE:612},d:1},herd_E:{x1:1780,x2:1800,y:Y5(594,5),d:1},out_E:{x1:1968,x2:1982,y:{L2:640,N:646,PE:652},d:1},
+ wm_W1:{x1:2942,x2:2958,y:{L1:600,N:606,PE:612},d:1},herd_W1:{x1:2840,x2:2860,y:Y5(594,5),d:1},out_W1:{x1:3128,x2:3142,y:{L2:640,N:646,PE:652},d:1},
+ wk_W2:{x1:2842,x2:2858,y:{L2:410,N:416,PE:422},d:1},tv_W2:{x1:3072,x2:3088,y:{L3:410,N:416,PE:422},d:1},th_M:{x1:2637,x2:2653,y:{L3:548,N:554,PE:560},d:1}
+};
+const barY=(n,c)=>NODE[n].y[c==='PEN'?'PE':c];
+const midY=n=>{const v=Object.values(NODE[n].y);return (Math.min(...v)+Math.max(...v))/2;};
+
+/* ---------- Leitungen ---------- */
+const EDGE={
+ E1:{f:'ST',t:'KVS',cls:'net',len:250,A:150,r:[[440,0],[440,770],[1120,770],[1120,0]],lab:[780,770],seg:'Trafostation → Kabelverteiler'},
+ E2E:{f:'KVS',t:'HAK_E',cls:'net',len:30,A:35,r:[[1220,0],[1220,785],[1505,785],[1505,0]],lab:[1362,785],seg:'Kabelverteiler → HAK EFH'},
+ E2M:{f:'KVS',t:'HAK_M',cls:'net',len:40,A:95,r:[[1175,0],[1175,800],[2425,800],[2425,0]],lab:[2290,800],seg:'Kabelverteiler → HAK MFH'},
+ E3E:{f:'HAK_E',t:'ZP_E',cls:'haus',len:8,A:16,r:[[1525,0],[1525,538],[1610,538],[1610,0]],lab:[1567,538],seg:'HAK → Zählerschrank EFH'},
+ E3M:{f:'HAK_M',t:'ZP_M',cls:'haus',len:10,A:25,r:[[2445,0],[2445,538],[2500,538],[2500,0]],lab:[2472,538],seg:'HAK → Zählerschrank MFH'},
+ E4E:{f:'ZP_E',t:'UV_E',cls:'haus',len:1,A:16,wire:1,r:[[1635,0],[1635,668],[1672,668],[1672,0]],seg:'Zähler → Verteilerfeld EFH'},
+ E4W1:{f:'ZP_M',t:'UV_W1',cls:'haus',len:15,A:10,r:[[2530,0],[2530,692],[2710,692],[2710,0]],lab:[2620,692,'d'],seg:'Zählerschrank → Wohnung EG'},
+ E4W2:{f:'ZP_M',t:'UV_W2',cls:'haus',len:18,A:10,r:[[2570,0],[2570,678],[2668,678],[2668,0]],seg:'Zählerschrank → Wohnung 1. OG'},
+ herd_E:{r:[[1716,0],[1716,550],[1790,550],[1790,0]]},wm_E:{r:[[1700,0],[1700,538],[1880,538],[1880,0]]},out_E:{r:[[1688,0],[1688,526],[1975,526],[1975,0]],lab:[1850,526]},
+ herd_W1:{r:[[2765,0],[2765,550],[2850,550],[2850,0]]},wm_W1:{r:[[2745,0],[2745,538],[2950,538],[2950,0]]},out_W1:{r:[[2730,0],[2730,526],[3135,526],[3135,0]],lab:[3040,526]},
+ wk_W2:{r:[[2720,0],[2720,362],[2850,362],[2850,0]]},tv_W2:{r:[[2700,0],[2700,350],[3080,350],[3080,0]],lab:[2960,350]},
+ th_M:{r:[[2610,0],[2610,664],[2645,664],[2645,0]]}
+};
+for(const id in DEV){Object.assign(EDGE[id],{f:DEV[id].uv,t:id,cls:'end',len:DEV[id].len,A:DEV[id].A,seg:'Endstromkreis '+DEV[id].n});}
+const EIDS=Object.keys(EDGE);
+const R=id=>EDGE[id].len/(KAP*EDGE[id].A);
+const CHAIN={E:['E1','E2E','E3E','E4E'],W1:['E1','E2M','E3M','E4W1'],W2:['E1','E2M','E3M','E4W2'],A:['E1','E2M','E3M']};
+const BLD=T=>T==='E'?'E':'M';
+
+function conds(id){const e=EDGE[id],s=state.sys;
+ if(e.cls==='net')return s==='TN-S'?['L1','L2','L3','N','PE']:['L1','L2','L3','PEN'];
+ if(e.cls==='haus')return s==='TN-C'?['L1','L2','L3','PEN']:['L1','L2','L3','N','PE'];
+ return [...DEV[id].ph,...(s==='TN-C'?['PEN']:['N','PE'])];}
+function cableType(id){const e=EDGE[id],n=conds(id).length,a=String(e.A).replace('.',',');
+ if(e.cls==='net')return `NYY-J ${n}×${a} SE`;
+ if(e.wire)return `Aderleitungen H07V-K ${a} mm²`;
+ return `NYM-J ${n}×${a}`;}
+
+/* ---------- Geometrie ---------- */
+function offPoly(P,o){const n=P.length,out=[];
+ const nr=(a,b)=>[-Math.sign(b[1]-a[1]),Math.sign(b[0]-a[0])];
+ for(let i=0;i<n;i++){let x=0,y=0,m1=null;
+  if(i>0){m1=nr(P[i-1],P[i]);x+=m1[0];y+=m1[1];}
+  if(i<n-1){const m2=nr(P[i],P[i+1]);if(!(m1&&m1[0]===m2[0]&&m1[1]===m2[1])){x+=m2[0];y+=m2[1];}}
+  out.push([P[i][0]+o*x,P[i][1]+o*y]);}
+ return out;}
+function baseRoute(id){const e=EDGE[id];const P=e.r.map(p=>p.slice());P[0][1]=midY(e.f);P[P.length-1][1]=midY(e.t);return P;}
+const SX={ST:150,KVS:330,HAK:500,ZP:670,UV:840};
+const SY={L1:110,L2:135,L3:160,N:190,PEN:205,PE:220};
+const SDX={wm:905,herd:1005,out:1115};
+const sNode=n=>n.startsWith('HAK')?'HAK':n.startsWith('ZP')?'ZP':n.startsWith('UV')?'UV':n;
+function strandPts(view,id,c){const e=EDGE[id],cs=conds(id),k=cs.indexOf(c);
+ if(view==='real'){const Q=offPoly(baseRoute(id),(k-(cs.length-1)/2)*G);Q[0][1]=barY(e.f,c);Q[Q.length-1][1]=barY(e.t,c);return Q;}
+ if(e.cls==='end'){const xd=SDX[id.split('_')[0]]+k*12;return [[SX.UV,SY[c]],[xd,SY[c]],[xd,300]];}
+ return [[SX[sNode(e.f)],SY[c]],[SX[sNode(e.t)],SY[c]]];}
+const toD=P=>'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+function trimPoly(P,a,b){P=P.map(p=>p.slice());const mv=(p,q,d)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;const t=Math.min(d,L-1)/L;p[0]+=(q[0]-p[0])*t;p[1]+=(q[1]-p[1])*t;};mv(P[0],P[1],a);const n=P.length;mv(P[n-1],P[n-2],b);return P;}
+
+/* ---------- Ankerpunkte ---------- */
+const AR={trL1:[322,600],trL2:[322,612],trL3:[322,624],trN:[322,636],RBs:[300,950],
+ rbPath:[[300,950],[300,718],[300,706],[338,706],[338,648]],
+ hes_E:[[1520,710],[1520,688],[1538,688],[1538,656]],hes_M:[[2440,710],[2440,688],[2458,688],[2458,656]],
+ feL_E:[1462,712],feR_E:[1988,710],feL_M:[2312,712],feR_M:[3138,710],
+ F_wm_E:[1893,660],cord_wm_E:[1880,624],F_herd_E:[1797,664],cord_herd_E:[1790,622],
+ F_wm_W1:[2968,660],cord_wm_W1:[2950,624],F_herd_W1:[2857,664],cord_herd_W1:[2850,622],
+ outCord_E:[[2007,646],[2040,668],[2082,662],[2102,641]],body_E:[[2110,655],[2118,698]],feet_out_E:[2118,700],feIn_out_E:[1988,710],
+ outCord_W1:[[3157,646],[3190,668],[3232,662],[3252,641]],body_W1:[[3260,655],[3268,698]],feet_out_W1:[3268,700],feIn_out_W1:[3138,710],
+ pHand_E:[1927,652],body_wm_E:[[1940,660],[1950,698]],feet_wm_E:[1950,700],feIn_wm_E:[1950,710],
+ pHand_W1:[3002,652],body_wm_W1:[[3015,660],[3025,698]],feet_wm_W1:[3025,700],feIn_wm_W1:[3025,710],
+ brk_E2E:[1380,785],brk_E2M:[2200,800]};
+function AS(name){const s=state.sys;const peY=s==='TN-C'?205:220;
+ const A={trL1:[150,110],trL2:[150,135],trL3:[150,160],trN:[150,190],RBs:[150,548],
+  rbPath:[[150,548],[150,s==='TN-S'?220:205]],hes:[[500,548],[500,peY]],hesR:[[500,peY],[500,548]],feOut:[500,548],
+  F_wm:[935,340],cord_wm:[905,312],F_herd:[1035,340],cord_herd:[1005,312],
+  outCord:[[1115,335],[1115,420],[1150,420]],body:[[1168,438],[1178,516]],feet_out:[1178,520],feIn_out:[500,548],
+  pHand:[935,372],body_wm:[[938,392],[942,516]],feet_wm:[942,520],feIn_wm:[500,548],brk:[410,state.sys==='TN-S'?190:205]};
+ return A[name]!==undefined?A[name]:A[name.replace(/_(E|W1|M|E2E|E2M)$/,'')];}
+function anchor(view,name){if(view==='real'){if(name.startsWith('hesR_'))return AR['hes_'+name.slice(5)].slice().reverse();if(name.startsWith('feOut_'))return AR['feL_'+name.slice(6)];return AR[name];}
+ if(name.startsWith('hesR'))return AS('hesR');if(name.startsWith('hes'))return AS('hes');if(name.startsWith('feOut'))return AS('feOut');return AS(name);}
+function itemPts(view,it){if(it.e){if(view==='schem'&&!schemEdges().includes(it.e))return null;const p=strandPts(view,it.e,it.c);return it.dir<0?p.slice().reverse():p;}
+ if(it.a){const v=anchor(view,it.a);if(!v)return null;return Array.isArray(v[0])?v:[v];}return it.pts;}
+function buildPoly(view,items){const out=[];for(const it of items){const p=itemPts(view,it);if(!p||!p.length)continue;
+ if(out.length){const A=out[out.length-1],B=p[0];if(Math.abs(A[0]-B[0])>.1&&Math.abs(A[1]-B[1])>.1)out.push([B[0],A[1]]);}out.push(...p.map(q=>q.slice()));}return out;}
+
+/* ---------- Elektrik ---------- */
+const cx=(r,i)=>({r,i}),cadd=(a,b)=>cx(a.r+b.r,a.i+b.i),csub=(a,b)=>cx(a.r-b.r,a.i-b.i),csc=(a,k)=>cx(a.r*k,a.i*k),cabs=a=>Math.hypot(a.r,a.i),cdiv=(a,b)=>{const d=b.r*b.r+b.i*b.i;return cx((a.r*b.r+a.i*b.i)/d,(a.i*b.r-a.r*b.i)/d);};
+const pol=(m,deg)=>cx(m*Math.cos(deg*Math.PI/180),m*Math.sin(deg*Math.PI/180));
+const UPH={L1:pol(230,90),L2:pol(230,-30),L3:pol(230,210)};
+function rcdOk(){return state.rcd&&state.sys!=='TN-C';}
+function energized(id){const d=DEV[id];return d.on&&!state.tripped['ls_'+id]&&!(rcdOk()&&state.tripped['rcd_'+d.b]);}
+function brkBuilding(){return state.faultOn&&state.fault==='pen'?BLD(state.target):null;}
+const inB=(id,B)=>B==='E'?DEV[id].b==='E':DEV[id].b!=='E';
+function shiftCalc(B){let Y={L1:0,L2:0,L3:0};
+ for(const id in DEV){if(!inB(id,B)||!energized(id))continue;const d=DEV[id],Pp=d.P/d.ph.length;for(const p of d.ph)Y[p]+=Pp/(230*230);}
+ const Yn=state.sys==='TN-S'?0:1/(state.RA+RB);let num=cx(0,0),den=Yn;for(const p in Y){num=cadd(num,csc(UPH[p],Y[p]));den+=Y[p];}
+ const Un=den>0?csc(num,1/den):cx(0,0);const Uph={};for(const p in UPH)Uph[p]=csub(UPH[p],Un);
+ return {Un,Uph,Y,Ie:cabs(Un)*Yn,Yn};}
+function devPhasors(){const B=brkBuilding();const sh=B?shiftCalc(B):null;const out={};
+ for(const id in DEV){const d=DEV[id],o={L1:cx(0,0),L2:cx(0,0),L3:cx(0,0)};
+  if(energized(id)){const Y=d.P/d.ph.length/(230*230);for(const p of d.ph){const U=sh&&inB(id,B)?sh.Uph[p]:UPH[p];o[p]=csc(U,Y);}}
+  out[id]=o;}return {I:out,sh,B};}
+const DOWN={E1:()=>true,E2E:d=>DEV[d].b==='E',E3E:d=>DEV[d].b==='E',E4E:d=>DEV[d].b==='E',E2M:d=>DEV[d].b!=='E',E3M:d=>DEV[d].b!=='E',E4W1:d=>DEV[d].b==='W1',E4W2:d=>DEV[d].b==='W2'};
+function edgeCurrents(){const {I,B}=devPhasors();const res={};
+ for(const id of EIDS){const f=DOWN[id]||(d=>d===id);let s={L1:cx(0,0),L2:cx(0,0),L3:cx(0,0)},sB=cx(0,0);
+  for(const d in DEV){if(!f(d))continue;for(const p in s)s[p]=cadd(s[p],I[d][p]);if(B&&inB(d,B))sB=cadd(sB,cadd(cadd(I[d].L1,I[d].L2),I[d].L3));}
+  let sum=cadd(cadd(s.L1,s.L2),s.L3);if(B&&id==='E1')sum=csub(sum,sB);
+  let n=cabs(sum);if(B&&id===(B==='E'?'E2E':'E2M'))n=0;
+  res[id]={L1:cabs(s.L1),L2:cabs(s.L2),L3:cabs(s.L3),N:n,PEN:n,PE:0};}
+ return res;}
+const dur=I=>Math.max(.14,Math.min(6,2.6/Math.sqrt(I)));
+
+/* ---------- Fehler-Szenarien ---------- */
+const FAULTS=[
+ {id:'ks',n:'Körperschluss',d:'Außenleiter berührt das Metallgehäuse der Waschmaschine'},
+ {id:'ps',n:'Personenschluss',d:'Person berührt im Garten eine beschädigte Leitung (L2)'},
+ {id:'kn',n:'Kurzschluss L–N',d:'Gequetschte Zuleitung der Waschmaschine'},
+ {id:'kll',n:'Kurzschluss L1–L2',d:'Fehler im Anschluss des Elektroherds'},
+ {id:'pen',n:'PEN- bzw. N-Unterbrechung',d:'Bagger beschädigt das Hausanschlusskabel'}];
+function bodyEffect(I){const m=I*1000;if(m<.5)return 'nicht spürbar';if(m<10)return 'spürbar, Loslassen möglich';if(m<30)return 'Muskelverkrampfung – Loslassen evtl. unmöglich';if(m<50)return 'Atemnot, Herzrhythmusstörungen möglich';return 'Lebensgefahr: Herzkammerflimmern möglich';}
+function scenario(){
+ const S={polys:[],soil:[],marks:[],feed:[],trip:[],vals:[],banner:null,dead:false,info:''};
+ if(!state.faultOn)return S;
+ const T=state.target,B=BLD(T),sys=state.sys,chain=CHAIN[T],ok=rcdOk(),erw=state.lvl==='erw';
+ const pe=e=>conds(e).includes('PE')?'PE':'PEN',nn=e=>conds(e).includes('N')?'N':'PEN';
+ const fwd=(E,c)=>E.map(e=>({e,c:typeof c==='function'?c(e):c,dir:1}));
+ const back=(E,c)=>E.slice().reverse().map(e=>({e,c:typeof c==='function'?c(e):c,dir:-1}));
+ const Rch=chain.reduce((a,e)=>a+R(e),0);
+ const RA=state.RA,RE=RB*RA/(RB+RA);
+ const earthBack=(feIn,feetSoil)=>{S.soil.push({from:feetSoil,to:'RBs'});if(feIn)S.polys.push({items:[{a:feIn},{a:'hes_'+B},...back(['E1',B==='E'?'E2E':'E2M'],pe),{a:'trN'}],k:'earth'});S.polys.push({items:[{a:'rbPath'},{a:'trN'}],k:'earth'});};
+ const f=state.fault;
+ if(f==='ks'||f==='kn'){const d='wm_'+T,Zs=ZT+2*(Rch+R(d)),Ik=230/Zs;
+  S.feed=['ls_'+d,...(ok?['rcd_'+T]:[])];S.marks.push({t:'spark',a:'F_'+d});
+  const Lp=[{a:'trL1'},...fwd([...chain,d],'L1'),{a:'cord_'+d},{a:'F_'+d}];
+  if(f==='kn'){S.polys.push({items:[...Lp,{a:'cord_'+d},...back([...chain,d],nn),{a:'trN'}],k:'fault'});S.trip=['ls_'+d];
+   S.info=`Kurzschluss L–N: Der Strom fließt über L1 hin und über ${sys==='TN-C'?'den PEN':'N'} zurück. Nur die Leitungsimpedanzen begrenzen ihn. Der LS B16 löst <b>magnetisch</b> aus. Der RCD löst <b>nicht</b> aus, weil Hin- und Rückstrom gleich groß sind.`;
+   S.vals=[['Schleifenimpedanz Z<sub>S</sub>',f1(Zs,3)+' Ω'],['Kurzschlussstrom I<sub>k</sub> = U<sub>0</sub>/Z<sub>S</sub>',f1(Ik,0)+' A'],['Auslösestrom B16: I<sub>a</sub> = 5·I<sub>n</sub>','80 A'],['Abschaltung','< 0,1 s (gefordert ≤ 0,4 s)']];}
+  else{const peB=state.peBroken&&sys!=='TN-C';
+   if(!peB){const RPE=R(d)+R(chain[3])+R(chain[2]),UB=Ik*RPE;
+    S.polys.push({items:[...Lp,{a:'cord_'+d},...back([...chain,d],pe),{a:'trN'}],k:'fault'});
+    S.trip=ok?['rcd_'+T,'ls_'+d]:['ls_'+d];
+    S.info=`Körperschluss: Der Fehlerstrom fließt über das Gehäuse und den <b>${sys==='TN-C'?'PEN-Leiter':'Schutzleiter PE'}</b> zurück zum Sternpunkt des Trafos. Weil dieser Weg niederohmig ist, wird der Strom sehr groß und ${ok?'der RCD (und der LS) schalten':'der LS schaltet'} in Sekundenbruchteilen ab. Das ist die Schutzmaßnahme „Automatische Abschaltung im TN-System“.`;
+    S.vals=[['Schleifenimpedanz Z<sub>S</sub>',f1(Zs,3)+' Ω'],['Fehlerstrom I<sub>F</sub>',f1(Ik,0)+' A'],['Berührungsspannung (kurzzeitig) U<sub>B</sub> ≈ I<sub>F</sub>·R<sub>PE</sub>',f1(UB,0)+' V'],['Abschaltung',ok?'RCD < 40 ms, LS < 0,1 s':'LS < 0,1 s (≤ 0,4 s gefordert)']];
+    if(state.person){S.marks.push({t:'person',w:'wm',T});const Ib=UB/(RK+state.RSt);S.polys.push({items:[{a:'pHand_'+T},{a:'body_wm_'+T},{a:'feIn_wm_'+T}],k:'thin'});S.vals.push(['Körperstrom bis zur Abschaltung',fA(Ib)]);S.body=Ib;}}
+   else{S.marks.push({t:'cut',e:d,c:'PE'});
+    if(!state.person){S.polys.push({items:Lp,k:'live'});S.trip=[];S.marks.push({t:'hot',a:'F_'+d});
+     S.banner={l:'bad',t:'<b>Gefahr!</b> Gehäuse der Waschmaschine führt 230 V gegen Erde. Schutzleiter unterbrochen – es fließt kein Fehlerstrom, also schaltet <b>nichts</b> ab.'};
+     S.info='Ohne Schutzleiter kann kein Fehlerstrom fließen. Die Waschmaschine läuft normal weiter, das Gehäuse liegt aber auf Außenleiterpotenzial. Erst wenn ein Mensch berührt, fließt Strom – dann hilft nur noch der RCD.';
+     S.vals=[['Spannung Gehäuse – Erde','≈ 230 V'],['Fehlerstrom','0 A'],['Abschaltung','keine']];}
+    else{const Ib=230/(RK+state.RSt+RE);S.marks.push({t:'person',w:'wm',T});
+     S.polys.push({items:[...Lp,{a:'pHand_'+T},{a:'body_wm_'+T},{a:'feIn_wm_'+T}],k:'fault'});earthBack('feIn_wm_'+T,'feIn_wm_'+T);
+     S.trip=ok&&Ib>=.03?['rcd_'+T]:[];S.body=Ib;
+     S.info=`Der Strom fließt durch den Körper, über den Fußboden in den Fundamenterder und das Erdreich zurück zum Betriebserder R<sub>B</sub> bzw. über die HES und den ${sys==='TN-S'?'PE':'PEN'} zum Trafo. ${ok?'Der RCD erkennt die Differenz &gt; 30 mA und schaltet ab.':'Der Strom ist viel zu klein für den LS – <b>keine Abschaltung, Lebensgefahr!</b>'}`;
+     S.vals=[['Körperstrom I<sub>K</sub> = U<sub>0</sub>/(R<sub>K</sub>+R<sub>St</sub>+R<sub>E</sub>)',fA(Ib)],['Berührungsspannung U<sub>B</sub>',f1(Ib*RK,0)+' V'],['Wirkung',bodyEffect(Ib)],['Abschaltung',ok?'RCD < 40 ms':'keine (LS braucht ≥ 80 A)']];}}}}
+ if(f==='ps'){const d='out_'+T,Ib=230/(RK+state.RSt+RE);S.feed=['ls_'+d,...(ok?['rcd_'+T]:[])];S.body=Ib;
+  S.marks.push({t:'person',w:'out',T},{t:'spark',a:'outCord_'+T,last:1});
+  S.polys.push({items:[{a:'trL2'},...fwd([...chain,d],'L2'),{a:'outCord_'+T},{a:'body_'+T}],k:'fault'});
+  S.soil.push({from:'feet_out_'+T,to:'feIn_out_'+T});earthBack('feIn_out_'+T,'feet_out_'+T);
+  S.trip=ok&&Ib>=.03?['rcd_'+T]:[];
+  const iB=Ib*RA/(RA+RB),iA=Ib*RB/(RA+RB);
+  S.info=`Personenschluss: Die Person berührt direkt den Außenleiter L2. Der Strom fließt durch den Körper in den Boden und verteilt sich im Erdreich: der größte Teil zum <b>Betriebserder R<sub>B</sub></b> an der Trafostation, ein Teil über den <b>Fundamenterder</b> und den ${sys==='TN-S'?'PE':'PEN'} zurück zum Sternpunkt. ${ok?'Der RCD erkennt den Differenzstrom und schaltet in &lt; 40 ms ab.':'Der LS B16 bemerkt diese kleinen Ströme nicht – <b>ohne RCD keine Abschaltung!</b>'}`;
+  S.vals=[['Körperstrom I<sub>K</sub>',fA(Ib)],['Wirkung',bodyEffect(Ib)],['Anteil über Erdreich zu R<sub>B</sub>',fA(iB)],['Anteil über Fundamenterder/PEN',fA(iA)],['Abschaltung',ok?'RCD < 40 ms':'keine']];}
+ if(f==='kll'){const d='herd_'+T,Zp=ZT+Rch+R(d),Ik=400/(2*Zp);S.feed=['ls_'+d,...(ok?['rcd_'+T]:[])];S.marks.push({t:'spark',a:'F_'+d});
+  S.polys.push({items:[{a:'trL1'},...fwd([...chain,d],'L1'),{a:'cord_'+d},{a:'F_'+d},{a:'cord_'+d},...back([...chain,d],'L2'),{a:'trL2'}],k:'fault'});S.trip=['ls_'+d];
+  S.info='Kurzschluss zwischen zwei Außenleitern: Der Strom fließt über L1 hin und L2 zurück. Er wird von der Außenleiterspannung 400 V getrieben. Der 3-polige LS des Herds löst magnetisch aus. N und PE sind nicht beteiligt, der RCD bleibt ein.';
+  S.vals=[['Impedanz je Außenleiter bis zum Herd',f1(Zp,3)+' Ω'],['I<sub>k</sub> = 400 V/(2·Z)',f1(Ik,0)+' A'],['Abschaltung','LS B16 3-polig < 0,1 s']];}
+ if(f==='pen'){const e2=B==='E'?'E2E':'E2M',c=sys==='TN-S'?'N':'PEN';S.marks.push({t:'break',e:e2,c},{t:'bagger',a:'brk_'+e2});
+  const sh=shiftCalc(B),Un=cabs(sh.Un),Uh=sys==='TN-S'?0:Un*RA/(RA+RB);S.shift=sh;
+  if(sys!=='TN-S'&&sh.Ie>.05){S.polys.push({items:[{a:'hesR_'+B},{a:'feOut_'+B}],k:'earth'});S.soil.push({from:'feOut_'+B,to:'RBs'});S.polys.push({items:[{a:'rbPath'},{a:'trN'}],k:'earth'});}
+  const U=p=>f1(cabs(sh.Uph[p]),0)+' V';
+  S.vals=[['Verschiebung Sternpunkt |U<sub>N\'</sub>|',f1(Un,0)+' V'],['L1–N am Gerät',U('L1')],['L2–N am Gerät',U('L2')],['L3–N am Gerät',U('L3')],[sys==='TN-S'?'Gehäuse (PE intakt) gegen Erde':'Gehäuse/PE gegen Erde ≈ U<sub>N\'</sub>·R<sub>A</sub>/(R<sub>A</sub>+R<sub>B</sub>)',f1(Uh,0)+' V'],['Strom über Erdreich',sys==='TN-S'?'0 A':fA(sh.Ie)],['Abschaltung','keine – keine Schutzeinrichtung erkennt den Fehler']];
+  S.info=sys==='TN-S'?'Im TN-S-System trifft der Bagger den N-Leiter. Der PE bleibt intakt, die Gehäuse sind sicher. Bei unsymmetrischer Last verschiebt sich aber der Sternpunkt: Einige Geräte bekommen Überspannung (bis 400 V), andere zu wenig – Geräte können zerstört werden.':`Der PEN ist unterbrochen. Der Rückstrom des Hauses sucht sich den Weg über die HES, den <b>Fundamenterder R<sub>A</sub></b> und das Erdreich zum Betriebserder R<sub>B</sub>. Der Sternpunkt verschiebt sich. Weil der PE am PEN hängt, liegen <b>alle Gehäuse</b> an Spannung gegen Erde. Kein LS, keine Sicherung und kein RCD erkennen diesen Fehler!`;
+  S.trip=[];S.banner={l:Uh>50||Un>23?'bad':'warn',t:Un<5?'<b>PEN/N unterbrochen</b> – bei (fast) symmetrischer Last fällt es kaum auf. Schalte unsymmetrische Verbraucher ein!':`<b>${c}-Unterbrechung:</b> Sternpunktverschiebung ${f1(Un,0)} V${sys!=='TN-S'?`, Gehäuse ca. ${f1(Uh,0)} V gegen Erde`:''} – keine Abschaltung!`};}
+ S.dead=S.feed.some(x=>state.tripped[x]);
+ if(S.dead){const which=S.feed.filter(x=>state.tripped[x]).map(x=>x.startsWith('rcd')?'RCD':'LS').join(' + ');S.banner={l:'ok',t:`<b>Abgeschaltet</b> durch ${which} – der Fehlerstromkreis ist spannungsfrei. „Wiedereinschalten“ löst erneut aus, solange der Fehler besteht.`};}
+ else if(!S.banner){const flt=FAULTS.find(x=>x.id===f).n;
+  if(S.trip.length)S.banner={l:'warn',t:`<b>${flt}</b> – Fehlerstrom fließt (Zeitlupe) … ${S.trip.some(x=>x.startsWith('rcd'))?'RCD':'LS'} wird gleich auslösen.`};
+  else S.banner={l:'bad',t:`<b>${flt}: keine Abschaltung!</b> ${S.body?'Körperstrom '+fA(S.body)+' – '+bodyEffect(S.body)+'.':''}`};}
+ return S;}
+
+/* ---------- Kamera ---------- */
+const cams={real:{x:0,y:180,w:3400,h:900},schem:{x:0,y:30,w:1250,h:620}};
+function fit(svg,b,pad=1){const W=svg.clientWidth||800,H=svg.clientHeight||500,a=W/H;let w=b[2]*pad,h=b[3]*pad;if(w/h>a)h=w/a;else w=h*a;return {x:b[0]+b[2]/2-w/2,y:b[1]+b[3]/2-h/2,w,h};}
+function applyCam(v){const c=cams[v],s=$('#'+v);s.setAttribute('viewBox',`${c.x} ${c.y} ${c.w} ${c.h}`);}
+const LOC={
+ ov:{n:'Übersicht',b:[0,200,3400,860]},st:{n:'Ortsnetzstation',b:[60,500,470,480]},kvs:{n:'Kabelverteiler',b:[1050,585,240,240]},
+ efh:{n:'Einfamilienhaus',b:[1400,210,960,560]},efh_har:{n:'EFH Hausanschluss',b:[1440,500,330,240]},efh_zs:{n:'EFH Zählerschrank',b:[1560,515,200,195]},efh_k:{n:'EFH Küche/HWR',b:[1740,515,270,200]},efh_g:{n:'EFH Garten',b:[1900,500,330,240]},
+ mfh:{n:'Mehrfamilienhaus',b:[2280,190,1120,560]},mfh_har:{n:'MFH Hausanschlussraum',b:[2370,500,320,240]},mfh_zs:{n:'MFH Zählerschrank',b:[2455,515,215,195]},mfh_w1:{n:'MFH Wohnung EG',b:[2660,505,500,215]},mfh_w2:{n:'MFH Wohnung 1. OG',b:[2640,330,480,200]},mfh_g:{n:'MFH Terrasse',b:[3060,500,340,240]},
+ efh_str:{n:'Baustelle EFH-Kabel',b:[1240,560,300,300]},mfh_str:{n:'Baustelle MFH-Kabel',b:[2060,560,300,300]}};
+const LINKS=[['st','kvs','E1'],['kvs','efh_har','E2E'],['kvs','mfh_har','E2M'],['efh_har','efh_zs','E3E'],['mfh_har','mfh_zs','E3M'],['mfh_zs','mfh_w1','E4W1'],['mfh_zs','mfh_w2','E4W2'],['efh_zs','efh_g','out_E'],['efh_zs','efh_k','wm_E'],['mfh_w1','mfh_g','out_W1']];
+const ORTE=['ov','st','kvs','efh_har','efh_zs','efh_k','efh_g','mfh_har','mfh_zs','mfh_w1','mfh_w2','mfh_g'];
+function hops(a,b){const prev={[a]:null},q=[a];while(q.length){const u=q.shift();if(u===b)break;for(const [x,y,e] of LINKS){for(const [p,n,dir] of [[x,y,1],[y,x,-1]]){if(p===u&&!(n in prev)){prev[n]=[u,e,dir];q.push(n);}}}}
+ if(!(b in prev))return null;const path=[];let c=b;while(prev[c]){path.unshift(prev[c]);c=prev[c][0];}return path;}
+let anim=null;
+function animateTo(v,boxes,durs,onstep){if(anim)cancelAnimationFrame(anim.raf);const st=performance.now();const tot=durs.reduce((a,b)=>a+b,0);
+ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const step=now=>{let t=now-st;if(t>=tot){Object.assign(cams[v],boxes[boxes.length-1]);applyCam(v);onstep&&onstep(null);anim=null;return;}
+  let i=0;while(t>durs[i]){t-=durs[i];i++;}let u=t/durs[i];if(i===0||i===durs.length-1)u=ease(u);
+  const A=boxes[i],B=boxes[i+1];const c={x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u,w:A.w+(B.w-A.w)*u,h:A.h+(B.h-A.h)*u};Object.assign(cams[v],c);applyCam(v);onstep&&onstep(c);anim.raf=requestAnimationFrame(step);};
+ anim={raf:requestAnimationFrame(step)};}
+function goLoc(id){const svg=$('#real'),tgt=fit(svg,LOC[id].b);const hp=hops(state.loc,id);const from={...cams.real};const dot=$('#flydot');
+ if(hp&&hp.length&&state.view==='real'){let pts=[];for(const [,e,dir] of hp){let P=baseRoute(e);if(dir<0)P=P.reverse();pts.push(...P);}
+  const W0=fit(svg,[0,0,300,220]);const bx=p=>({x:p[0]-W0.w/2,y:p[1]-W0.h/2,w:W0.w,h:W0.h});
+  const boxes=[from,bx(pts[0])],durs=[550];for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(L<1)continue;boxes.push(bx(pts[i]));durs.push(Math.max(60,L/1.5));}
+  boxes.push(tgt);durs.push(650);dot.setAttribute('opacity',1);
+  animateTo('real',boxes,durs,c=>{if(!c){dot.setAttribute('opacity',0);return;}dot.setAttribute('cx',c.x+c.w/2);dot.setAttribute('cy',c.y+c.h/2);});}
+ else animateTo('real',[from,tgt],[700]);
+ state.loc=id;renderLocbar();}
+
+/* ---------- Pan / Zoom ---------- */
+function setupPan(v){const svg=$('#'+v);const pts=new Map();let moved=0,start=null,pinch=null;
+ const toW=(px,py)=>{const r=svg.getBoundingClientRect(),c=cams[v];return [c.x+(px-r.left)/r.width*c.w,c.y+(py-r.top)/r.height*c.h];};
+ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;start=[e.clientX,e.clientY];if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:{...cams[v]},m:toW((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
+ svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  if(anim&&moved>6){cancelAnimationFrame(anim.raf);anim=null;$('#flydot').setAttribute('opacity',0);}
+  const r=svg.getBoundingClientRect(),c=cams[v];
+  if(pts.size===1){c.x-=dx/r.width*c.w;c.y-=dy/r.height*c.h;applyCam(v);}
+  else if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const k=pinch.d/Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1]));zoomAt(v,pinch.m,k,pinch.c);}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(moved<8&&start&&pts.size===0){const t=document.elementFromPoint(e.clientX,e.clientY);const h=t&&t.closest('[data-hit]');onHit(h?h.getAttribute('data-hit'):null);}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;});
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(v,toW(e.clientX,e.clientY),Math.exp(e.deltaY*.0015),{...cams[v]});},{passive:false});}
+function zoomAt(v,m,k,base){const c=cams[v];const w=Math.max(80,Math.min(v==='real'?4200:1800,base.w*k)),kk=w/base.w;c.w=w;c.h=base.h*kk;c.x=m[0]-(m[0]-base.x)*kk;c.y=m[1]-(m[1]-base.y)*kk;applyCam(v);}
+function zoomBtn(k){const v=state.view,c=cams[v];zoomAt(v,[c.x+c.w/2,c.y+c.h/2],k,{...c});}
+
+/* ---------- Statische Grafik (reales Netz) ---------- */
+function buildArt(){
+ $('#rdefs').innerHTML=`<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcdcf0"/><stop offset="1" stop-color="#eaf5fa"/></linearGradient>
+ <linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6b47"/><stop offset=".35" stop-color="#7a5a3a"/><stop offset="1" stop-color="#4e3826"/></linearGradient>
+ <linearGradient id="gTank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6b78"/><stop offset=".5" stop-color="#8795a2"/><stop offset="1" stop-color="#55626e"/></linearGradient>
+ <linearGradient id="gCab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab3b8"/><stop offset=".5" stop-color="#c9d0d3"/><stop offset="1" stop-color="#a3acb1"/></linearGradient>
+ <radialGradient id="gFun"><stop offset="0" stop-color="#ff7a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gLamp"><stop offset="0" stop-color="#fff4b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe14d" stop-opacity="0"/></radialGradient>
+ <pattern id="pSand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#d8bf8a"/><circle cx="2" cy="3" r=".8" fill="#b99c63"/><circle cx="6" cy="6" r=".7" fill="#c7aa70"/></pattern>`;
+ const wall='#c9b79c',room='#fbf7ef',slab='#9b9b98';
+ let s=`<rect x="-400" y="-300" width="4200" height="1000" fill="url(#gSky)"/>
+ <g fill="#fff" opacity=".85"><ellipse cx="620" cy="300" rx="90" ry="26"/><ellipse cx="690" cy="285" rx="60" ry="24"/><ellipse cx="2050" cy="250" rx="110" ry="28"/><ellipse cx="2130" cy="236" rx="60" ry="22"/></g>
+ <rect x="-400" y="700" width="4200" height="600" fill="url(#gSoil)"/>
+ <rect x="-400" y="694" width="4200" height="12" fill="#6aa84f"/>
+ <rect x="1262" y="692" width="176" height="14" fill="#55595c"/><rect x="1262" y="692" width="176" height="3" fill="#77797b"/><g stroke="#e9e9e9" stroke-width="3" stroke-dasharray="18 14"><line x1="1270" y1="699" x2="1436" y2="699"/></g>
+ <rect x="425" y="752" width="2020" height="62" fill="url(#pSand)" opacity=".8"/>
+ <line x1="425" y1="738" x2="2445" y2="738" stroke="#e33" stroke-width="4" stroke-dasharray="14 10"/><line x1="425" y1="738" x2="2445" y2="738" stroke="#fff" stroke-width="4" stroke-dasharray="10 14" stroke-dashoffset="-14"/>
+ <text x="700" y="733" font-size="11" fill="#fff">Trassenwarnband</text><text x="700" y="836" font-size="12" fill="#f1e3cc">Kabeltrasse im Gehweg · ca. 0,7–0,8 m tief im Sandbett</text>`;
+ // MS-Kabel
+ s+=`<g data-hit="mv"><path d="M-400 840 L140 840 L140 692" fill="none" stroke="#b8322a" stroke-width="9" stroke-linejoin="round"/><text x="-380" y="866" font-size="13" fill="#fbe3d5">20-kV-Kabel NA2XS2Y (Mittelspannung)</text></g>`;
+ // Station
+ s+=`<g data-hit="station"><rect x="74" y="534" width="432" height="14" rx="3" fill="#8f8b84"/><rect x="80" y="545" width="420" height="155" fill="#d7d2c9"/><rect x="90" y="555" width="400" height="140" fill="#efebe4"/>
+ <line x1="192" y1="555" x2="192" y2="695" stroke="#c8c2b7" stroke-width="4"/><line x1="333" y1="555" x2="333" y2="695" stroke="#c8c2b7" stroke-width="4"/>
+ <text x="290" y="526" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3135">Ortsnetzstation</text></g>
+ <g data-hit="mv"><rect x="100" y="575" width="80" height="112" fill="#9aa6ad" stroke="#6e7a80"/><g fill="#d9dfe2">${[0,1,2].map(i=>`<rect x="${106+i*25}" y="585" width="20" height="40" rx="2"/>`).join('')}</g>
+ <g fill="#2fb36b">${[0,1,2].map(i=>`<circle cx="${116+i*25}" cy="640" r="4"/>`).join('')}</g><text x="140" y="676" text-anchor="middle" font-size="10" fill="#fff">MS 20 kV</text>
+ <path d="M140 692 L140 688" stroke="#b8322a" stroke-width="6"/><path d="M150 585 C170 560 210 560 225 568 M160 585 C180 556 230 556 245 568 M170 585 C190 552 250 552 265 568" fill="none" stroke="#b8322a" stroke-width="2.5"/></g>
+ <g data-hit="trafo"><rect x="205" y="584" width="113" height="111" rx="5" fill="url(#gTank)"/>${Array.from({length:14},(_,i)=>`<rect x="${209+i*7.6}" y="622" width="4" height="68" rx="2" fill="#4c5863"/>`).join('')}
+ ${[225,245,265].map(x=>`<rect x="${x-5}" y="566" width="10" height="18" rx="3" fill="#b5653a"/><circle cx="${x}" cy="566" r="4" fill="#d18b5c"/>`).join('')}
+ <rect x="214" y="592" width="80" height="24" rx="2" fill="#e9edf0"/><text x="254" y="603" text-anchor="middle" font-size="9" font-weight="700" fill="#333">630 kVA · Dyn5</text><text x="254" y="613" text-anchor="middle" font-size="8.5" fill="#333">20 / 0,4 kV</text>
+ <rect x="316" y="592" width="10" height="52" rx="2" fill="#30373d"/>${[600,612,624,636].map(y=>`<circle cx="322" cy="${y}" r="2.6" fill="#e2b48a"/>`).join('')}
+ <text x="312" y="652" text-anchor="end" font-size="8.5" fill="#fff">N</text></g>
+ <g data-hit="nshv"><rect x="338" y="566" width="154" height="126" fill="#f9f9f8" stroke="#9aa1a5"/><text x="415" y="580" text-anchor="middle" font-size="10" font-weight="600" fill="#555">NS-Verteilung 400/230 V</text></g>
+ <g data-hit="rb"><path d="M90 718 L490 718" stroke="#6b6b6b" stroke-width="3" stroke-dasharray="10 5"/><path d="M300 706 L300 960" stroke="#777" stroke-width="6" stroke-linecap="round"/><path d="M296 960 L300 975 L304 960 Z" fill="#777"/><path d="M300 706 L338 706 L338 692" fill="none" stroke="#2a9a3c" stroke-width="3"/>
+ <rect x="312" y="900" width="132" height="34" rx="6" fill="rgba(255,255,255,.88)"/><text x="320" y="914" font-size="12" font-weight="700" fill="#222">Betriebserder R<tspan baseline-shift="sub" font-size="9">B</tspan></text><text x="320" y="928" font-size="11" fill="#333">Tiefenerder, ca. 2 Ω</text></g>`;
+ // KVS
+ s+=`<g data-hit="kvs"><rect x="1086" y="690" width="168" height="24" fill="#6f7275"/><rect x="1090" y="605" width="160" height="95" rx="6" fill="url(#gCab)" stroke="#7d868b" stroke-width="2"/><rect x="1095" y="611" width="150" height="85" rx="3" fill="#eef0f1"/>
+ <text x="1170" y="594" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3135">Kabelverteiler</text><text x="1170" y="578" text-anchor="middle" font-size="12" fill="#3b4146">(Straßenverteiler)</text></g>`;
+ // EFH
+ s+=`<g data-hit="efh"><polygon points="1426,522 1725,262 2024,522" fill="#a9503b"/><polygon points="1450,520 1725,282 2000,520" fill="#c9b79c"/><rect x="1450" y="508" width="550" height="12" fill="${slab}"/>
+ <rect x="1450" y="340" width="550" height="360" fill="${wall}"/><rect x="1462" y="352" width="526" height="156" fill="${room}"/><rect x="1462" y="520" width="526" height="180" fill="${room}"/>
+ <rect x="1450" y="500" width="550" height="20" fill="${slab}"/>
+ <rect x="1740" y="520" width="10" height="80" fill="${wall}"/>
+ <rect x="1520" y="390" width="90" height="70" fill="#cfe7f5" stroke="#8a7a62" stroke-width="5"/><rect x="1840" y="390" width="90" height="70" fill="#cfe7f5" stroke="#8a7a62" stroke-width="5"/>
+ <rect x="1640" y="440" width="120" height="40" rx="6" fill="#a8b8d8"/><rect x="1640" y="430" width="30" height="20" rx="4" fill="#eef"/>
+ <text x="1725" y="250" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3135">Einfamilienhaus</text>
+ <text x="1466" y="578" font-size="11" fill="#6b5f4e">Hausanschlussraum</text><text x="1760" y="578" font-size="11" fill="#6b5f4e">Küche / Hauswirtschaft</text></g>
+ <rect x="1446" y="700" width="558" height="18" fill="${slab}"/>
+ <g data-hit="fe:E"><line x1="1462" y1="710" x2="1988" y2="710" stroke="#4a4a4a" stroke-width="3" stroke-dasharray="12 4"/><text x="1600" y="734" font-size="11" fill="#f1e3cc">Fundamenterder R<tspan baseline-shift="sub" font-size="8">A</tspan> (im Fundament)</text></g>`;
+ // MFH
+ s+=`<g data-hit="mfh"><rect x="2290" y="318" width="870" height="14" fill="#8f8b84"/><rect x="2300" y="330" width="850" height="370" fill="${wall}"/>
+ <rect x="2312" y="342" width="826" height="166" fill="${room}"/><rect x="2312" y="520" width="826" height="180" fill="${room}"/><rect x="2300" y="508" width="850" height="12" fill="${slab}"/>
+ <rect x="2390" y="342" width="10" height="100" fill="${wall}"/><rect x="2390" y="520" width="10" height="80" fill="${wall}"/><rect x="2660" y="520" width="10" height="80" fill="${wall}"/>
+ <path d="M2316 700 L2316 690 L2330 690 L2330 676 L2344 676 L2344 662 L2358 662 L2358 648 L2372 648 L2372 634 L2386 634 L2386 620" fill="none" stroke="#a59479" stroke-width="5"/>
+ <path d="M2316 508 L2316 498 L2330 498 L2330 484 L2344 484 L2344 470 L2358 470 L2358 456 L2372 456 L2372 442 L2386 442 L2386 428" fill="none" stroke="#a59479" stroke-width="5"/>
+ <text x="2351" y="612" text-anchor="middle" font-size="10" fill="#6b5f4e">Treppen-</text><text x="2351" y="624" text-anchor="middle" font-size="10" fill="#6b5f4e">haus</text>
+ <rect x="2960" y="370" width="80" height="60" fill="#cfe7f5" stroke="#8a7a62" stroke-width="5"/><rect x="2440" y="380" width="80" height="60" fill="#cfe7f5" stroke="#8a7a62" stroke-width="5"/>
+ <text x="2725" y="306" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3135">Mehrfamilienhaus</text>
+ <text x="2404" y="578" font-size="11" fill="#6b5f4e">Hausanschlussraum</text><text x="2800" y="664" font-size="11" fill="#6b5f4e">Wohnung EG (Whg. 1)</text><text x="2410" y="360" font-size="11" fill="#6b5f4e">Wohnung 1. OG (Whg. 2)</text>
+ <rect x="2800" y="500" width="110" height="8" fill="#9c7f5b"/><rect x="2805" y="508" width="8" height="0" fill="#9c7f5b"/></g>
+ <rect x="2296" y="700" width="858" height="18" fill="${slab}"/>
+ <g data-hit="fe:M"><line x1="2312" y1="710" x2="3138" y2="710" stroke="#4a4a4a" stroke-width="3" stroke-dasharray="12 4"/><text x="2560" y="734" font-size="11" fill="#f1e3cc">Fundamenterder R<tspan baseline-shift="sub" font-size="8">A</tspan></text></g>
+ <g fill="#4f8f3a"><ellipse cx="2215" cy="676" rx="56" ry="28"/><ellipse cx="2265" cy="670" rx="40" ry="32"/><rect x="2290" y="560" width="0" height="0"/></g>
+ <g><rect x="3300" y="610" width="12" height="90" fill="#7a5532"/><circle cx="3306" cy="590" r="44" fill="#5a9e44"/><circle cx="3280" cy="610" r="28" fill="#4f8f3a"/></g>
+ <rect x="3150" y="692" width="90" height="8" fill="#b7aea1"/>`;
+ // Gehäuse/Kästen
+ const cab=(x,y,w,h,hit,lab)=>`<g data-hit="${hit}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#e9ecee" stroke="#8d969b" stroke-width="2"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="2" fill="#f8f9f9"/>${lab?`<text x="${x+w/2}" y="${y+h+12}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#444">${lab}</text>`:''}</g>`;
+ s+=cab(1480,596,60,84,'hak:E','HAK')+cab(1590,548,140,142,'zs:E','')+cab(2400,596,60,84,'hak:M','HAK')+cab(2480,548,155,142,'zs:M','')+cab(2690,560,100,90,'uv:W1','Stromkreisverteiler')+cab(2655,390,90,80,'uv:W2','Stromkreisverteiler');
+ s+=`<text x="1660" y="545" text-anchor="middle" font-size="9.5" font-weight="600" fill="#444">Zählerschrank</text><text x="2557" y="545" text-anchor="middle" font-size="9.5" font-weight="600" fill="#444">Zählerschrank (3 Zähler)</text>`;
+ s+=`<g data-hit="hes:E"><rect x="1484" y="684" width="60" height="8" rx="2" fill="#2a9a3c"/><rect x="1484" y="684" width="60" height="3" fill="#f2cf0b"/><path d="M1520 692 L1520 710" stroke="#2a9a3c" stroke-width="3"/><path d="M1484 688 L1470 688 L1470 640" fill="none" stroke="#2a9a3c" stroke-width="2"/><rect x="1464" y="600" width="12" height="40" fill="#8aa2b6"/><text x="1470" y="596" text-anchor="middle" font-size="7" fill="#555">Wasser</text></g>
+ <g data-hit="hes:M"><rect x="2404" y="684" width="60" height="8" rx="2" fill="#2a9a3c"/><rect x="2404" y="684" width="60" height="3" fill="#f2cf0b"/><path d="M2440 692 L2440 710" stroke="#2a9a3c" stroke-width="3"/></g>`;
+ // Geräte
+ const herd=(x,hit)=>`<g data-hit="${hit}"><rect x="${x}" y="630" width="65" height="68" rx="3" fill="#fafafa" stroke="#9aa"/><rect x="${x}" y="630" width="65" height="8" fill="#222"/><rect x="${x+8}" y="652" width="49" height="34" rx="3" fill="#3a3f44"/><rect x="${x+12}" y="656" width="41" height="26" rx="2" fill="#5c646b"/>${[0,1,2,3].map(i=>`<circle cx="${x+12+i*13}" cy="645" r="2.6" fill="#777"/>`).join('')}<rect x="${x+13}" y="588" width="24" height="30" rx="3" fill="#fff" stroke="#999"/><path d="M${x+25} 618 L${x+25} 630" stroke="#888" stroke-width="3"/><text x="${x+32}" y="711" text-anchor="middle" font-size="0">.</text></g>`;
+ const wm=(x,hit)=>`<g data-hit="${hit}"><rect x="${x+8}" y="594" width="24" height="24" rx="3" fill="#fff" stroke="#999"/><path d="M${x+20} 618 L${x+20} 628" stroke="#555" stroke-width="3"/><rect x="${x}" y="628" width="65" height="70" rx="4" fill="#f4f6f7" stroke="#9aa"/><rect x="${x}" y="628" width="65" height="12" fill="#e2e6e8"/><circle cx="${x+33}" cy="670" r="19" fill="#cfd8dd" stroke="#8d989e" stroke-width="3"/><circle cx="${x+33}" cy="670" r="11" fill="#9fc3dc"/></g>`;
+ s+=herd(1765,'dev:herd_E')+wm(1860,'dev:wm_E')+herd(2825,'dev:herd_W1')+wm(2935,'dev:wm_W1');
+ const so=(x,hit)=>`<g data-hit="${hit}"><rect x="${x}" y="634" width="14" height="24" rx="3" fill="#4d5357"/><rect x="${x+2}" y="637" width="10" height="9" rx="2" fill="#7c858a"/></g>`;
+ s+=so(2000,'dev:out_E')+so(3150,'dev:out_W1');
+ s+=`<g data-hit="dev:wk_W2"><rect x="2838" y="404" width="24" height="24" rx="3" fill="#fff" stroke="#999"/><path d="M2850 428 L2850 470" stroke="#666" stroke-width="2"/><path d="M2836 500 L2838 474 L2862 474 L2866 500 Z" fill="#d23c3c"/><rect x="2844" y="468" width="16" height="7" rx="2" fill="#333"/></g>
+ <g data-hit="dev:tv_W2"><rect x="3068" y="404" width="24" height="24" rx="3" fill="#fff" stroke="#999"/><rect x="2975" y="420" width="88" height="55" rx="3" fill="#202428"/><rect x="2980" y="425" width="78" height="45" fill="#2f4f6a"/><rect x="2990" y="475" width="58" height="33" fill="#8c6b4a"/><path d="M3063 440 C3075 440 3080 432 3080 428" fill="none" stroke="#555" stroke-width="2"/></g>
+ <g data-hit="dev:th_M"><rect x="2635" y="540" width="20" height="26" rx="3" fill="#fff" stroke="#999"/><path d="M2645 566 L2645 576" stroke="#666" stroke-width="2"/><path d="M2633 588 L2638 576 L2652 576 L2657 588 Z" fill="#e8e2c8" stroke="#999"/></g>`;
+ $('#art').innerHTML=s;}
+
+/* ---------- Dynamische Ebene ---------- */
+function nodeConds(n){const s=new Set();for(const id of EIDS){const e=EDGE[id];if(e.f===n||e.t===n)conds(id).forEach(c=>s.add(c==='PEN'?'PE':c));}return [...s];}
+function schemEdges(){const T=state.target;return [...CHAIN[T],'wm_'+T,'herd_'+T,'out_'+T];}
+function drawStrands(view,id,gC,gF,cur){const cs=conds(id),sw=view==='real'?2.3:3.2;
+ for(const c of cs){const d=toD(strandPts(view,id,c));
+  if(view==='real')el('path',{d,fill:'none',stroke:'#fff','stroke-width':sw+1.4,'stroke-linejoin':'round',opacity:.9},gC);
+  if(c==='PE'||c==='PEN'){el('path',{d,fill:'none',stroke:COL.PE,'stroke-width':sw,'stroke-linejoin':'round'},gC);el('path',{d,fill:'none',stroke:'#f2cf0b','stroke-width':sw,'stroke-dasharray':view==='real'?'5 5':'8 8'},gC);if(c==='PEN')el('path',{d,fill:'none',stroke:COL.N,'stroke-width':sw*.4},gC);}
+  else el('path',{d,fill:'none',stroke:COL[c],'stroke-width':sw,'stroke-linejoin':'round'},gC);
+  const I=cur?cur[c]||0:0;
+  if(state.flow&&I>.02&&!state.hidden){for(const h of [1,0]){if(h&&view!=='real')continue;const p=el('path',{d,class:'flow'+(h?' h':'')+(c.startsWith('L')?'':' rev'),'stroke-width':view==='real'?(h?4:2.4):4},gF);p.style.animationDuration=dur(I)+'s';}}}}
+const curLabel=(id,cur)=>{const cs=conds(id);return cs.filter(c=>c!=='PE').map(c=>`${c} ${cur[c]<.005?'0':fA(cur[c])}`).join(' · ');};
+function renderReal(){
+ const L=$('#dyn');L.innerHTML='';const S=scenario();const cur=edgeCurrents();state.S=S;
+ const gW=el('g',{},L),gC=el('g',{},L),gF=el('g',{},L),gB=el('g',{},L),gD=el('g',{},L),gLab=el('g',{},L),gX=el('g',{},L);
+ const sys=state.sys;
+ // Stationsverdrahtung
+ let w='';for(const [c,y] of [['L1',600],['L2',612],['L3',624]])w+=`<path d="M322 ${y} L345 ${y}" stroke="${COL[c]}" stroke-width="3"/>`;
+ if(sys==='TN-S')w+=`<path d="M322 636 L345 636" stroke="${COL.N}" stroke-width="3"/><path d="M341 636 L341 648" stroke="${COL.PE}" stroke-width="3"/>`;
+ else w+=`<path d="M322 636 L332 636 L332 648 L345 648" fill="none" stroke="${COL.PE}" stroke-width="3"/><path d="M322 636 L332 636 L332 648 L345 648" fill="none" stroke="${COL.N}" stroke-width="1"/>`;
+ w+=`<path d="M345 648 L338 648 L338 692" fill="none" stroke="${COL.PE}" stroke-width="3"/>`;
+ w+=`<path d="M1536 656 L1538 656 L1538 684" stroke="${COL.PE}" stroke-width="3"/><path d="M2456 656 L2458 656 L2458 684" stroke="${COL.PE}" stroke-width="3"/>`;
+ gW.innerHTML=w;
+ // Kabel
+ for(const id of EIDS){const e=EDGE[id],cs=conds(id),n=cs.length;
+  if(!e.wire){const P=trimPoly(baseRoute(id),NODE[e.f].d?14:26,NODE[e.t].d?14:26);const nym=e.cls!=='net';
+   el('path',{d:toD(P),fill:'none',stroke:nym?'#c9cdd0':'#34383b','stroke-width':n*G+4,'stroke-linejoin':'round','stroke-linecap':'round'},gC);
+   if(nym)el('path',{d:toD(P),fill:'none',stroke:'#e6e8ea','stroke-width':n*G+1.5,'stroke-linejoin':'round','stroke-linecap':'round'},gC);
+   el('path',{d:toD(P),fill:'none',stroke:'transparent','stroke-width':n*G+12,'data-hit':'cable:'+id},gX);}
+  drawStrands('real',id,gC,gF,cur[id]);
+  if(state.vals&&e.lab&&!state.hidden){const [x,y]=e.lab,big=e.cls==='net';const t1=cableType(id),t2=curLabel(id,cur[id]);
+   const g=el('g',{'data-hit':'cable:'+id},gLab);const W=Math.max(t1.length,t2.length*.86)*(big?6.4:4.3)+10;const y0=big?y+12:e.lab[2]==='d'?y+12:y-30;
+   el('rect',{x:x-W/2,y:y0,width:W,height:big?32:21,rx:4,fill:'rgba(255,255,255,.9)'},g);
+   const a=el('text',{x,y:y0+(big?14:9),'text-anchor':'middle','font-size':big?12:7.8,'font-weight':700,fill:'#222'},g);a.textContent=t1;
+   const b=el('text',{x,y:y0+(big?27:18),'text-anchor':'middle','font-size':big?10.5:7,fill:'#555'},g);b.textContent=t2;}}
+ // Schienen
+ for(const n in NODE){const N=NODE[n];for(const c of nodeConds(n)){const y=N.y[c];const col=c==='PE'?COL.PE:c==='N'?COL.N:'#c8742c';
+  el('rect',{x:N.x1,y:y-(N.d?1.3:1.8),width:N.x2-N.x1,height:N.d?2.6:3.6,rx:1,fill:N.d?'#9a9a9a':col},gB);
+  if(c==='PE'&&!N.d)el('rect',{x:N.x1,y:y-1.8,width:N.x2-N.x1,height:1.3,fill:'#f2cf0b'},gB);
+  if(!N.d){const t=el('text',{x:N.x1-2,y:y+2.5,'text-anchor':'end','font-size':6.5,'font-weight':700,fill:c==='PE'?COL.PE:c==='N'?COL.N:'#7b4a1f'},gB);t.textContent=c==='PE'&&nodeConds(n).length===4?'PEN':c;}}}
+ // PEN-Aufteilung im HAK
+ if(sys==='TN-C-S')for(const [B,x] of [['E',1530],['M',2450]]){const y=NODE['HAK_'+B].y;
+  const g=el('g',{'data-hit':'pensplit:'+B},gB);el('path',{d:`M${x} ${y.N} L${x} ${y.PE}`,stroke:COL.N,'stroke-width':3},g);el('circle',{cx:x,cy:y.PE,r:2.6,fill:'#fff',stroke:'#d63a2f','stroke-width':1.4},g);
+  const t=el('text',{x:x+12,y:y.N-28,'font-size':7.5,'font-weight':700,fill:'#d63a2f'},gLab);t.textContent='PEN-Aufteilung';el('path',{d:`M${x+11} ${y.N-26} L${x+2} ${y.N-2}`,stroke:'#d63a2f','stroke-width':.8},gLab);}
+ if(sys==='TN-C')for(const id of ['wm_E','wm_W1','out_E','out_W1']){const N=NODE[id];el('text',{x:N.x1-2,y:N.y.PE+9,'font-size':6,'text-anchor':'end',fill:'#d63a2f'},gLab).textContent='Nullung (PEN)';}
+ // Schutzorgane
+ let dd='';
+ const box=(x,y,w,h,f,hit,lab,fs=6)=>`<g data-hit="${hit}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${f}" stroke="#555" stroke-width=".7"/>${lab?`<text x="${x+w/2}" y="${y+h/2+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#222">${lab}</text>`:''}</g>`;
+ dd+=box(428,662,24,28,'#d9d4c3','nh:st','NH2',6.5);dd+=box(1163,666,24,26,'#d9d4c3','nh:kvs','NH1',6.5)+box(1208,666,24,26,'#d9d4c3','nh:kvs','NH1',6.5);
+ for(const x of [1514,2434])for(const k of [0,1,2])dd+=`<g data-hit="hakfuse"><rect x="${x}" y="${659+k*6}" width="22" height="5" rx="2" fill="#efe6d2" stroke="#8b7f66" stroke-width=".6"/></g>`;
+ dd+=`<text x="1525" y="604" text-anchor="middle" font-size="5.5" fill="#555">NH00 63 A</text><text x="2445" y="604" text-anchor="middle" font-size="5.5" fill="#555">NH00 100 A</text>`;
+ const zae=(x,lab,hit)=>`<g data-hit="${hit}"><rect x="${x-14}" y="604" width="28" height="36" rx="2" fill="#1f2a33"/><rect x="${x-10}" y="609" width="20" height="9" fill="#9fd4b0"/><text x="${x}" y="616" text-anchor="middle" font-size="5" font-family="monospace" fill="#123">04711</text><text x="${x}" y="628" text-anchor="middle" font-size="5" fill="#fff">kWh</text><text x="${x}" y="636" text-anchor="middle" font-size="4.6" fill="#cfd8dc">${lab}</text></g>`;
+ const sls=(x,hit,lab='SLS 35A')=>box(x-11,643,22,16,'#f2f3f4',hit,lab,4.8);
+ dd+=zae(1635,'EFH','zaehler:E')+sls(1635,'sls:E');
+ dd+=zae(2530,'Whg. 1','zaehler:M')+sls(2530,'sls:M')+zae(2570,'Whg. 2','zaehler:M')+sls(2570,'sls:M')+zae(2610,'Allg.','zaehler:M')+sls(2610,'ls:th_M','B10');
+ const rcd=(x,y,h,id)=>{const ok=rcdOk(),tr=state.tripped['rcd_'+id];return `<g data-hit="rcd:${id}"><rect x="${x-10}" y="${y}" width="20" height="${h}" rx="2" fill="${!state.rcd?'#ddd':tr?'#ffd9d4':'#eef4ff'}" stroke="${tr?'#d63a2f':'#4a6fa5'}" stroke-width="${tr?1.6:.8}" ${!state.rcd?'stroke-dasharray="2 2" opacity=".6"':''}/><text x="${x}" y="${y+h/2-2}" text-anchor="middle" font-size="5.2" font-weight="700" fill="#24467a">RCD</text><text x="${x}" y="${y+h/2+5}" text-anchor="middle" font-size="4.4" fill="#24467a">${!state.rcd?'fehlt':!ok?'TN-C ✗':tr?'AUS':'30 mA'}</text></g>`;};
+ dd+=rcd(1672,606,40,'E')+rcd(2710,614,34,'W1')+rcd(2668,442,26,'W2');
+ for(const id in DEV){if(id==='th_M')continue;const e=EDGE[id],x=e.r[0][0],N=NODE[e.f],y1=Math.min(...Object.values(N.y))-5,h=Math.max(...Object.values(N.y))-y1+5,w=DEV[id].ph.length>1?15:11,tr=state.tripped['ls_'+id];
+  dd+=`<g data-hit="ls:${id}"><rect x="${x-w/2}" y="${y1}" width="${w}" height="${h}" rx="1.5" fill="${tr?'#ffd9d4':'#fdfdfd'}" stroke="${tr?'#d63a2f':'#666'}" stroke-width="${tr?1.5:.7}" opacity=".96"/><rect x="${x-2}" y="${tr?y1+h-10:y1+4}" width="4" height="6" rx="1" fill="${tr?'#d63a2f':'#2f9e4f'}"/><text x="${x}" y="${y1+h/2+2}" text-anchor="middle" font-size="4.2" font-weight="700" fill="#333">B16</text></g>`;}
+ gD.innerHTML=dd;
+ // Geräte-Status
+ for(const id in DEV){const N=NODE[id],on=energized(id);el('circle',{cx:N.x2+4,cy:N.y.PE+6,r:2.4,fill:on?'#2fd36b':'#888',stroke:'#fff','stroke-width':.6},gD);}
+ if(energized('th_M'))el('circle',{cx:2645,cy:596,r:30,fill:'url(#gLamp)'},gD);
+ drawFault('real',S,gX);
+ setBanner(S);}
+
+function drawFault(view,S,g){if(state.hidden){return;}
+ const sc=view==='real'?1:1.6;
+ for(const s of S.soil){const A=anchor(view,s.from),B=anchor(view,s.to);if(!A||!B)continue;const a=Array.isArray(A[0])?A[A.length-1]:A,b=Array.isArray(B[0])?B[0]:B;
+  const near=Math.abs(a[0]-b[0])<300*sc;const deps=near?[18*sc,34*sc]:view==='real'?[150,230,310]:[26,52];
+  el('ellipse',{cx:a[0],cy:a[1]+6,rx:46*sc,ry:20*sc,fill:'url(#gFun)'},g);el('ellipse',{cx:b[0],cy:b[1],rx:40*sc,ry:26*sc,fill:'url(#gFun)'},g);
+  for(const d of deps){const pth=`M${a[0]} ${a[1]+3} C${a[0]+(b[0]-a[0])*.2} ${a[1]+d} ${a[0]+(b[0]-a[0])*.8} ${b[1]+d*.6} ${b[0]} ${b[1]}`;
+   el('path',{d:pth,fill:'none',stroke:'#ff6b5e','stroke-width':10*sc,opacity:S.dead?.08:.18},g);el('path',{d:pth,fill:'none',stroke:S.dead?'#999':'#ff6b5e','stroke-width':2.6*sc,opacity:.9},g);if(!S.dead)el('path',{d:pth,class:'fdots','stroke-width':2*sc},g);}
+  if(!near&&s.to==='RBs'){const t=el('text',{x:(a[0]+b[0])/2,y:Math.max(a[1],b[1])+(view==='real'?200:60),'text-anchor':'middle','font-size':view==='real'?15:13,'font-weight':700,fill:view==='real'?'#ffb3ad':'#c62828'},g);t.textContent='Strom fließt durch das Erdreich zurück zum Betriebserder';}}
+ for(const P of S.polys){const pts=buildPoly(view,P.items);if(pts.length<2)continue;const d=toD(pts);const thin=P.k==='thin';
+  const col=S.dead?'#9a9a9a':P.k==='earth'?'#ff6b5e':'#ff2d20';const w=(thin?2:P.k==='earth'?3:3.4)*sc;
+  if(!S.dead)el('path',{d,fill:'none',stroke:col,'stroke-width':w*3,opacity:.2,'stroke-linejoin':'round'},g);
+  el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round',class:P.k==='live'?'pulse':'','stroke-dasharray':S.dead?'4 4':''},g);
+  if(!S.dead&&P.k!=='live')el('path',{d,class:'fdots','stroke-width':w*.65},g);}
+ for(const m of S.marks){
+  if(m.t==='spark'||m.t==='hot'){let p=anchor(view,m.a);if(!p)continue;if(Array.isArray(p[0]))p=p[m.last?p.length-1:0];
+   const r=(m.t==='hot'?14:9)*sc;if(m.t==='hot')el('circle',{cx:p[0],cy:p[1],r:r*1.6,fill:'#ff2d20',opacity:.25,class:'pulse'},g);
+   el('path',{d:star(p[0],p[1],r,r*.42,8),fill:S.dead?'#bbb':'#ffd400',stroke:S.dead?'#888':'#e0261b','stroke-width':1.2*sc,class:S.dead?'':'pulse'},g);}
+  if(m.t==='break'||m.t==='cut'){if(view==='schem'&&!schemEdges().includes(m.e))continue;const P=strandPts(view,m.e,m.c);let p;
+   if(m.t==='break')p=view==='real'?[anchor('real','brk_'+m.e)[0],P[1][1]]:anchor('schem','brk');else{const n=P.length;p=[P[n-1][0],(P[n-1][1]+P[n-2][1])/2];}
+   const r=(view==='real'?6:9);el('circle',{cx:p[0],cy:p[1],r:r*1.5,fill:'#fff',stroke:'#d63a2f','stroke-width':1.5},g);el('path',{d:`M${p[0]-r} ${p[1]-r} L${p[0]+r} ${p[1]+r} M${p[0]+r} ${p[1]-r} L${p[0]-r} ${p[1]+r}`,stroke:'#d63a2f','stroke-width':2.4},g);
+   const t=el('text',{x:p[0],y:p[1]-r*2.1,'text-anchor':'middle','font-size':view==='real'?8:12,'font-weight':700,fill:'#d63a2f'},g);t.textContent=m.t==='break'?m.c+' unterbrochen':'PE unterbrochen';}
+  if(m.t==='bagger'&&view==='real'){const p=anchor('real',m.a);bagger(g,p[0],700,p);}
+  if(m.t==='person'){const T=m.T;if(view==='real'){if(m.w==='out'){const f=AR['feet_out_'+T],h=AR['outCord_'+T].slice(-1)[0];person(g,f[0],f[1],h,1,!S.dead,true);}else{const f=AR['feet_wm_'+T],h=AR['pHand_'+T];person(g,f[0],f[1],h,1,!S.dead);}}
+   else{if(m.w==='out')person(g,1178,520,[1150,420],.8,!S.dead,true);else person(g,942,520,[935,372],.8,!S.dead);}}}}
+function star(x,y,R,r,n){let d='';for(let i=0;i<2*n;i++){const a=Math.PI*i/n,rr=i%2?r:R;d+=(i?'L':'M')+(x+rr*Math.sin(a)).toFixed(1)+' '+(y-rr*Math.cos(a)).toFixed(1);}return d+'Z';}
+function person(g,x,fy,hand,k,active,tool){const G=el('g',{'data-hit':'person'},g);const c=active?'#d63a2f':'#3d4a56';const H=110*k;
+ const sh=[x,fy-H*.78],hip=[x+2*k,fy-H*.42];
+ el('circle',{cx:x,cy:fy-H*.92,r:9*k,fill:'#f0c7a4',stroke:c,'stroke-width':2*k},G);
+ el('path',{d:`M${sh[0]} ${sh[1]} L${hip[0]} ${hip[1]} M${hip[0]} ${hip[1]} L${x-8*k} ${fy} M${hip[0]} ${hip[1]} L${x+10*k} ${fy} M${sh[0]} ${sh[1]+3*k} L${hand[0]} ${hand[1]} M${sh[0]} ${sh[1]+3*k} L${x+12*k} ${fy-H*.48}`,fill:'none',stroke:c,'stroke-width':7*k,'stroke-linecap':'round','stroke-linejoin':'round'},G);
+ if(tool){el('path',{d:`M${hand[0]} ${hand[1]} L${hand[0]-6*k} ${hand[1]+14*k}`,stroke:'#e3a21a','stroke-width':6*k,'stroke-linecap':'round'},G);}
+ if(active){const t=el('text',{x,y:fy-H-6*k,'text-anchor':'middle','font-size':10*k+2,'font-weight':700,fill:'#d63a2f'},G);t.textContent='⚡ Körperstrom';}}
+function bagger(g,x,gy,p){const G=el('g',{'data-hit':'bagger'},g);
+ el('rect',{x:x-70,y:gy-40,width:70,height:30,rx:4,fill:'#f2b705',stroke:'#8a6a00'},G);el('rect',{x:x-60,y:gy-62,width:34,height:24,rx:3,fill:'#f2b705',stroke:'#8a6a00'},G);el('rect',{x:x-55,y:gy-58,width:22,height:14,fill:'#bfe3f5'},G);
+ el('rect',{x:x-78,y:gy-12,width:86,height:12,rx:6,fill:'#333'},G);
+ el('path',{d:`M${x-6} ${gy-34} L${x+30} ${gy-70} L${x+40} ${p[1]-40}`,fill:'none',stroke:'#e0a800','stroke-width':8,'stroke-linecap':'round'},G);
+ el('path',{d:`M${x+30} ${p[1]-46} L${x+52} ${p[1]-38} L${x+38} ${p[1]-14} Z`,fill:'#666'},G);
+ el('path',{d:`M${x+20} ${gy} L${x+16} ${p[1]-12} L${x+60} ${p[1]-12} L${x+56} ${gy}`,fill:'#6b4b2e',opacity:.7},G);
+ const t=el('text',{x:x-30,y:gy-70,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#b3261e'},G);t.textContent='Baggerschaden!';}
+
+/* ---------- Prinzipplan ---------- */
+function renderSchem(){
+ const L=$('#sdyn');L.innerHTML='';const S=state.S||scenario();const cur=edgeCurrents();const sys=state.sys,T=state.target,B=BLD(T);
+ const gBg=el('g',{},L),gC=el('g',{},L),gF=el('g',{},L),gD=el('g',{},L),gX=el('g',{},L);
+ let s=`<rect x="0" y="520" width="1250" height="130" fill="#ead9c3"/><rect x="0" y="516" width="1250" height="6" fill="#7bb661"/><text x="1240" y="640" text-anchor="end" font-size="12" fill="#8a6a48">Erdreich</text>
+ <text x="20" y="40" font-size="20" font-weight="700" fill="#22282c">${sys}-System · Prinzipdarstellung (${T==='E'?'Einfamilienhaus':'MFH Wohnung EG'})</text>`;
+ const heads=[[95,'Ortsnetzstation'],[330,'Kabelverteiler'],[500,'Hausanschluss'],[670,'Zählerplatz'],[840,'Stromkreisverteiler'],[1020,'Verbraucher']];
+ for(const [x,t] of heads)s+=`<text x="${x}" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#444">${t}</text>`;
+ for(const x of [330,500,670,840])s+=`<line x1="${x}" y1="88" x2="${x}" y2="240" stroke="#c9ced2" stroke-dasharray="3 4"/>`;
+ s+=`<g data-hit="trafo"><rect x="26" y="84" width="120" height="186" fill="transparent"/><text x="86" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333">Transformator</text>${["L1","L2","L3"].map(c=>`<path d="M46 ${SY[c]} H58 a7 7 0 0 1 14 0 a7 7 0 0 1 14 0 a7 7 0 0 1 14 0 a7 7 0 0 1 14 0 H150" fill="none" stroke="${COL[c]}" stroke-width="3"/><circle cx="46" cy="${SY[c]}" r="3" fill="#222"/>`).join("")}<path d="M46 ${SY.L1} V${sys==="TN-S"?190:205}" stroke="#222" stroke-width="3"/>${sys==="TN-S"?`<path d="M46 190 H150" stroke="${COL.N}" stroke-width="3.2"/>`:`<path d="M46 205 H150" stroke="${COL.PE}" stroke-width="3.2"/><path d="M46 205 H150" stroke="#f2cf0b" stroke-width="3.2" stroke-dasharray="8 8"/><path d="M46 205 H150" stroke="${COL.N}" stroke-width="1.3"/>`}<circle cx="46" cy="${sys==="TN-S"?190:205}" r="3.5" fill="#222"/><text x="86" y="248" text-anchor="middle" font-size="10.5" fill="#333">20 / 0,4 kV · Dyn5</text><text x="86" y="262" text-anchor="middle" font-size="10" fill="#666">Sternpunkt geerdet</text></g>`;
+ for(const c of ['L1','L2','L3'])s+=`<path d="M142 ${SY[c]} L150 ${SY[c]}" stroke="${COL[c]}" stroke-width="3.2"/><text x="146" y="${SY[c]-4}" font-size="11" font-weight="700" fill="${COL[c]}" text-anchor="end">${c}</text>`;
+ const lowY=sys==='TN-S'?220:205;
+ s+=`<path d="M142 ${sys==='TN-S'?190:205} L150 ${sys==='TN-S'?190:205}" stroke="${sys==='TN-S'?COL.N:COL.PE}" stroke-width="3.2"/>`;
+ if(sys==='TN-S')s+=`<path d="M150 190 L150 220" stroke="${COL.PE}" stroke-width="3"/><circle cx="150" cy="190" r="3.5" fill="#222"/><circle cx="150" cy="220" r="3.5" fill="#222"/>`;
+ s+=`<g data-hit="rb"><path d="M150 ${lowY} L150 540" stroke="${COL.PE}" stroke-width="3"/><path d="M150 ${lowY} L150 540" stroke="#f2cf0b" stroke-width="3" stroke-dasharray="8 8"/>${earth(150,540)}<text x="162" y="575" font-size="13" font-weight="700" fill="#333">R<tspan baseline-shift="sub" font-size="10">B</tspan> Betriebserder</text></g>`;
+ s+=`<g data-hit="fe:${B}"><path d="M500 ${sys==='TN-C'?205:220} L500 540" stroke="${COL.PE}" stroke-width="3"/><path d="M500 ${sys==='TN-C'?205:220} L500 540" stroke="#f2cf0b" stroke-width="3" stroke-dasharray="8 8"/>${earth(500,540)}<text x="512" y="575" font-size="13" font-weight="700" fill="#333">R<tspan baseline-shift="sub" font-size="10">A</tspan> Fundamenterder (über HES)</text></g>`;
+ gBg.innerHTML=s;
+ const E=schemEdges();
+ for(const id of E){drawStrands('schem',id,gC,gF,cur[id]);
+  const pts=strandPts('schem',id,conds(id)[0]);el('path',{d:toD(pts),stroke:'transparent','stroke-width':16,fill:'none','data-hit':'cable:'+id},gX);}
+ // Beschriftung der Leitungen
+ if(state.vals)for(const id of CHAIN[T]){const e=EDGE[id],x1=SX[sNode(e.f)],x2=SX[sNode(e.t)];const g=el('g',{'data-hit':'cable:'+id},gD);
+  const t=el('text',{x:(x1+x2)/2,y:258,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#222'},g);t.textContent=cableType(id).replace('Aderleitungen ','');
+  const t2=el('text',{x:(x1+x2)/2,y:273,'text-anchor':'middle','font-size':10,fill:'#666'},g);t2.textContent=e.len+' m';
+  const t3=el('text',{x:(x1+x2)/2,y:288,'text-anchor':'middle','font-size':9.5,fill:'#c62828'},g);t3.textContent=conds(id).filter(c=>c!=='PE').map(c=>c+' '+(cur[id][c]<.005?'0':f1(cur[id][c],1))).join(' · ')+' A';}
+ // Knotenpunkte & Aufteilung
+ let d='';
+ if(sys==='TN-C-S')d+=`<g data-hit="pensplit:${B}"><path d="M500 205 L500 190" stroke="${COL.N}" stroke-width="3.2"/><path d="M500 205 L500 220" stroke="${COL.PE}" stroke-width="3.2"/><circle cx="500" cy="205" r="5" fill="#fff" stroke="#d63a2f" stroke-width="2.4"/><text x="508" y="236" font-size="11" font-weight="700" fill="#d63a2f">PEN-Aufteilung</text></g>`;
+ const fuse=(x,y,hit,lab)=>`<g data-hit="${hit}"><rect x="${x-10}" y="${y-5}" width="20" height="10" fill="#fff" stroke="#333" stroke-width="1.4"/><line x1="${x-10}" y1="${y}" x2="${x+10}" y2="${y}" stroke="#333" stroke-width="1"/>${lab?`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="9" fill="#555">${lab}</text>`:''}</g>`;
+ for(const [x,h,lab] of [[190,'nh:st','NH2'],[360,'nh:kvs','NH1'],[530,'hak:'+B,'NH00']])for(const c of ['L1','L2','L3'])d+=fuse(x,SY[c],h,c==='L1'?lab:'');
+ d+=`<g data-hit="zaehler:${B}"><rect x="595" y="98" width="40" height="72" rx="4" fill="#1f2a33"/><text x="615" y="128" text-anchor="middle" font-size="10" fill="#9fd4b0" font-weight="700">kWh</text><text x="615" y="144" text-anchor="middle" font-size="9" fill="#cfd8dc">Zähler</text></g>`;
+ for(const c of ['L1','L2','L3'])d+=fuse(720,SY[c],'sls:'+B,c==='L1'?'SLS':'');
+ if(sys!=='TN-C'){const tr=state.tripped['rcd_'+T];d+=`<g data-hit="rcd:${T}"><rect x="770" y="96" width="42" height="104" rx="6" fill="${!state.rcd?'none':tr?'#ffd9d4':'rgba(80,120,200,.1)'}" stroke="${tr?'#d63a2f':'#4a6fa5'}" stroke-width="2" stroke-dasharray="${state.rcd?'':'5 4'}"/><text x="791" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#24467a">${state.rcd?(tr?'RCD AUS':'RCD 30 mA'):'kein RCD'}</text></g>`;}
+ else d+=`<text x="791" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#d63a2f">RCD nicht möglich</text>`;
+ // Geräte
+ const devs=[['wm','Waschmaschine','Schutzklasse I'],['herd','Elektroherd','3~ / 400 V'],['out','Außen-','steckdose']];
+ for(const [k,n1,n2] of devs){const id=k+'_'+T,cs=conds(id),x0=SDX[k]-10,w=k==='herd'?(cs.length-1)*12+20+20:k==='out'?50:(cs.length-1)*12+40;const tr=state.tripped['ls_'+id],on=energized(id);
+  for(let i=0;i<cs.length;i++)if(cs[i].startsWith('L')){const x=SDX[k]+i*12;d+=`<g data-hit="ls:${id}"><rect x="${x-5}" y="236" width="10" height="20" fill="${tr?'#ffd9d4':'#fff'}" stroke="${tr?'#d63a2f':'#333'}" stroke-width="1.4"/></g>`;}
+  d+=`<text x="${SDX[k]-12}" y="250" text-anchor="end" font-size="9" fill="#555">LS</text>`;
+  const h=k==='out'?35:70;d+=`<g data-hit="dev:${id}"><rect x="${x0}" y="300" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${k==='out'?'#555':'#2a9a3c'}" stroke-width="${k==='out'?1.5:3}"/><text x="${x0+w/2}" y="${k==='out'?316:328}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">${n1}</text><text x="${x0+w/2}" y="${k==='out'?329:343}" text-anchor="middle" font-size="10" fill="#666">${n2}</text><circle cx="${x0+w-8}" cy="${308}" r="4" fill="${on?'#2fd36b':'#999'}"/></g>`;}
+ d+=`<path d="M1115 335 L1115 420 L1150 420" fill="none" stroke="#555" stroke-width="5" stroke-linejoin="round"/><text x="1062" y="440" font-size="10" fill="#555">Verlängerung</text>`;
+ d+=`<text x="1040" y="470" text-anchor="middle" font-size="11" fill="#2a9a3c">grüner Rahmen = Metallgehäuse am ${sys==='TN-C'?'PEN':'PE'}</text>`;
+ gD.innerHTML+=d;
+ drawFault('schem',S,gX);}
+const earth=(x,y)=>`<path d="M${x-14} ${y} L${x+14} ${y} M${x-9} ${y+6} L${x+9} ${y+6} M${x-4} ${y+12} L${x+4} ${y+12}" stroke="#333" stroke-width="2.4"/>`;
+
+/* ---------- UI ---------- */
+function setBanner(S){const b=$('#banner');
+ if(state.clickTask){b.className='task';b.innerHTML='<b>Aufgabe:</b> '+state.clickTask.q;return;}
+ if(state.hidden){b.className='warn';b.innerHTML='<b>Störungsmeldung!</b> Ein Kunde meldet ein Problem. Lies die Symptome im Tab „Aufgaben“ und finde die Ursache.';return;}
+ if(S.banner){b.className=S.banner.l==='ok'?'':S.banner.l;b.innerHTML=S.banner.t;return;}
+ const t={'TN-C':'<b>TN-C:</b> Der PEN-Leiter ist Schutz- und Neutralleiter zugleich – bis zum Verbraucher. Heute nur ab 10 mm² Cu zulässig, kein RCD möglich.','TN-S':'<b>TN-S:</b> Ab dem Trafo getrennte N- und PE-Leiter (5 Leiter). Im Normalbetrieb ist der PE stromlos.','TN-C-S':'<b>TN-C-S:</b> Bis zum Hausanschluss ein 4-Leiter-Netz mit PEN, im Haus getrennt N und PE. Standard in Deutschland.'};
+ b.className='';b.innerHTML=t[state.sys];}
+function render(){state.S=scenario();if(state.view==='real')renderReal();else{renderSchem();setBanner(state.S);}renderLoads();renderFres();}
+function renderLocbar(){const lb=$('#locbar');if(state.view!=='real'){lb.innerHTML='';return;}
+ const nb=LINKS.filter(l=>l[0]===state.loc||l[1]===state.loc).map(l=>l[0]===state.loc?l[1]:l[0]);
+ lb.innerHTML=`<button class="chip cur" data-l="ov">${LOC[state.loc].n}</button>`+nb.map(n=>`<button class="chip go" data-l="${n}">⟶ ${LOC[n].n}</button>`).join('');
+ $$('#locs .btn').forEach(b=>b.classList.toggle('on',b.dataset.l===state.loc));}
+function renderLoads(){const groups={E:[],W1:[],W2:[],A:[]};for(const id in DEV)groups[DEV[id].b].push(id);const {I}=devPhasors();
+ let h='';for(const g in groups){h+=`<h3>${BNAME[g]}</h3>`;for(const id of groups[g]){const d=DEV[id],on=energized(id);const ia=Math.max(...d.ph.map(p=>cabs(I[id][p])));
+  const st=!d.on?'<span class="st">aus</span>':on?`<span class="st on">${fA(ia)}${d.ph.length>1?' je L':''}</span>`:'<span class="st off">ausgelöst</span>';
+  h+=`<div class="load"><div class="nm">${d.n}<div class="sub">${d.ph.join(', ')} · ${f1(d.P/1000,1)} kW · LS ${d.ls}</div></div>${st}<label class="tog"><input type="checkbox" data-d="${id}" ${d.on?'checked':''} aria-label="${d.n} schalten"><span></span></label></div>`;}}
+ $('#loads').innerHTML=h;
+ const cur=edgeCurrents();let t='<table class="cur"><tr><th>Abschnitt</th><th>L1</th><th>L2</th><th>L3</th><th>N/PEN</th></tr>';
+ for(const id of ['E1','E2E','E3E','E2M','E3M','E4W1','E4W2']){const c=cur[id];t+=`<tr><td>${EDGE[id].seg}</td>${['L1','L2','L3','N'].map(k=>`<td style="color:#c62828">${c[k]<.005?'0':f1(c[k],1)}</td>`).join('')}</tr>`;}
+ $('#curTab').innerHTML=t+'</table><p class="s">Werte in A. N-Strom = geometrische Summe der Außenleiterströme (120° versetzt).</p>';}
+function renderFres(){const S=state.S;const box=$('#fres');
+ $$('#faults .btn').forEach(b=>b.classList.toggle('on',b.dataset.f===state.fault));
+ $('#optKs').style.display=state.fault==='ks'?'':'none';$('#optSt').style.display=['ps','ks'].includes(state.fault)?'':'none';$('#optRa').style.display=(state.lvl==='erw'&&['ps','pen','ks'].includes(state.fault))?'':'none';
+ $('#ckPe').disabled=state.sys==='TN-C';$('#ckRcd').disabled=state.sys==='TN-C';
+ $('#bFault').textContent=state.faultOn?'Fehler aktiv – neu auslösen':'Fehler einschalten';
+ if(!state.faultOn||state.hidden){box.innerHTML=state.sys==='TN-C'?'<div class="res">Im TN-C-System ist kein RCD möglich: Der PEN müsste durch den Summenstromwandler – dann fließt auch der Fehlerstrom wieder hindurch.</div>':'';return;}
+ const erw=state.lvl==='erw';let h=`<div class="res"><p style="margin:0 0 8px">${S.info}</p>`;
+ if(S.body!==undefined){const m=Math.min(100,Math.log10(Math.max(S.body*1000,.1))/Math.log10(1000)*100);h+=`<div class="s" style="margin:8px 0 0">Körperstrom (log. Skala 0,1 mA … 1 A)</div><div class="meter"><b style="left:calc(${Math.max(0,m)}% - 2px)"></b></div><div class="s">${fA(S.body)} – ${bodyEffect(S.body)}</div>`;}
+ if(erw&&S.vals.length)h+='<table>'+S.vals.map(v=>`<tr><td>${v[0]}</td><td style="font-weight:700;color:${/ V$/.test(v[1])?'#1b63a8':/ m?A$/.test(v[1])?'#c62828':/ Ω$/.test(v[1])?'#5f6b75':'inherit'}">${v[1]}</td></tr>`).join('')+'</table><p class="s">Vereinfachte Rechnung: nur ohmsche Widerstände bei 20 °C, κ<sub>Cu</sub> = 56 m/(Ω·mm²), R<sub>K</sub> = 1000 Ω, R<sub>B</sub> = 2 Ω.</p>';
+ else if(!erw)h+='<p class="s">Stelle auf „Erweitert“, um Ströme, Impedanzen und Spannungen zu sehen.</p>';
+ if(erw&&S.shift)h+=phasor(S.shift);
+ box.innerHTML=h+'</div>';}
+function phasor(sh){const UC={L1:'#0d3b8c',L2:'#1b63a8',L3:'#5a9be0'};const k=.28,cx0=110,cy0=110;const n=[cx0+sh.Un.r*k,cy0-sh.Un.i*k];
+ let s=`<svg viewBox="0 0 220 220" style="width:100%;max-width:260px;display:block;margin:8px auto"><circle cx="${cx0}" cy="${cy0}" r="${230*k}" fill="none" stroke="#ddd" stroke-dasharray="3 3"/>`;
+ for(const p of ['L1','L2','L3']){const t=[cx0+UPH[p].r*k,cy0-UPH[p].i*k];s+=`<line x1="${cx0}" y1="${cy0}" x2="${t[0]}" y2="${t[1]}" stroke="#bbb" stroke-width="1.5"/><line x1="${n[0]}" y1="${n[1]}" x2="${t[0]}" y2="${t[1]}" stroke="${UC[p]}" stroke-width="3"/><text x="${t[0]+(t[0]-cx0)*.12}" y="${t[1]+(t[1]-cy0)*.12+4}" font-size="11" font-weight="700" text-anchor="middle" fill="${UC[p]}">${p}</text>`;}
+ return s+`<circle cx="${cx0}" cy="${cy0}" r="3" fill="#999"/><circle cx="${n[0]}" cy="${n[1]}" r="4.5" fill="#d63a2f"/><text x="${n[0]+7}" y="${n[1]-6}" font-size="11" fill="#d63a2f" font-weight="700">N'</text><text x="6" y="214" font-size="10" fill="#666">grau: Sollwerte · blau: Strangspannungen bei verschobenem Sternpunkt</text></svg>`;}
+
+/* ---------- Info ---------- */
+const INFO={
+ station:['Ortsnetzstation','Kompaktstation des Netzbetreibers. Hier wird die Mittelspannung (20 kV) auf Niederspannung (400/230 V) umgespannt und auf mehrere Kabelabgänge verteilt.'],
+ mv:['Mittelspannungskabel','NA2XS2Y, 20 kV: Aluminiumleiter mit VPE-Isolierung. Es versorgt die Station aus dem Mittelspannungsnetz.'],
+ trafo:['Ortsnetztransformator','630 kVA, 20/0,4 kV, Schaltgruppe <b>Dyn5</b>: Oberspannung im Dreieck, Unterspannung im <b>Stern mit herausgeführtem Sternpunkt</b>. Der Sternpunkt ist direkt geerdet (R<sub>B</sub>) – das ist das <b>T</b> in TN. Spannungen: 230 V zwischen L und N, 400 V zwischen zwei Außenleitern.'],
+ nshv:['Niederspannungsverteilung','Sammelschienen L1, L2, L3 und PEN (im TN-S: N und PE). Jeder Abgang zu den Straßen ist mit NH-Sicherungen abgesichert.'],
+ rb:['Betriebserder R<sub>B</sub>','Erdet den Sternpunkt des Trafos, typisch ≤ 2 Ω. Beim Personenschluss fließt der Strom durch das Erdreich hierher zurück. Ohne geerdeten Sternpunkt wäre es kein TN-System.'],
+ kvs:['Kabelverteilerschrank','Der „Straßenverteiler“ des Netzbetreibers verteilt ein Netzkabel auf mehrere Hausanschlusskabel. Jeder Abgang hat eine NH-Sicherungslasttrennleiste (z. B. NH1 gG 125 A).'],
+ nh:['NH-Sicherungen','Niederspannungs-Hochleistungs-Sicherungen (gG = Ganzbereichsschutz für Kabel und Leitungen). Sie schützen das Netzkabel bei Kurzschluss.'],
+ hak:['Hausanschlusskasten (HAK)','Übergabepunkt vom Netzbetreiber zum Kunden (Eigentumsgrenze). Er enthält die Hausanschlusssicherungen (NH00 gG, EFH z. B. 63 A, MFH z. B. 100 A) und ist plombiert. Im TN-C-S-System wird hier meist der PEN aufgeteilt.'],
+ hakfuse:['Hausanschlusssicherungen','NH00 gG – eine Sicherung je Außenleiter. Der PEN wird nie abgesichert oder geschaltet!'],
+ hes:['Haupterdungsschiene (HES)','Herzstück des Schutzpotenzialausgleichs. Verbindet PE bzw. PEN, den Fundamenterder und leitfähige Rohre (Wasser, Gas, Heizung) miteinander. So entstehen keine gefährlichen Spannungsunterschiede im Gebäude.'],
+ fe:['Fundamenterder R<sub>A</sub>','Stahlband im Betonfundament (DIN 18014). Er verbindet den Potenzialausgleich mit dem Erdreich. Bei einer PEN-Unterbrechung fließt der Rückstrom über ihn und das Erdreich.'],
+ zs:['Zählerschrank','Zählerplatz nach VDE-AR-N 4100 und TAB: oberer Anschlussraum mit Sammelschienen, Zählerfeld mit Zähler und SLS, im EFH oft direkt das Verteilerfeld daneben.'],
+ zaehler:['Zähler','Elektronischer Zähler (moderne Messeinrichtung oder Smart Meter). Jede Wohnung hat einen eigenen Zähler, dazu ein Zähler für den Allgemeinstrom (Treppenhaus, Keller).'],
+ sls:['SLS – selektiver Hauptleitungsschutzschalter','Z. B. E 35 A. Er schützt die Leitung zur Wohnung. Er ist <b>selektiv</b>: Bei einem Fehler im Endstromkreis löst zuerst der LS aus und die anderen Stromkreise bleiben in Betrieb.'],
+ rcd:['Fehlerstrom-Schutzschalter (RCD)','40 A / 30 mA, Typ A. Der Summenstromwandler vergleicht die Ströme in L und N. Fließt mehr als 30 mA auf einem anderen Weg zurück (Person, Erde, PE), schaltet er in unter 40 ms ab. <b>Im TN-C nicht einsetzbar</b>, weil der PEN durch den Wandler geführt werden müsste.'],
+ ls:['Leitungsschutzschalter (LS)','Z. B. B16. Er schützt die Leitung vor Überlast (thermischer Auslöser) und Kurzschluss (magnetischer Auslöser, Typ B sicher ab 5·I<sub>n</sub> = 80 A). Er schützt <b>nicht</b> vor einem Personenschluss.'],
+ uv:['Stromkreisverteiler','Unterverteilung der Wohnung mit RCD und Leitungsschutzschaltern für die einzelnen Stromkreise.'],
+ pensplit:['PEN-Aufteilung','Hier wird der PEN in N und PE aufgeteilt (Übergang TN-C → TN-C-S). Danach dürfen N und PE <b>nie wieder</b> verbunden werden. Der PE-Teil wird mit der Haupterdungsschiene verbunden.'],
+ person:['Körperstrom','Körperwiderstand ca. 1000 Ω (Hand–Füße). Ab 30 mA Gefahr, ab ca. 50 mA ist Herzkammerflimmern möglich. Deshalb sind RCDs mit I<sub>Δn</sub> = 30 mA als zusätzlicher Schutz vorgeschrieben (z. B. Steckdosen bis 32 A, Außenbereich).'],
+ bagger:['Baggerschaden','Häufigste Ursache für PEN-Unterbrechungen im Netz: Erdarbeiten ohne Leitungsauskunft. Deshalb gibt es Trassenwarnband und die Auskunftspflicht.'],
+ efh:['Einfamilienhaus','Hausanschluss mit NYY-J 4×35 SE (TN-C-S), Hauptleitung NYM-J 5×16 zum Zählerschrank.'],
+ mfh:['Mehrfamilienhaus','Drei Zähler: Wohnung EG, Wohnung 1. OG und Allgemein. Von jedem Zähler führt eine eigene Leitung NYM-J 5×10 zum Stromkreisverteiler der Wohnung.']};
+function onHit(h){if(state.clickTask){checkClick(h);return;}if(!h)return;const [k,sub]=h.split(':');let t,d;
+ if(k==='cable'){const id=sub,e=EDGE[id],cur=edgeCurrents()[id];const ty=cableType(id);
+  const nyy=ty.startsWith('NYY'),nym=ty.startsWith('NYM');
+  t=ty;d=`<p><b>${e.seg}</b> · ${e.len} m · ${String(e.A).replace('.',',')} mm² Cu</p><p>${nyy?'<b>NYY</b>: N = Normleitung, Y = PVC-Isolierung, Y = PVC-Mantel, -J = mit grün-gelbem Leiter, SE = sektorförmig eindrähtig. <b>Erdkabel</b> – darf direkt im Erdreich liegen. Netzbetreiber verwenden oft NAYY (Aluminium).':nym?'<b>NYM</b>: Mantelleitung für die feste Verlegung in Gebäuden (auf, im und unter Putz). <b>Nicht für das Erdreich</b> zugelassen.':'Einzelne Aderleitungen im Zählerschrank.'}</p>`+
+   (state.sys==='TN-C'&&e.A<10?'<p style="color:#d63a2f"><b>Achtung:</b> Ein PEN ist nur ab 10 mm² Cu zulässig – dieser TN-C-Endstromkreis wäre heute unzulässig („klassische Nullung“).</p>':'')+
+   `<table class="kv">${conds(id).map(c=>`<tr><td><span class="dot" style="background:${COL[c]}"></span>${c}</td><td>${cur[c]<.005?'0 A':fA(cur[c])}</td></tr>`).join('')}</table><p class="s">R je Leiter = l/(κ·A) = ${f1(R(id)*1000,1)} mΩ</p>`;}
+ else if(k==='dev'){const D=DEV[sub];t=D.n;d=`<p>${BNAME[D.b]} · ${D.ph.join(', ')} · ${f1(D.P/1000,1)} kW · Absicherung LS ${D.ls}</p><p>Zuleitung ${cableType(sub)}, ${D.len} m. ${sub.startsWith('wm')||sub.startsWith('herd')?'Metallgehäuse (Schutzklasse I) am Schutzleiter.':''}</p><p>Status: <b>${energized(sub)?'in Betrieb':D.on?'abgeschaltet (Schutzorgan ausgelöst)':'ausgeschaltet'}</b></p><button class="btn" id="bTog">${D.on?'Ausschalten':'Einschalten'}</button>`;}
+ else if(INFO[k]){[t,d]=INFO[k];d=`<p>${d}</p>`;}
+ else return;
+ $('#info').innerHTML=`<h2>${t}</h2>${d}`;showTab('info');const bt=$('#bTog');if(bt)bt.onclick=()=>{DEV[sub].on=!DEV[sub].on;render();onHit(h);};}
+function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));}
+
+/* ---------- Aufgaben ---------- */
+const TASKS=[
+ {id:'h1',l:'B',ty:'hunt',q:'Fehlersuche: Was ist kaputt?'},
+ {id:'m1',l:'B',ty:'mc',q:'Was bedeutet der erste Buchstabe „T“ in „TN-System“?',o:['Der Sternpunkt des Transformators ist direkt geerdet.','Die Anlage wird über einen Transformator versorgt.','Neutralleiter und Schutzleiter sind getrennt.','Die Körper sind über eigene Erder geerdet.'],a:0,x:'T (französisch „terre“): Der Sternpunkt ist über den Betriebserder R<sub>B</sub> direkt geerdet. Das N bedeutet: Die Körper sind über den Schutzleiter mit diesem geerdeten Punkt verbunden.'},
+ {id:'m2',l:'B',ty:'mc',q:'Welche Leitung verbindet den Kabelverteiler mit dem Hausanschlusskasten?',o:['NYM-J','NYY-J bzw. NAYY-J (Erdkabel)','H07V-K','NYIF'],a:1,x:'Im Erdreich sind nur Erdkabel zulässig. NYY/NAYY haben einen robusten PVC-Mantel für die Erdverlegung. NYM ist eine Mantelleitung für Gebäude.'},
+ {id:'m3',l:'B',ty:'mc',q:'Wo wird im TN-C-S-System der PEN in N und PE aufgeteilt?',o:['In der Trafostation','Im Kabelverteiler','Im Hausanschlusskasten bzw. Zählerschrank, verbunden mit der HES','In jeder Steckdose'],a:2,x:'Die Aufteilung erfolgt beim Eintritt ins Gebäude (HAK/Zählerschrank) und wird mit der Haupterdungsschiene verbunden. Danach dürfen N und PE nie wieder zusammengeführt werden.'},
+ {id:'m4',l:'B',ty:'mc',q:'Körperschluss an der Waschmaschine, Schutzleiter intakt, LS B16. Was passiert?',o:['Nichts – das Gehäuse ist geerdet.','Der Fehlerstrom fließt über den PE zum Trafo zurück, der LS (bzw. RCD) schaltet ab.','Der Strom fließt nur über das Erdreich zurück.','Die Hausanschlusssicherung brennt zuerst durch.'],a:1,x:'Über den niederohmigen Schutzleiter entsteht ein Fehlerstrom von mehreren hundert Ampere. Das ist mehr als 5·I<sub>n</sub> = 80 A, also löst der LS magnetisch aus. Probiere es im Tab „Fehler“ aus.'},
+ {id:'m5',l:'B',ty:'mc',q:'Personenschluss im Garten ohne RCD: Warum löst der LS B16 nicht aus?',o:['Der LS ist defekt.','Der Körperstrom (ca. 0,2 A) ist viel kleiner als der Auslösestrom von 80 A.','Weil der Strom über den PE fließt.','Weil Wechselstrom fließt.'],a:1,x:'Körper, Standort und Erdreich begrenzen den Strom auf einige hundert Milliampere. Für Menschen ist das lebensgefährlich, für den LS ist es nur ein normaler Laststrom. Nur ein RCD 30 mA schützt hier.'},
+ {id:'m6',l:'B',ty:'mc',q:'Warum darf NYM nicht direkt ins Erdreich?',o:['Weil der Querschnitt zu klein ist.','Der Mantel ist nicht für Feuchtigkeit und mechanische Belastung im Erdreich ausgelegt.','Weil NYM keinen Schutzleiter hat.','Weil NYM nur für 230 V zugelassen ist.'],a:1,x:'Der NYM-Mantel ist für trockene und feuchte Innenräume gedacht. Im Erdreich sind Erdkabel wie NYY vorgeschrieben.'},
+ {id:'m7',l:'E',ty:'mc',q:'Warum ist im TN-C-System kein RCD einsetzbar?',o:['Weil es keinen Neutralleiter gibt.','Weil der PEN durch den Summenstromwandler geführt würde – auch der Fehlerstrom fließt hindurch, es entsteht keine Differenz.','Weil die Spannung zu hoch ist.','Weil der RCD den PEN schalten würde, was erlaubt ist.'],a:1,x:'Der RCD erkennt nur Ströme, die am Wandler vorbeifließen. Im TN-C fließt der Fehlerstrom über den PEN – also wieder durch den Wandler. Außerdem darf der PEN nie geschaltet werden.'},
+ {id:'m8',l:'E',ty:'mc',q:'Ein Bagger trennt den PEN im Hausanschlusskabel. Welche Aussage stimmt?',o:['Die NH-Sicherung im Kabelverteiler löst aus.','Der RCD schaltet sofort ab.','Keine Schutzeinrichtung löst aus. Der Sternpunkt verschiebt sich, Gehäuse können Spannung gegen Erde führen.','Es passiert nichts, weil der PE den Strom übernimmt.'],a:2,x:'Es fließt kein Überstrom und kein Differenzstrom. Der Rückstrom sucht sich den Weg über den Fundamenterder. Je unsymmetrischer die Last und je größer R<sub>A</sub>, desto gefährlicher wird es.'},
+ {id:'n1',l:'B',ty:'num',q:'Ohmsche Last, symmetrisch: I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub> = 10 A. Wie groß ist der Neutralleiterstrom I<sub>N</sub>?',u:'A',a:0,tol:.3,x:'Die drei Ströme sind um je 120° versetzt. Ihre geometrische Summe ist null. Schalte zum Test im EFH nur den Herd ein.'},
+ {id:'n2',l:'B',ty:'num',q:'Nur L1 ist belastet: I<sub>1</sub> = 16 A, I<sub>2</sub> = I<sub>3</sub> = 0 A. Wie groß ist I<sub>N</sub>?',u:'A',a:16,tol:.3,x:'Ohne Gegenstrom aus den anderen Außenleitern fließt der volle Strom über den N zurück.'},
+ {id:'n3',l:'E',ty:'num',q:'I<sub>1</sub> = I<sub>2</sub> = 10 A, I<sub>3</sub> = 0 A (ohmsch). Wie groß ist I<sub>N</sub>?',u:'A',a:10,tol:.3,x:'Zwei gleich große Ströme mit 120° Versatz ergeben eine Summe mit demselben Betrag: I<sub>N</sub> = 10 A.'},
+ {id:'n4',l:'E',ty:'num',q:'Schleifenimpedanz Z<sub>S</sub> = 0,41 Ω, U<sub>0</sub> = 230 V. Wie groß ist der Kurzschlussstrom I<sub>k</sub>?',u:'A',a:561,tol:.02,x:'I<sub>k</sub> = U<sub>0</sub> / Z<sub>S</sub> = 230 V / 0,41 Ω ≈ 561 A. Das ist deutlich mehr als 80 A, also löst der B16 magnetisch aus.'},
+ {id:'n5',l:'E',ty:'num',q:'LS B16 (I<sub>a</sub> = 5·I<sub>n</sub>), U<sub>0</sub> = 230 V. Wie groß darf die Schleifenimpedanz Z<sub>S,max</sub> höchstens sein?',u:'Ω',a:2.875,tol:.02,x:'Z<sub>S,max</sub> = U<sub>0</sub> / I<sub>a</sub> = 230 V / 80 A = 2,875 Ω. In der Praxis rechnet man wegen der Erwärmung oft mit 2/3 davon (≈ 1,92 Ω).'},
+ {id:'n6',l:'E',ty:'num',q:'Personenschluss: U<sub>0</sub> = 230 V, R<sub>K</sub> = 1000 Ω, R<sub>St</sub> = 150 Ω, R<sub>B</sub> = 2 Ω. Wie groß ist der Körperstrom?',u:'mA',a:199.7,tol:.03,x:'I<sub>K</sub> = 230 V / (1000 + 150 + 2) Ω ≈ 0,1997 A ≈ 200 mA. Das ist lebensgefährlich, aber viel zu klein für einen LS.'},
+ {id:'n7',l:'E',ty:'num',q:'Hausanschlusskabel 30 m, NYY 35 mm² Cu (κ = 56 m/(Ω·mm²)). Widerstand <b>eines</b> Leiters in mΩ?',u:'mΩ',a:15.3,tol:.03,x:'R = l / (κ·A) = 30 m / (56 · 35) Ω ≈ 0,0153 Ω = 15,3 mΩ.'},
+ {id:'c1',l:'B',ty:'click',q:'Tippe auf den <b>Hausanschlusskasten</b> des Einfamilienhauses.',t:['hak:E','hakfuse'],loc:'efh',x:'Der HAK sitzt im Hausanschlussraum direkt an der Hauseinführung des Erdkabels.'},
+ {id:'c2',l:'B',ty:'click',q:'Tippe auf den <b>Kabelverteilerschrank</b> (Straßenverteiler).',t:['kvs','nh:kvs'],loc:'ov',x:'Der Kabelverteiler steht am Gehweg und verteilt das Netzkabel auf die Häuser.'},
+ {id:'c3',l:'B',ty:'click',q:'Tippe auf den <b>Betriebserder R<sub>B</sub></b>.',t:['rb'],loc:'st',x:'Der Betriebserder erdet den Sternpunkt des Trafos – das „T“ im TN-System.'},
+ {id:'c4',l:'B',ty:'click',q:'Tippe auf die <b>Haupterdungsschiene</b> im Mehrfamilienhaus.',t:['hes:M'],loc:'mfh_har',x:'Die HES verbindet PE/PEN, Fundamenterder und Rohrleitungen (Schutzpotenzialausgleich).'},
+ {id:'c5',l:'B',ty:'click',q:'Tippe auf die <b>NYM-Hauptleitung</b> vom HAK zum Zählerschrank im EFH.',t:['cable:E3E'],loc:'efh_har',x:'Ab dem HAK geht es im Gebäude mit NYM-J 5×16 weiter – bis hier mit NYY.'},
+ {id:'c6',l:'B',ty:'click',q:'Tippe auf die Stelle, an der der <b>PEN aufgeteilt</b> wird.',t:['pensplit'],loc:'efh_har',sys:'TN-C-S',x:'Im HAK wird der PEN auf die PE-Schiene geführt und über eine Brücke mit dem N verbunden. Ab hier gibt es zwei getrennte Leiter.'},
+ {id:'c7',l:'B',ty:'click',q:'Tippe auf einen <b>SLS</b> (selektiver Hauptleitungsschutzschalter) im MFH.',t:['sls:M'],loc:'mfh_zs',x:'Der SLS sitzt im Zählerfeld unter dem Zähler jeder Wohnung.'},
+ {id:'c8',l:'E',ty:'click',q:'Tippe auf den <b>Stromkreisverteiler</b> der Wohnung im 1. OG.',t:['uv:W2','rcd:W2','ls:wk_W2','ls:tv_W2'],loc:'mfh',x:'Jede Wohnung hat ihren eigenen Stromkreisverteiler mit RCD und LS.'}];
+const done={};
+function renderTasks(){const erw=state.lvl==='erw';$('#tasks').innerHTML=TASKS.filter(t=>t.l==='B'||erw).map(t=>`<div class="task" id="t-${t.id}"><div class="hd" data-tk="${t.id}"><span class="tag ${t.l}">${{mc:'Auswahl',num:'Rechnen',click:'Antippen',hunt:'Fehlersuche'}[t.ty]}</span><b>${t.q.replace(/<[^>]+>/g,'').slice(0,64)}${t.q.length>64?'…':''}</b>${done[t.id]?'<span class="tag done">✓</span>':''}</div><div class="bd"></div></div>`).join('');}
+function openTask(id){const t=TASKS.find(x=>x.id===id),box=$('#t-'+id),bd=box.querySelector('.bd');const was=box.classList.contains('open');$$('.task').forEach(x=>x.classList.remove('open'));if(was)return;box.classList.add('open');
+ if(t.ty==='mc'){bd.innerHTML=`<p>${t.q}</p>`+t.o.map((o,i)=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+'<div class="fb"></div>';
+  bd.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===t.a;bd.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===t.a)x.classList.add('right');else if(j===i)x.classList.add('wrong');});const fb=bd.querySelector('.fb');fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=(ok?'<b>Richtig!</b> ':'<b>Leider falsch.</b> ')+t.x;if(ok)done[t.id]=1;});}
+ if(t.ty==='num'){bd.innerHTML=`<p>${t.q}</p><div class="row"><input type="number" step="any" inputmode="decimal" placeholder="Ergebnis" style="flex:1"><span style="align-self:center;font-weight:700">${t.u}</span><button class="btn pri">Prüfen</button></div><div class="fb"></div>`;
+  const inp=bd.querySelector('input'),fb=bd.querySelector('.fb');const chk=()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(isNaN(v)){fb.className='fb show no';fb.innerHTML='Bitte zuerst einen Zahlenwert eingeben.';return;}const ok=t.a===0?Math.abs(v)<=t.tol:Math.abs(v-t.a)<=Math.max(t.tol,t.tol*Math.abs(t.a));fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=(ok?'<b>Richtig!</b> ':`<b>Nicht ganz.</b> Richtig wäre ≈ ${f1(t.a,t.a%1?3:0).replace(/0+$/,'').replace(/,$/,'')} ${t.u}. `)+t.x;if(ok)done[t.id]=1;};
+  bd.querySelector('.pri').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk();};}
+ if(t.ty==='click'){bd.innerHTML=`<p>${t.q}</p><button class="btn pri">Aufgabe starten</button><div class="fb"></div>`;bd.querySelector('.pri').onclick=()=>{if(t.sys){state.sys=t.sys;syncSeg();}setView('real');state.clickTask=t;state.clickTries=0;render();goLoc(t.loc);if(window.innerWidth<860)$('#stage').scrollIntoView();};}
+ if(t.ty==='hunt')renderHunt(bd);}
+function checkClick(h){const t=state.clickTask;if(!h){return;}const ok=t.t.some(x=>h===x||h.startsWith(x+':'));state.clickTries++;
+ const b=$('#banner');if(ok||state.clickTries>=3){state.clickTask=null;const bd=$('#t-'+t.id+' .fb');if(bd){bd.className='fb show '+(ok?'ok':'no');bd.innerHTML=(ok?'<b>Richtig!</b> ':'<b>Das war es leider nicht.</b> Die richtige Stelle blinkt. ')+t.x;}if(ok)done[t.id]=1;render();b.className=ok?'':'bad';b.innerHTML=(ok?'<b>Richtig!</b> ':'<b>Lösung:</b> ')+t.x;if(!ok)blink(t.t[0]);setTimeout(()=>showTab('aufg'),900);}
+ else{b.className='bad';b.innerHTML=`<b>Nicht richtig</b> (Versuch ${state.clickTries}/3). ${t.q}`;}}
+function blink(h){$$(`[data-hit^="${h}"]`).forEach(e=>{e.classList.remove('hl');void e.getBBox;e.classList.add('hl');});}
+const HUNT=[{f:'ks',pe:false,n:'Körperschluss an der Waschmaschine'},{f:'ks',pe:true,n:'Körperschluss bei unterbrochenem Schutzleiter'},{f:'kn',n:'Kurzschluss L–N in der Waschmaschinen-Zuleitung'},{f:'kll',n:'Kurzschluss L1–L2 am Herd'},{f:'pen',n:'PEN-Unterbrechung im Hausanschlusskabel'}];
+function symptoms(h){const S=scenario(),T=state.target,where=T==='E'?'im Einfamilienhaus':'in der EG-Wohnung des MFH',ok=rcdOk();const L=[];
+ if(h.f==='ks'&&!h.pe){L.push(ok?'Der RCD im Stromkreisverteiler ist ausgelöst – alle Stromkreise der Wohnung sind aus.':'Der LS der Waschmaschine ist ausgelöst.');L.push('Nach dem Wiedereinschalten löst er sofort wieder aus, sobald die Waschmaschine eingesteckt ist.');L.push('Isolationsmessung an der Waschmaschine: L–PE ≈ 0 Ω, L–N ≈ 30 Ω (Heizstab).');}
+ if(h.f==='ks'&&h.pe){L.push('Keine Schutzeinrichtung ist ausgelöst, die Waschmaschine läuft.');L.push('Der Kunde spürt beim Berühren des Gehäuses ein „Kribbeln“.');L.push('Messung Gehäuse gegen Erde: ca. 230 V. Durchgangsmessung PE Steckdose → Gehäuse: kein Durchgang.');}
+ if(h.f==='kn'){L.push('Der LS der Waschmaschine ist ausgelöst, der RCD ist eingeschaltet geblieben.');L.push('Nach dem Wiedereinschalten löst der LS sofort wieder aus.');L.push('Messung an der freigeschalteten Zuleitung: L–N ≈ 0 Ω, L–PE ≫ 1 MΩ.');}
+ if(h.f==='kll'){L.push('Der 3-polige LS des Herds ist ausgelöst, alle anderen Stromkreise laufen.');L.push('Messung am Herdanschluss (freigeschaltet): L1–L2 ≈ 0 Ω, alle Leiter gegen PE ≫ 1 MΩ.');}
+ if(h.f==='pen'){const sh=shiftCalc(BLD(T));L.push('Nirgends ist etwas ausgelöst. In der Straße wurde gebaggert.');L.push('Lampen leuchten in einigen Räumen sehr hell, in anderen schwach. Ein Netzteil ist durchgebrannt.');L.push(`Messung im Verteiler: L1–N ${f1(cabs(sh.Uph.L1),0)} V, L2–N ${f1(cabs(sh.Uph.L2),0)} V, L3–N ${f1(cabs(sh.Uph.L3),0)} V. L1–L2 = 400 V.`);if(state.sys!=='TN-S')L.push(`PE gegen Sonde im Erdreich: ca. ${f1(cabs(sh.Un)*state.RA/(state.RA+RB),0)} V.`);}
+ return `<p><b>Ort:</b> ${where} · <b>System:</b> ${state.sys}</p><ul class="sym">${L.map(x=>'<li>'+x+'</li>').join('')}</ul>`;}
+function renderHunt(bd){const h=state.huntFault;
+ if(!h){bd.innerHTML='<p>Die Simulation baut einen zufälligen Fehler ein, ohne ihn anzuzeigen. Lies die Symptome und Messwerte und entscheide, was die Ursache ist.</p><button class="btn pri">Neuen Fehlerfall starten</button>';
+  bd.querySelector('.pri').onclick=()=>{const pick=HUNT[Math.floor(Math.random()*HUNT.length)];state.target=Math.random()<.5?'E':'W1';$('#selTarget').value=state.target;
+   for(const id in DEV)DEV[id].on=false;const T=state.target;DEV['wm_'+T].on=true;if(pick.f==='kll')DEV['herd_'+T].on=true;if(pick.f==='pen'){DEV['wm_'+T].on=true;DEV['out_'+T].on=true;if(T==='W1')DEV.tv_W2.on=true;}
+   state.fault=pick.f;state.peBroken=!!pick.pe;state.person=false;$('#ckPe').checked=state.peBroken;$('#ckPers').checked=false;if(state.sys==='TN-C'&&pick.pe){state.peBroken=false;}
+   state.faultOn=true;state.tripped={};state.hidden=true;state.huntFault=pick;const S=scenario();S.trip.forEach(x=>state.tripped[x]=true);render();renderHunt(bd);};return;}
+ bd.innerHTML=`<h3 style="margin-top:0">Symptome &amp; Messprotokoll</h3>${symptoms(h)}<p><b>Was ist die Ursache?</b></p>`+HUNT.map((x,i)=>`<button class="btn opt" data-i="${i}">${x.n}</button>`).join('')+'<div class="fb"></div>';
+ bd.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=HUNT[+b.dataset.i],ok=x===h;bd.querySelectorAll('.opt').forEach((y,j)=>{y.disabled=true;if(HUNT[j]===h)y.classList.add('right');else if(y===b)y.classList.add('wrong');});
+  state.hidden=false;render();const fb=bd.querySelector('.fb');fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=(ok?'<b>Richtig erkannt!</b> ':`<b>Nicht ganz.</b> Es war: ${h.n}. `)+'Der Fehlerweg ist jetzt im Bild sichtbar. Details stehen im Tab „Fehler“.<div class="row"><button class="btn pri" id="hNew">Nächster Fehlerfall</button><button class="btn" id="hGo">Zum Fehlerort</button></div>';if(ok)done.h1=1;
+  $('#hNew').onclick=()=>{state.huntFault=null;clearFault();renderHunt(bd);};$('#hGo').onclick=gotoFault;});}
+
+/* ---------- Steuerung ---------- */
+let tripTimer=null;
+function fireFault(){clearTimeout(tripTimer);state.faultOn=true;state.tripped={};state.hidden=false;render();const S=state.S;
+ if(S.trip.length)tripTimer=setTimeout(()=>{S.trip.forEach(x=>state.tripped[x]=true);render();},2200);}
+function clearFault(){clearTimeout(tripTimer);state.faultOn=false;state.tripped={};state.hidden=false;render();}
+function gotoFault(){const T=state.target,f=state.fault;const m={ks:T==='E'?'efh_k':'mfh_w1',kn:T==='E'?'efh_k':'mfh_w1',kll:T==='E'?'efh_k':'mfh_w1',ps:T==='E'?'efh_g':'mfh_g',pen:T==='E'?'efh_str':'mfh_str'};if(state.view!=='real')setView('real');goLoc(m[f]);}
+function setView(v){state.view=v;$('#real').style.display=v==='real'?'':'none';$('#schem').style.display=v==='schem'?'':'none';$$('#segView button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#zfit').style.display='';if(v==='schem'){Object.assign(cams.schem,fit($('#schem'),[0,30,1250,620]));applyCam('schem');}render();renderLocbar();}
+function syncSeg(){$$('#segSys button').forEach(b=>b.classList.toggle('on',b.dataset.v===state.sys));$$('#segLvl button').forEach(b=>b.classList.toggle('on',b.dataset.v===state.lvl));}
+function init(){buildArt();
+ $('#locs').innerHTML=ORTE.map(id=>`<button class="btn" data-l="${id}">${LOC[id].n}</button>`).join('');
+ $('#faults').innerHTML=FAULTS.map(f=>`<button class="btn" data-f="${f.id}">${f.n}<small>${f.d}</small></button>`).join('');
+ document.addEventListener('click',e=>{const l=e.target.closest('[data-l]');if(l&&!e.target.closest('svg')){if(state.view!=='real')setView('real');goLoc(l.dataset.l);return;}
+  const f=e.target.closest('[data-f]');if(f){state.fault=f.dataset.f;if(state.faultOn)fireFault();else render();return;}
+  const tk=e.target.closest('[data-tk]');if(tk){openTask(tk.dataset.tk);return;}
+  const tb=e.target.closest('#tabs button');if(tb)showTab(tb.dataset.t);});
+ $('#loads').addEventListener('change',e=>{const d=e.target.dataset.d;if(d){DEV[d].on=e.target.checked;render();}});
+ $$('#segView button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+ $$('#segSys button').forEach(b=>b.onclick=()=>{state.sys=b.dataset.v;if(state.sys==='TN-C')state.peBroken=false,$('#ckPe').checked=false;syncSeg();state.faultOn?fireFault():render();});
+ $$('#segLvl button').forEach(b=>b.onclick=()=>{state.lvl=b.dataset.v;syncSeg();renderTasks();render();});
+ $('#selTarget').onchange=e=>{state.target=e.target.value;state.faultOn?fireFault():render();};
+ $('#ckRcd').onchange=e=>{state.rcd=e.target.checked;state.faultOn?fireFault():render();};
+ $('#ckPe').onchange=e=>{state.peBroken=e.target.checked;state.faultOn?fireFault():render();};
+ $('#ckPers').onchange=e=>{state.person=e.target.checked;state.faultOn?fireFault():render();};
+ $('#ckFlow').onchange=e=>{state.flow=e.target.checked;render();};
+ $('#ckVals').onchange=e=>{state.vals=e.target.checked;render();};
+ const st=()=>{$('#vSt').textContent=state.RSt+' Ω '+(state.RSt<=150?'(nasser Rasen)':state.RSt<=600?'(feuchter Boden)':state.RSt<=1500?'(trockener Boden)':'(isolierender Belag)');$('#vRa').textContent=state.RA+' Ω';};
+ $('#rgSt').oninput=e=>{state.RSt=+e.target.value;st();render();};$('#rgRa').oninput=e=>{state.RA=+e.target.value;st();render();};st();
+ $('#bFault').onclick=()=>{fireFault();if(window.innerWidth<860)gotoFault();};$('#bClear').onclick=clearFault;
+ $('#bReset').onclick=()=>{clearTimeout(tripTimer);state.tripped={};render();const S=state.S;if(state.faultOn&&S.trip.length)tripTimer=setTimeout(()=>{S.trip.forEach(x=>state.tripped[x]=true);render();},900);};
+ $('#bGoto').onclick=gotoFault;
+ $('#zin').onclick=()=>zoomBtn(.7);$('#zout').onclick=()=>zoomBtn(1.4);$('#zfit').onclick=()=>{if(state.view==='real')goLoc('ov');else{Object.assign(cams.schem,fit($('#schem'),[0,30,1250,620]));applyCam('schem');}};
+ setupPan('real');setupPan('schem');
+ Object.assign(cams.real,fit($('#real'),LOC.ov.b));applyCam('real');
+ new ResizeObserver(()=>{if(!anim){if(state.view==='real')Object.assign(cams.real,fit($('#real'),LOC[state.loc].b));applyCam('real');Object.assign(cams.schem,fit($('#schem'),[0,30,1250,620]));applyCam('schem');}}).observe($('#stage'));
+ renderTasks();render();renderLocbar();}
+init();
+}
+</script>
+
+<footer id="hfs-foot" class="hfs-foot"><a class="hfs-ccb" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg>CC BY-NC-SA 4.0</a><span>Idee und Design: Pablo Disson · Hans-Freudenberg-Schule Weinheim · umgesetzt mit Claude (KI von Anthropic)</span><a href="hinweise.html">Hinweise und Haftung · Nutzung auf eigene Gefahr</a></footer>
+<script src="hfs-app.js"></script>
+</body>
+</html>

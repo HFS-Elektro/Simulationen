@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="drehstrom-zeigerlabor|sim|4e5fdb5bd8ac">
+<meta name="hfs-app" content="drehstrom-zeigerlabor|sim|fa53574dee6a">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Drehstrom-Zeigerlabor">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -18,17 +18,17 @@
 /* Layout: Messplatz – Zeigerdiagramm links, Liniendiagramm rechts, Messwerte wie ein Display darunter */
 :root {
   --bg: #F3F6F9; --panel: #FFFFFF; --line: #D5DEE6; --fg: #15212C; --muted: #5C6B78;
-  --u1: #0B2E6B; --u2: #2F6FD6; --u3: #8DB0E6; --u12: #6A2BC2; --accent: #0090C0; --grid: #E6ECF1;
+  --u1: #0B2E6B; --u2: #2F6FD6; --u3: #8DB0E6; --u12: #0091C9; --accent: #0090C0; --grid: #E6ECF1;
   --f-disp: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
   --f-body: "Barlow", "Segoe UI", Arial, sans-serif;
   --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0D151D; --panel: #15212C; --line: #2A3947; --fg: #E6EEF5; --muted: #93A4B3;
-  --u1: #7FB0FF; --u2: #4C8DF0; --u3: #2C5A9E; --u12: #C79BFF; --accent: #3CC3EE; --grid: #1F2C38; color-scheme: dark } }
+  --u1: #7FB0FF; --u2: #4C8DF0; --u3: #2C5A9E; --u12: #4FD3FF; --accent: #3CC3EE; --grid: #1F2C38; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0D151D; --panel: #15212C; --line: #2A3947; --fg: #E6EEF5; --muted: #93A4B3;
-  --u1: #7FB0FF; --u2: #4C8DF0; --u3: #2C5A9E; --u12: #C79BFF; --accent: #3CC3EE; --grid: #1F2C38; color-scheme: dark }
+  --u1: #7FB0FF; --u2: #4C8DF0; --u3: #2C5A9E; --u12: #4FD3FF; --accent: #3CC3EE; --grid: #1F2C38; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }

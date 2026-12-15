@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="nh-hh-sicherung|sim|d693dd2a8b7e">
+<meta name="hfs-app" content="nh-hh-sicherung|sim|00ac8e35e27d">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="NH- und HH-Sicherung im ">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -513,7 +513,7 @@ function texPlaneHH(){const c=document.createElement('canvas');c.width=256;c.hei
   x.fillText('12kV 40A',8,30);x.beginPath();x.moveTo(20,70);x.lineTo(200,70);x.lineTo(200,58);x.lineTo(236,74);x.lineTo(200,90);x.lineTo(200,78);x.lineTo(20,78);x.closePath();x.fill();
   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(10,26),new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false}));m.raycast=()=>{};
   m.geometry.rotateZ(Math.PI/2);m.userData.full=true;m.visible=false;return m}
-function particles(n){const m=new THREE.InstancedMesh(new THREE.SphereGeometry(.8,10,8),new THREE.MeshBasicMaterial({color:0xFFD54A,transparent:true}),n);m.userData.cut=true;m.raycast=()=>{};m.userData.off=0;root.add(m);return m}
+function particles(n){const m=new THREE.InstancedMesh(new THREE.SphereGeometry(.8,10,8),new THREE.MeshBasicMaterial({color:0xFF3B30,transparent:true}),n);m.userData.cut=true;m.raycast=()=>{};m.userData.off=0;root.add(m);return m}
 function applyCut(){if(!root)return;const on=$('#cCut').checked;root.traverse(m=>{if(m.userData.cut)m.visible=on;if(m.userData.full)m.visible=!on});if(R.arcs)R.arcs.forEach(a=>{a.core.visible=a.glow.visible=false});if(R.handleG)R.handleG.visible=S.handle>=0}
 
 /* ---------- Kamera ---------- */

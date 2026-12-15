@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="netzsysteme|sim|536bcdaaa20d">
+<meta name="hfs-app" content="netzsysteme|sim|2821121de812">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Netzsysteme TN, TT und I">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -51,7 +51,7 @@ svg .t-m { fill: var(--muted); font-size: 11px } svg .t-b { font-weight: 700; fo
 svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5 }
 svg .w { fill: none; stroke-width: 3; stroke-linejoin: round }
 svg .loop { stroke: var(--fault); stroke-width: 7; fill: none; opacity: .3; stroke-linejoin: round; stroke-linecap: round }
-svg .flow { stroke: #FFD54A; stroke-width: 3.5; fill: none; stroke-dasharray: 3 13; animation: fl .5s linear infinite; stroke-linejoin: round }
+svg .flow { stroke: #FF3B30; stroke-width: 3.5; fill: none; stroke-dasharray: 3 13; animation: fl .5s linear infinite; stroke-linejoin: round }
 @keyframes fl { to { stroke-dashoffset: -32 } }
 @media (prefers-reduced-motion: reduce) { svg .flow { animation: none } }
 .seg { display: flex; flex-wrap: wrap; gap: 6px }
@@ -87,6 +87,11 @@ table.cmp td:first-child { font: 700 1rem var(--f-head); white-space: nowrap }
 .tasks details { border-top: 1px solid var(--line); padding-top: 8px } .tasks summary { cursor: pointer; color: var(--accent); font-weight: 600 } .tasks details p { margin-top: 6px; color: var(--muted) }
 footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid var(--line); padding-top: 10px }
 [hidden] { display: none !important }
+/* Farbcode: U blau, I rot, P grün, R grau */
+:root { --u: #1B63A8; --i: #C8372D; --p: #2E8B4A; --r: #6B7785; --r2: #3F4A54 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0; --r2: #D2DAE2 } }
+:root[data-theme="dark"] { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0; --r2: #D2DAE2 }
+#vI { color: var(--i) } #vU { color: var(--u) } #vU.alarm { text-decoration: underline wavy var(--warn); text-underline-offset: 4px; font-weight: 700 }
 </style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
@@ -263,7 +268,7 @@ function update() {
   if (!s.fault) { v.className = 'verdict info'; v.innerHTML = '<b class="big">Normalbetrieb</b>Drücke „Fehler auslösen“, um den gewählten Fehler zu simulieren.'; }
   else { v.className = 'verdict ' + R.kind; v.innerHTML = R.info; }
   $('#vI').textContent = s.fault ? fI(R.I) : '–'; $('#vIf').innerHTML = s.fault ? R.cap || '' : '';
-  $('#vU').textContent = s.fault ? nf(R.UB, 0) + ' V' : '–'; $('#vU').style.color = s.fault && R.UB > 50 ? 'var(--warn)' : '';
+  $('#vU').textContent = s.fault ? nf(R.UB, 0) + ' V' : '–'; $('#vU').classList.toggle('alarm', !!(s.fault && R.UB > 50));
   $('#vP').textContent = s.fault ? R.by : (s.rcd ? 'LS + RCD' : s.sys === 'IT' ? 'LS + IMD' : 'LS B16'); $('#vPf').innerHTML = s.rcd ? 'RCD löst bei ≥ 22,5 mA aus' : 'LS: magnetisch ab 80 A';
   $('#vT').textContent = s.fault ? fT(R.t) : '–';
   $('#calc').innerHTML = s.fault && s.fall === 'ks' ? (s.sys === 'TT' ? `I<sub>F</sub> = 230 V / (R<sub>A</sub> + R<sub>B</sub> + R<sub>L</sub>/2) = 230 V / (${nf(s.RA, 0)} Ω + ${nf(s.RB, 1)} Ω + 0,3 Ω) = ${fI(R.I)} · U<sub>B</sub> = I<sub>F</sub> · R<sub>A</sub> = ${nf(R.UB, 0)} V` :
@@ -281,15 +286,17 @@ function draw() {
   const PEN = (d) => W(d, '--pe1') + `<path d="${d}" class="w" style="stroke:var(--N);stroke-dasharray:6 6"/>`;
   const earth = (x, y, lbl) => `<path d="M${x} ${y}V${yG - 14}M${x - 12} ${yG - 14}h24M${x - 8} ${yG - 8}h16M${x - 4} ${yG - 2}h8" stroke="var(--earth)" stroke-width="2.5" fill="none"/>` + (lbl ? T(x + 10, yG - 22, lbl, 't-mono', 'start') : '');
   let g = `<rect x="0" y="${yG}" width="760" height="40" fill="var(--earth)" opacity=".18"/><path d="M0 ${yG}H760" stroke="var(--earth)" stroke-width="1.5"/>` + T(8, yG + 18, 'Erdreich', 't-m', 'start');
-  // Trafo (Sternschaltung)
-  g += `<circle cx="${xT}" cy="80" r="40" class="box"/>`; ['--L1', '--L2', '--L3'].forEach((c, i) => { const a = -Math.PI / 2 + i * 2.094; g += `<path d="M${xT} 80 L${xT + Math.cos(a) * 26} ${80 + Math.sin(a) * 26}" stroke="var(${c})" stroke-width="3"/>`; });
-  g += T(xT, 34, 'TRAFO', 't-b');
+  // Trafo: drei Wicklungen (Spulenbögen) in L1–L3, links zum Sternpunkt verbunden
+  const xS = 24;
+  g += T(xT - 6, 30, 'TRANSFORMATOR', 't-b');
+  yL.forEach((y, i) => { g += `<path d="M${xS} ${y}H40` + ' a7 7 0 0 1 14 0'.repeat(4) + `H${xT + 40}" stroke="var(${['--L1', '--L2', '--L3'][i]})" stroke-width="2.6" fill="none"/><circle cx="${xS}" cy="${y}" r="3" fill="var(--ink)"/>`; });
+  g += `<path d="M${xS} ${yL[0]}V${yL[2]}" stroke="var(--ink)" stroke-width="2.6"/>`;
   yL.forEach((y, i) => { g += W(`M${xT + 40} ${y}H${xD + 20 + (i === 0 ? 0 : 0)}`, ['--L1', '--L2', '--L3'][i]) + T(xT + 46 + i * 0, y - 4, 'L' + (i + 1), 't-m', 'start'); });
   // Sternpunkt-Leiter
-  const star = `M${xT} 80 V${sys === 'IT' ? 120 : 130}`;
-  if (sys === 'IT') g += `<path d="${star}" stroke="var(--muted)" stroke-width="2"/>` + T(xT, 136, 'isoliert', 't-m') + `<path d="M${xT - 60} 175 h20 M${xT - 50} 165 v20" stroke="none"/>` +
+  const star = `M${xS} ${yL[2]} V${sys === 'IT' ? 120 : 130}`;
+  if (sys === 'IT') g += `<path d="${star}" stroke="var(--muted)" stroke-width="2"/>` + T(xS + 4, 134, 'Sternpunkt isoliert', 't-m', 'start') + `<path d="M${xT - 60} 175 h20 M${xT - 50} 165 v20" stroke="none"/>` +
     [0, 1].map((k) => `<path d="M${xT + 120 + k * 260} ${yL[2]} V${yL[2] + 120} M${xT + 112 + k * 260} ${yL[2] + 120}h16 M${xT + 112 + k * 260} ${yL[2] + 126}h16 M${xT + 120 + k * 260} ${yL[2] + 126} V${yG}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>`).join('') + T(xT + 130, yL[2] + 116, sub('C', 'E') + ' (Netzkapazität)', 't-m', 'start');
-  else { g += `<path d="${star} H${xT + 40}" stroke="var(--N)" stroke-width="3" fill="none"/>` + earth(xT, 130, sub('R', 'B') + ' = ' + nf(s.RB, 1) + ' Ω'); }
+  else { g += `<path d="${star} H${xT + 40}" stroke="var(--N)" stroke-width="3" fill="none"/>` + earth(xS, 130, sub('R', 'B') + ' = ' + nf(s.RB, 1) + ' Ω'); }
   // N/PE/PEN bis Gerät
   const penBreak = s.fault && s.fall === 'pen' && sys !== 'IT', bx = 190;
   if (sys === 'TNC') { g += PEN(`M${xT + 40} 130 H${xD - 30} V230`); g += T(xT + 46, 124, 'PEN', 't-m', 'start'); }
@@ -325,7 +332,7 @@ function draw() {
   // Person
   const px = xD - 100, py = 262, touch = s.fault && !tripped && R.UB > 50;
   g += `<g stroke="${touch ? 'var(--fault)' : 'var(--muted)'}" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="${px}" cy="${py - 30}" r="10"/><path d="M${px} ${py - 20}v34M${px} ${py + 14}l-12 ${yG - py - 16}M${px} ${py + 14}l12 ${yG - py - 16}M${px} ${py - 10}l58 4"/></g>`;
-  if (s.fault) g += T(px - 16, py - 50, 'U<tspan dy="3" font-size="75%">B</tspan><tspan dy="-3"> = ' + nf(tripped ? 0 : R.UB, 0) + ' V</tspan>', 't-b', 'middle', `style="fill:${touch ? 'var(--fault)' : 'var(--ok)'}"`);
+  if (s.fault) g += T(px - 16, py - 50, 'U<tspan dy="3" font-size="75%">B</tspan><tspan dy="-3"> = ' + nf(tripped ? 0 : R.UB, 0) + ' V</tspan>', 't-b', 'middle', 'style="fill:var(--u)"');
   // Zeitanzeige
   if (s.fault && isFinite(R.t)) g += `<rect x="190" y="200" width="170" height="54" rx="8" fill="var(--surface)" stroke="${tripped ? 'var(--ok)' : 'var(--q)'}" stroke-width="2"/>` + T(202, 220, 't = ' + nf(Math.min(s.ft, R.t) * 1000, 0) + ' ms', 't-mono', 'start', 'style="font-size:16px"') + T(202, 242, tripped ? 'abgeschaltet ✓' : 'Fehlerstrom fließt …', 't-b', 'start', `style="fill:${tripped ? 'var(--ok)' : 'var(--q)'}"`);
   if (s.fault && sys === 'IT' && s.fall === 'ks') g += `<rect x="190" y="200" width="170" height="54" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>` + T(202, 222, 'Isolationswächter:', 't-m', 'start') + T(202, 242, '⚠ Isolationsfehler!', 't-b', 'start', 'style="fill:var(--q)"');

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="lf1-werkbank|sim|15265a7cd9b9">
+<meta name="hfs-app" content="lf1-werkbank|sim|45dfe8ecf0a3">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="LF1 Werkbank">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -20,7 +20,7 @@
 :root{
   --bg:#EEF2F7; --surface:#FFFFFF; --surface2:#F6F8FB; --ink:#142033; --muted:#566781; --line:#D2DAE6;
   --accent:#1F4E8C; --accent-ink:#FFFFFF;
-  --u:#C62828; --i:#1565C0; --r:#2E7D32; --p:#D35400;
+  --u:#1565C0; --i:#C62828; --r:#6B7785; --p:#2E7D32;
   --ok:#2E7D32; --warn:#B26A00; --crit:#B71C1C;
   --ok-bg:#E5F3E6; --warn-bg:#FFF2DA; --crit-bg:#FDE4E4;
   --z1:#CDEBCF; --z2:#FFF4BF; --z3:#FFDDB0; --z4:#FFC9C9;
@@ -32,7 +32,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1621; --surface:#172231; --surface2:#1C2A3C; --ink:#E5ECF5; --muted:#9BABC1; --line:#2B3B52;
   --accent:#86AEEA; --accent-ink:#0F1621;
-  --u:#FF7B70; --i:#72B4FF; --r:#74D17F; --p:#FFA65C;
+  --u:#72B4FF; --i:#FF7B70; --r:#A9B4C0; --p:#74D17F;
   --ok:#74D17F; --warn:#FFC266; --crit:#FF8A80;
   --ok-bg:#1D3324; --warn-bg:#3A2F17; --crit-bg:#3D1F22;
   --z1:#1F3B26; --z2:#3B3818; --z3:#4A3317; --z4:#4D2124;
@@ -40,7 +40,7 @@
 :root[data-theme="dark"]{
   --bg:#0F1621; --surface:#172231; --surface2:#1C2A3C; --ink:#E5ECF5; --muted:#9BABC1; --line:#2B3B52;
   --accent:#86AEEA; --accent-ink:#0F1621;
-  --u:#FF7B70; --i:#72B4FF; --r:#74D17F; --p:#FFA65C;
+  --u:#72B4FF; --i:#FF7B70; --r:#A9B4C0; --p:#74D17F;
   --ok:#74D17F; --warn:#FFC266; --crit:#FF8A80;
   --ok-bg:#1D3324; --warn-bg:#3A2F17; --crit-bg:#3D1F22;
   --z1:#1F3B26; --z2:#3B3818; --z3:#4A3317; --z4:#4D2124;
@@ -299,7 +299,7 @@ footer{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <div class="view" id="q-list" aria-live="polite"></div>
 </section>
 
-<footer>Begleitseite zum Skript „Lernfeld 1 – Elektrotechnische Systeme analysieren, Funktionen prüfen und Fehler beheben“ · Hans-Freudenberg-Schule Weinheim · Farben wie im Skript: Spannung rot, Strom blau, Widerstand grün, Leistung orange.</footer>
+<footer>Begleitseite zum Skript „Lernfeld 1 – Elektrotechnische Systeme analysieren, Funktionen prüfen und Fehler beheben“ · Hans-Freudenberg-Schule Weinheim · Farben: Spannung blau, Strom rot, Widerstand grau, Leistung grün.</footer>
 </div>
 
 <script>

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="leitungsdimensionierung|sim|ce03e9143913">
+<meta name="hfs-app" content="leitungsdimensionierung|sim|3aeac4a2c65b">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Leitungsdimensionierung">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -117,9 +117,9 @@ table.qs tr.pick td { background: color-mix(in srgb, var(--ok) 14%, transparent)
 .st.ok { color: var(--ok) } .st.no { color: var(--warn) } .st.dim { color: var(--muted) }
 
 /* ---------- Grafiken (Build-Patch) ---------- */
-.gfx { width: 100%; height: auto; display: block; --sheath: #C3CCD3; --sheath2: #A9B4BC }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gfx { --sheath: #56677A; --sheath2: #44535F } }
-:root[data-theme="dark"] .gfx { --sheath: #56677A; --sheath2: #44535F }
+.gfx { width: 100%; height: auto; display: block; --sheath: #C3CCD3; --sheath2: #A9B4BC; --iN: #8E1B1B; --iZ: #E8857C }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gfx { --sheath: #56677A; --sheath2: #44535F; --iN: #FFB0A8; --iZ: #D9453A } }
+:root[data-theme="dark"] .gfx { --sheath: #56677A; --sheath2: #44535F; --iN: #FFB0A8; --iZ: #D9453A }
 .gfx text { font: 500 12px var(--f-body); fill: var(--ink) }
 .gfx .tl { font-size: 11px; fill: var(--muted) }
 .gfx .ml { font-weight: 600; font-size: 13px }
@@ -129,7 +129,7 @@ table.qs tr.pick td { background: color-mix(in srgb, var(--ok) 14%, transparent)
 .gfx .ax { stroke: var(--muted); stroke-width: 1.2 }
 .gfx .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5 }
 .gfx .ls { fill: var(--surface2); stroke: var(--muted); stroke-width: 1.4 }
-.gfx .flow { fill: none; stroke: #FFD54A; stroke-linecap: round; stroke-dasharray: 2 14; animation: gflow 1s linear infinite }
+.gfx .flow { fill: none; stroke: #FF3B30; stroke-linecap: round; stroke-dasharray: 2 14; animation: gflow 1s linear infinite }
 @keyframes gflow { to { stroke-dashoffset: -32 } }
 @media (prefers-reduced-motion: reduce) { .gfx .flow { animation: none } }
 .stage-g { background: var(--surface2); border-radius: 8px; padding: 8px 10px }
@@ -619,12 +619,12 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
         T(inside ? X(v) - 6 : X(v) + 6, y + 16.5, 'mono', nf(v, 1) + ' A', inside ? 'end' : 'start', inside ? '#fff' : col);
     };
     g += bar(8, d.IB, 'var(--i)', L('I', 'B'), 'Betriebsstrom');
-    if (d.In) g += bar(42, d.In, 'var(--accent)', L('I', 'n'), 'Schutzorgan');
+    if (d.In) g += bar(42, d.In, 'var(--iN)', L('I', 'n'), 'Schutzorgan');
     // I_z mit dem Tabellenwert I_r als Umriss dahinter
     g += `<rect x="${x0}" y="76" width="${(X(Ir) - x0).toFixed(1)}" height="24" rx="4" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 3"/>`;
-    g += bar(76, Iz, okCol, L('I', 'z'), 'Leitung ' + nf(A, 1) + ' mm²');
+    g += bar(76, Iz, 'var(--iZ)', L('I', 'z'), 'Leitung ' + nf(A, 1) + ' mm²');
     if (X(Ir) - X(Iz) > 70) g += T(X(Ir) - 5, 92.5, 'tl', L('I', 'r', ' ' + nf(Ir, 1) + ' A'), 'end');
-    if (d.In) g += `<line x1="${X(d.In)}" y1="4" x2="${X(d.In)}" y2="112" style="stroke:var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    if (d.In) g += `<line x1="${X(d.In)}" y1="4" x2="${X(d.In)}" y2="112" style="stroke:var(--iN)" stroke-width="1.5" stroke-dasharray="5 3"/>`;
     $('#gAxis').innerHTML = g;
     $('#axTxt').innerHTML = `Bedingung I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>: ` + (ok ? '<b style="color:var(--ok)">erfüllt ✓</b>' : '<b style="color:var(--warn)">nicht erfüllt</b>') +
       ` · gestrichelt: Tabellenwert I<sub>r</sub> = ${nf(Ir, 1)} A, durch f<sub>1</sub> · f<sub>2</sub> = ${nf(d.f, 2)} verringert auf I<sub>z</sub>.`;
@@ -641,7 +641,7 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
       g += `<rect x="${bx}" y="52" width="24" height="58" rx="4" class="ls"/><rect x="${bx + 7}" y="60" width="10" height="18" rx="2" style="fill:var(--accent)"/>` +
         `<line x1="${bx + 12}" y1="110" x2="${bx + 12}" y2="${y}" style="stroke:var(--muted)" stroke-width="0"/>`;
     }
-    g += T(52, 132, 'bv', d.In ? (tri ? '3 × ' : '') + d.In + ' A' : '> 100 A', 'middle', 'var(--accent)');
+    g += T(52, 132, 'bv', d.In ? (tri ? '3 × ' : '') + d.In + ' A' : '> 100 A', 'middle', 'var(--iN)');
     // Leitung: Mantel, Erwärmung, Strom
     g += `<path d="M${x0} ${y}H${x1}" style="stroke:var(--sheath)" stroke-width="${w}"/>`;
     g += `<path d="M${x0} ${y - w / 2 + 1.5}H${x1}" style="stroke:var(--sheath2)" stroke-width="1.5" opacity=".9"/><path d="M${x0} ${y + w / 2 - 1.5}H${x1}" style="stroke:var(--sheath2)" stroke-width="1.5" opacity=".9"/>`;
@@ -657,7 +657,7 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     // Verbraucher
     g += `<rect x="${x1}" y="22" width="104" height="124" rx="10" class="box"/>` + T(x1 + 52, 40, 'bt', 'Verbraucher');
     g += T(x1 + 9, 64, 'mono', `P = ${nf(s.P, 1)} kW`, 'start') + T(x1 + 9, 84, 'mono', `cos φ = ${nf(s.cos, 2)}`, 'start') +
-      T(x1 + 9, 104, 'mono', L('I', 'B', ` = ${nf(d.IB, 1)} A`), 'start', 'var(--i)') + T(x1 + 9, 132, 'mono', `U = ${nf(Uend, 1)} V`, 'start', show.okU ? 'var(--u)' : 'var(--warn)');
+      T(x1 + 9, 104, 'mono', L('I', 'B', ` = ${nf(d.IB, 1)} A`), 'start', 'var(--i)') + T(x1 + 9, 132, 'mono', `U = ${nf(Uend, 1)} V`, 'start', 'var(--u)');
     // Spannungsverlauf
     const top = 176, hh = 50, sc = Math.max(s.du * 1.5, dU * 1.15), Yd = (p) => top + p / sc * hh;
     g += T((x0 + x1) / 2, top - 10, 'tl', `Spannung entlang der Leitung (Δu gerechnet mit ${s.ib === 'n' ? 'I<tspan dy="3" font-size="74%">n</tspan><tspan dy="-3"></tspan>' : 'I<tspan dy="3" font-size="74%">B</tspan><tspan dy="-3"></tspan>'})`);
@@ -665,7 +665,7 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     const yl = Yd(s.du);
     g += `<line x1="${x0}" y1="${yl}" x2="${x1}" y2="${yl}" style="stroke:var(--warn)" stroke-dasharray="6 4" stroke-width="1.4"/>` +
       T(x0 - 8, Math.max(yl, top + 15) + 4, 'tl', `−${nf(s.du, 1)} % zul.`, 'end', 'var(--warn)');
-    const lc = show.okU ? 'var(--u)' : 'var(--warn)';
+    const lc = 'var(--u)';
     g += `<path d="M${x0} ${top}L${x1} ${Yd(dU)}V${top}Z" style="fill:${lc};opacity:.16"/><path d="M${x0} ${top}L${x1} ${Yd(dU)}" style="stroke:${lc}" stroke-width="2.6" stroke-linecap="round"/>` +
       `<circle cx="${x1}" cy="${Yd(dU)}" r="4.5" style="fill:${lc}"/>` + T(x1 + 9, Yd(dU) + 4, 'ml', `−${nf(dU, 2)} %`, 'start', lc);
     $('#gCirc').innerHTML = g;

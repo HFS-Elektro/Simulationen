@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="zerstoerungslabor|sim|f83ce5a1eae5">
+<meta name="hfs-app" content="zerstoerungslabor|sim|4199caf39581">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Zerstörungs-Labor">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -105,6 +105,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px }
 footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid var(--line); padding-top: 10px }
 [hidden] { display: none !important }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+/* Farbcode: U blau, I rot, P grün, R grau */
+:root { --u: #1B63A8; --i: #C8372D; --p: #2E8B4A; --r: #6B7785 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0 } }
+:root[data-theme="dark"] { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0 }
+#mU { color: var(--u) } #mI { color: var(--i) } #mP { color: var(--p) }
 </style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
@@ -662,8 +667,8 @@ C.trans = {
     txt(c, 'BC547', CX, CY - 18, { s: 12, mono: true, c: '#9aa' }); txt(c, 'E', CX - 34, CY + 30, { s: 12 }); txt(c, 'B', CX - 10, CY + 30, { s: 12 }); txt(c, 'C', CX + 34, CY + 30, { s: 12 });
     // Basisstromquelle
     c.save(); c.strokeStyle = '#9ec5ff'; c.lineWidth = 2; c.beginPath(); c.arc(CX - 110, CY + 60, 18, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(CX - 110, CY + 72); c.lineTo(CX - 110, CY + 48); c.lineTo(CX - 116, CY + 56); c.moveTo(CX - 110, CY + 48); c.lineTo(CX - 104, CY + 56); c.stroke(); c.restore();
-    txt(c, 'I_B = ' + nf(st.p.IB, 2) + ' mA', CX - 110, CY + 96, { s: 12, mono: true, c: '#9ec5ff' });
-    txt(c, 'U_CE = ' + nf(st.Uce, 1) + ' V', CX + 105, CY - 30, { s: 12, mono: true, c: '#BFD3E0', a: 'left' });
+    txt(c, 'I_B = ' + nf(st.p.IB, 2) + ' mA', CX - 110, CY + 96, { s: 12, mono: true, c: '#ff9c8f' });
+    txt(c, 'U_CE = ' + nf(st.Uce, 1) + ' V', CX + 105, CY - 30, { s: 12, mono: true, c: '#9ec5ff', a: 'left' });
   },
   wireR(st) { return st.p.Rc; },
   hint(st) {
@@ -933,7 +938,7 @@ C.rcd = {
     const cx = CX, cy = CY + 30; c.lineWidth = 12; c.strokeStyle = '#6d7880'; c.beginPath(); c.arc(cx, cy, 40, 0, TAU); c.stroke(); c.lineWidth = 2; c.strokeStyle = '#c98a3a'; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; c.beginPath(); c.moveTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34); c.lineTo(cx + Math.cos(a) * 46, cy + Math.sin(a) * 46); c.stroke(); }
     lead(c, [[cx - 12, y0 + 72], [cx - 12, y0 + h - 12]], '#8B5A2B', 4); lead(c, [[cx + 12, y0 + 72], [cx + 12, y0 + h - 12]], '#1E88E5', 4);
     const t = performance.now() / 1000;
-    if (st.I > 0) { c.fillStyle = '#ffd54a'; for (let i = 0; i < 5; i++) { const p = ((t * 0.8 + i / 5) % 1); c.beginPath(); c.arc(cx - 12, y0 + 72 + p * (h - 84), 2.5, 0, TAU); c.arc(cx + 12, y0 + h - 12 - p * (h - 84), 2.5, 0, TAU); c.fill(); } }
+    if (st.I > 0) { c.fillStyle = '#ff5a4a'; for (let i = 0; i < 5; i++) { const p = ((t * 0.8 + i / 5) % 1); c.beginPath(); c.arc(cx - 12, y0 + 72 + p * (h - 84), 2.5, 0, TAU); c.arc(cx + 12, y0 + h - 12 - p * (h - 84), 2.5, 0, TAU); c.fill(); } }
     if (st.If > 0) { glow(c, cx, cy, 55, '255,80,60', clamp(st.If / st.p.In) * 0.6); }
     txt(c, 'L', cx - 24, y0 + 84, { s: 11, c: '#e3a06a' }); txt(c, 'N', cx + 24, y0 + 84, { s: 11, c: '#8fc1ff' });
     txt(c, 'Summenstromwandler', cx, cy + 62, { s: 10, c: '#9ab' });
@@ -1020,10 +1025,9 @@ function drawSupply(c, comp) {
   txt(c, dc ? 'Labornetzgerät' : comp.src === 'iq' ? 'Prüfstromquelle' : 'Netz 230 V~', x + w / 2, y + 16, { s: 12, c: '#c3d2dc' });
   // Anzeigen
   rr(c, x + 12, y + 30, w - 24, 34, 4); c.fillStyle = '#0d1a10'; c.fill(); rr(c, x + 12, y + 70, w - 24, 34, 4); c.fill();
-  const segCol = st.on ? '#6dff8a' : '#2a5a33';
-  txt(c, (comp.src === 'iq' ? '' : '') + fmtU(st.U), x + w - 18, y + 48, { s: 17, mono: true, c: segCol, a: 'right' });
-  txt(c, fmtI(st.I), x + w - 18, y + 88, { s: 17, mono: true, c: st.on && st.I >= 2.99 && dc ? '#ff6f62' : segCol, a: 'right' });
-  txt(c, 'U', x + 22, y + 48, { s: 11, c: '#6a8' }); txt(c, 'I', x + 22, y + 88, { s: 11, c: '#6a8' });
+  txt(c, (comp.src === 'iq' ? '' : '') + fmtU(st.U), x + w - 18, y + 48, { s: 17, mono: true, c: st.on ? '#7cc4ff' : '#1d3a55', a: 'right' });
+  txt(c, fmtI(st.I), x + w - 18, y + 88, { s: 17, mono: true, c: st.on ? (st.I >= 2.99 && dc ? '#ffb0a8' : '#ff6f62') : '#552a26', a: 'right' });
+  txt(c, 'U', x + 22, y + 48, { s: 11, c: '#7cc4ff' }); txt(c, 'I', x + 22, y + 88, { s: 11, c: '#ff6f62' });
   if (dc) txt(c, 'max. 3 A (Strombegrenzung)', x + w / 2, y + 118, { s: 10, c: '#9ab' });
   // Schalter-LED
   c.beginPath(); c.arc(x + 26, y + 142, 7, 0, TAU); c.fillStyle = st.on ? '#ff5a4a' : '#552'; c.fill(); if (st.on) glow(c, x + 26, y + 142, 18, '255,90,70', 0.6);

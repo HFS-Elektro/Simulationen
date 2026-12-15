@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="effektivwert|sim|606ce0eaacf4">
+<meta name="hfs-app" content="effektivwert|sim|a7699ae05175">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Effektivwert verstehen">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -107,8 +107,8 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
 .bars { display: grid; gap: 8px }
 .bar { display: grid; grid-template-columns: 116px minmax(0, 1fr) 82px; gap: 8px; align-items: center; font-size: .86rem }
 .bar .trk { height: 14px; border-radius: 7px; background: var(--surface2); overflow: hidden }
-.bar .fil { height: 100%; border-radius: 7px; background: var(--q); width: 0 }
-.bar.dc .fil { background: var(--u) }
+.bar .fil { height: 100%; border-radius: 7px; background: var(--p); width: 0 }
+.bar.dc .fil { background: var(--p); opacity: .6 }
 .bar output { font: 500 .88rem var(--f-mono); text-align: right }
 </style>
 
@@ -124,12 +124,12 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
       <section class="panel">
         <header><h2>1 · Spannung u(t)</h2><small>zwei Perioden</small></header>
         <canvas class="plot" id="pU" aria-label="Verlauf der Spannung"></canvas>
-        <div class="legend"><span class="c-u">u(t)</span><span class="c-p">Effektivwert U</span></div>
+        <div class="legend"><span class="c-u">u(t)</span><span class="c-u">Effektivwert U (gestrichelt)</span></div>
       </section>
       <section class="panel">
         <header><h2>2 · Quadrieren und mitteln: u²(t)</h2><small>u² ist proportional zur Wärmeleistung p = u²/R</small></header>
         <canvas class="plot" id="pU2" aria-label="Verlauf von u Quadrat mit Mittelwert"></canvas>
-        <div class="legend"><span class="c-u">u²(t)</span><span class="c-p">Mittelwert von u²</span><span class="c-q">„Berg“ über dem Mittelwert füllt das „Tal“ darunter</span></div>
+        <div class="legend"><span class="c-u">u²(t)</span><span class="c-u">Mittelwert von u² (gestrichelt)</span><span class="c-q">„Berg“ über dem Mittelwert füllt das „Tal“ darunter</span></div>
       </section>
     </div>
 
@@ -173,7 +173,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
       <section class="panel">
         <header><h2>Was zeigt das Messgerät?</h2></header>
         <dl class="vals">
-          <div><dt>TRMS-Messgerät</dt><dd class="c-p" id="mT"></dd></div>
+          <div><dt>TRMS-Messgerät</dt><dd class="c-u" id="mT"></dd></div>
           <div><dt>Einfaches Messgerät</dt><dd id="mS"></dd></div>
           <div><dt>Abweichung</dt><dd id="mE"></dd></div>
         </dl>
@@ -555,8 +555,8 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     // Diagramm 1
     const A = axes(cU, { x: [0, 2 * TAU], y: [-420, 420], xt, yt: [[-400, "−400"], [-200, "−200"], [0, "0"], [200, "200"], [400, "400 V"]], xl: "ω·t" });
     curve(cU, A, (t) => uh * f(t), 0, 2 * TAU, COL.u, 2.4);
-    for (const s of [1, -1]) curve(cU, A, () => s * U, 0, 2 * TAU, COL.p, 1.6, { dash: [6, 5] });
-    label(cU, `U = ${nf(U, 0)} V`, A.X(2 * TAU) - 4, A.Y(U) - 9, COL.p, { align: "right", size: 11, halo: COL.surface });
+    for (const s of [1, -1]) curve(cU, A, () => s * U, 0, 2 * TAU, COL.u, 1.6, { dash: [6, 5] });
+    label(cU, `U = ${nf(U, 0)} V`, A.X(2 * TAU) - 4, A.Y(U) - 9, COL.u, { align: "right", size: 11, halo: COL.surface });
     label(cU, `û = ${nf(uh, 0)} V`, A.X(0.5 * Math.PI) + 6, A.Y(uh) - 9, COL.u, { align: "left", size: 11, halo: COL.surface });
     cU.fillStyle = COL.u; cU.beginPath(); cU.arc(A.X(cur), A.Y(uh * f(cur)), 4.5, 0, TAU); cU.fill();
     // Diagramm 2
@@ -566,8 +566,8 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     fillBetween(cU2, B, sq, () => m, 0, 2 * TAU, COL.q, 0.35, (t) => sq(t) >= m);
     fillBetween(cU2, B, () => m, sq, 0, 2 * TAU, COL.q, 0.16, (t) => sq(t) < m);
     curve(cU2, B, sq, 0, 2 * TAU, COL.u, 2.4);
-    curve(cU2, B, () => m, 0, 2 * TAU, COL.p, 2, { dash: [6, 5] });
-    label(cU2, `Mittelwert ${nf(m, 0)} V²`, B.X(2 * TAU) - 4, B.Y(m) - 10, COL.p, { align: "right", size: 11, halo: COL.surface });
+    curve(cU2, B, () => m, 0, 2 * TAU, COL.u, 2, { dash: [6, 5] });
+    label(cU2, `Mittelwert ${nf(m, 0)} V²`, B.X(2 * TAU) - 4, B.Y(m) - 10, COL.u, { align: "right", size: 11, halo: COL.surface });
     cU2.fillStyle = COL.u; cU2.beginPath(); cU2.arc(B.X(cur), B.Y(sq(cur)), 4.5, 0, TAU); cU2.fill();
   });
 })();

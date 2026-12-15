@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="ls-schalter|sim|51e0592c2a35">
+<meta name="hfs-app" content="ls-schalter|sim|cd7c5d4cee0e">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Leitungsschutzschalter i">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -532,7 +532,7 @@ const puffs=[];for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMat
 
 /* --- Stromfluss & Magnetfeld --- */
 const NP=96;
-const flowMat=new THREE.MeshBasicMaterial({color:0xFFD54A,transparent:true});
+const flowMat=new THREE.MeshBasicMaterial({color:0xFF3B30,transparent:true});
 const flow=add3(new THREE.InstancedMesh(new THREE.SphereGeometry(.55,10,8),flowMat,NP));flow.raycast=()=>{};
 const FL_N=4,FL_P=14;
 const fieldMat=new THREE.MeshBasicMaterial({color:0x5C6CFF,transparent:true,opacity:0});
@@ -776,7 +776,7 @@ function updateFlow(dt){
   const idx=[];for(let i=0;i<NP;i++)idx.push((flowOff+i*sp)%tot);idx.sort((a,b)=>a-b);
   for(let i=0;i<NP;i++){const d=idx[i];while(j<p.length-1&&cum[j]<d)j++;const t=(d-cum[j-1])/((cum[j]-cum[j-1])||1);dummy.position.lerpVectors(p[j-1],p[j],t);const s=.7+.3*clamp(S.I/4);dummy.scale.setScalar(s);dummy.updateMatrix();flow.setMatrixAt(i,dummy.matrix)}
   flow.instanceMatrix.needsUpdate=true;
-  flowMat.color.set(S.I>=ch().mag-.01?0xE9F4FF:S.I>1.3?0xFF8C33:0xFFD54A);flowMat.opacity=vis;
+  flowMat.color.set(S.I>=ch().mag-.01?0xFFB8B0:S.I>1.3?0xD80000:0xFF3B30);flowMat.opacity=vis;
 }
 let fieldOff=0;const up=V3(0,1,0);
 function updateField(dt){const f=S.field;fieldDots.visible=f>.02;fieldLines.forEach(l=>{l.material.opacity=.45*f;l.visible=f>.02});if(!fieldDots.visible)return;

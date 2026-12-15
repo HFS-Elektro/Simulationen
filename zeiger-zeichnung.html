@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="hfs-app" content="zeiger-zeichnung|sim|8e5ef22f176a">
+<meta name="theme-color" content="#13202A">
+<meta name="apple-mobile-web-app-title" content="Wer ist das? Zeichnen mi">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wer ist das? Zeichnen mit Zeigern</title>
+<link rel="stylesheet" href="fonts/barlow.css">
+<link rel="stylesheet" href="fonts/barlowsemicondensed.css">
+<link rel="stylesheet" href="fonts/jetbrainsmono.css">
+<style>
+/* Zeiger rot (wie Stromzeiger in den Oberschwingungs-Simulationen), Zeichnung schwarz */
+:root {
+  --bg: #F6F4F2; --panel: #FFFFFF; --line: #DCD4CE; --fg: #1F1A17; --muted: #6E645C; --grid: #ECE6E1;
+  --z1: #7A1424; --z2: #D0192E; --zk: #E8A0AA; --tinte: #14110F; --geist: #CFC6BF; --accent: #C0182E;
+  --f-disp: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94; --grid: #2A2220;
+  --z1: #E07884; --z2: #FF4D62; --zk: #6A3A40; --tinte: #F7F2EE; --geist: #4A403B; --accent: #FF5C70; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94; --grid: #2A2220;
+  --z1: #E07884; --z2: #FF4D62; --zk: #6A3A40; --tinte: #F7F2EE; --geist: #4A403B; --accent: #FF5C70; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 28px max(14px, env(safe-area-inset-left, 0px)); display: grid; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 20px; }
+h1 { font-family: var(--f-disp); font-weight: 700; font-size: clamp(1.5rem, 2.8vw, 2.2rem); margin: 0; line-height: 1.1; }
+.eyebrow { font-family: var(--f-disp); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-size: .8rem; }
+.lead { margin: 0; color: var(--muted); max-width: 72ch; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; position: relative; }
+.stage .cap { position: absolute; top: 8px; left: 12px; font-family: var(--f-disp); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--muted); pointer-events: none; }
+canvas { display: block; width: 100%; }
+.side { display: grid; gap: 12px; min-width: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.box h2 { font-family: var(--f-disp); font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+.anz { font-family: var(--f-disp); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--accent); text-align: center; }
+.anz small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+.btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+button { font: 600 .95rem var(--f-disp); letter-spacing: .03em; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+button.on, button.gross { background: var(--accent); color: var(--panel); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 6px; } .row button { flex: 1; }
+.lab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.val { font-family: var(--f-mono); font-size: .86rem; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .95rem; }
+.hinweis { font-size: .88rem; color: var(--muted); margin: 0; }
+.meter { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-family: var(--f-mono); font-size: .9rem; margin: 0; }
+.meter dt { color: var(--muted); font-family: var(--f-body); } .meter dd { margin: 0; text-align: right; }
+</style>
+<link rel="stylesheet" href="hfs-app.css">
+</head>
+<body>
+<div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Wer ist das? Zeichnen mit Zeigern</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Fourier · Zeichnen mit Zeigern</div>
+      <h1>Wer ist das?</h1>
+    </div>
+    <p class="lead">Hunderte Zeiger hängen aneinander, jeder dreht sich gleichmäßig – 1-, 2-, 3-mal … so schnell, links- oder rechtsherum. Die Spitze der Kette zeichnet ein Bild. Mit wenigen Zeigern ist es Gekritzel. Ab wie vielen Zeigern erkennst du, wer das ist?</p>
+  </header>
+
+  <div class="main">
+    <div class="stage"><span class="cap" id="cap">Zeigerkette</span><canvas id="cv" aria-label="Zeigerkette, die eine Linienzeichnung zeichnet"></canvas></div>
+
+    <aside class="side">
+      <section class="box">
+        <h2>Anzahl Zeiger</h2>
+        <div class="anz"><span id="nV">5</span> <small>Zeiger</small></div>
+        <input id="n" type="range" min="0" max="100" step="1" value="0" aria-label="Anzahl Zeiger">
+        <div class="btns">
+          <button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="50">50</button>
+          <button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="300">300</button><button type="button" data-n="500">500</button>
+        </div>
+        <div class="row"><button type="button" id="mehr" class="gross">Mehr Zeiger ›</button></div>
+        <dl class="meter" id="meter"></dl>
+      </section>
+
+      <section class="box">
+        <h2>Ablauf</h2>
+        <div class="row">
+          <button type="button" id="neu" title="Von vorn zeichnen">⟲ Neu</button>
+          <button type="button" id="play" class="on">Pause</button>
+          <button type="button" id="fertig" title="Ganze Zeichnung sofort zeigen">Sofort fertig</button>
+        </div>
+        <div class="lab"><label for="tempo">Tempo</label><span class="val" id="tempoV"></span></div>
+        <input id="tempo" type="range" min="8" max="120" step="2" value="40">
+        <label class="chk"><input type="checkbox" id="cZeiger" checked> Zeiger zeigen</label>
+        <label class="chk"><input type="checkbox" id="cKreise" checked> Kreise zeigen</label>
+        <label class="chk"><input type="checkbox" id="cLupe"> Lupe: der Zeigerspitze folgen</label>
+        <label class="chk"><input type="checkbox" id="cGeist"> Fertiges Bild blass im Hintergrund</label>
+      </section>
+
+      <section class="box">
+        <h2>Spektrum</h2>
+        <canvas id="sp" aria-label="Spektrum: Länge der Zeiger über ihrer Drehzahl"></canvas>
+        <p class="hinweis">Jede Säule ist ein Zeiger: links rechtsherum, rechts linksherum drehend, außen schneller. Rot = gerade benutzt. Die großen, langsamen Zeiger machen die Kopfform, die vielen kleinen, schnellen die Details – wie die Teilschwingungen beim verzerrten Strom.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const DATEN = /*DATEN*/{"quelle":"Linienzeichnung (Comicfigur), Fourier-Zerlegung 15.12.2026","breite":928,"hoehe":1063,"M":16384,"c0":[-0.02089,-0.08002],"zeiger":[[2,0.02633,-0.2152],[-5,0.09411,0.17663],[-1,0.16579,-0.06766],[-6,0.01326,0.17426],[6,-0.10071,0.14085],[4,-0.12719,-0.06404],[-3,-0.12116,0.0642],[-10,-0.04672,0.12887],[3,0.11667,-0.05572],[7,0.10878,-0.03538],[8,0.05825,0.09693],[-16,-0.04003,0.09158],[13,0.01758,0.08675],[-4,0.0623,-0.06095],[5,-0.0433,0.06665],[-20,-0.02683,0.0677],[-8,-0.06125,-0.0311],[-11,-0.027,0.0517],[-2,-0.03127,-0.04577],[9,0.03499,-0.04132],[-13,-0.00144,-0.04979],[-26,-0.01014,0.0457],[23,-0.02984,-0.03297],[16,0.0327,-0.02893],[20,0.02595,0.03228],[14,0.00871,0.04038],[1,0.03971,-0.00463],[-21,-0.02646,0.02691],[-7,-0.0269,-0.02546],[10,-0.02245,0.02888],[-25,-0.00363,0.03607],[26,-0.0174,0.03162],[21,0.03197,-0.01232],[-9,0.00068,0.03408],[-19,-0.00658,0.03325],[-15,-0.02467,0.02272],[12,0.02929,0.01426],[-27,0.01497,0.02789],[-17,-0.0245,0.01886],[-18,0.01635,0.02378],[11,0.01442,-0.02252],[35,-0.02179,0.01545],[-36,0.02171,0.01375],[33,-0.0245,0.00596],[-14,-0.00616,0.02341],[-22,-0.02077,0.01082],[30,0.01131,0.02038],[-53,-0.00476,0.02188],[53,0.02176,-0.00221],[-28,0.00896,-0.0189],[36,-0.00809,0.01839],[18,-0.01519,0.01313],[57,-0.01043,0.0168],[17,-0.00075,0.01944],[-49,-0.01604,-0.01082],[52,-0.00656,-0.01801],[31,0.01835,0.00497],[24,0.01767,0.00052],[-30,-0.00935,0.01488],[-24,-0.0173,0.00082],[-12,-0.00155,0.01722],[29,0.01258,0.0115],[38,-0.01491,-0.0081],[-37,-0.0087,0.01368],[28,0.01166,-0.01123],[-50,-0.01196,0.01089],[-33,0.01593,0.00079],[59,-0.00794,0.01368],[27,-0.00169,0.01555],[-32,0.0002,-0.01544],[60,-0.01052,0.01118],[50,0.0041,-0.01479],[-64,-0.00741,0.01324],[41,-0.01412,-0.00551],[55,0.00129,-0.01483],[25,0.01326,0.00595],[-31,-0.01359,0.00457],[-58,0.00087,0.01391],[56,0.01378,0.00091],[-48,-0.00765,-0.01091],[-23,-0.0097,-0.00904],[-44,0.00549,0.01184],[-55,0.01005,0.0078],[-38,0.01142,-0.00557],[66,0.00115,-0.01265],[22,-0.00146,-0.01252],[61,-0.006,-0.01106],[-60,-0.01063,-0.00627],[32,0.00659,0.00968],[63,0.00922,0.00718],[74,-0.01126,0.00312],[-87,-0.01102,0.00324],[42,-0.01121,-0.00066],[37,0.00267,0.0107],[86,0.00357,0.01039],[46,-0.00696,0.00834],[-61,-0.00073,0.01084],[87,-0.00475,-0.00976],[65,0.00899,0.006],[-34,0.00131,-0.01059],[-45,0.01049,0.00183],[79,-0.00993,-0.00272],[-79,-0.00573,-0.0085],[-57,-0.00762,-0.00654],[-41,0.00745,0.00669],[-39,0.00242,-0.00942],[34,-0.00916,0.00107],[-78,0.0079,-0.00467],[73,0.00757,0.0051],[-63,-0.00788,0.00458],[58,-0.00894,-0.00155],[48,-0.00876,0.00223],[-43,-0.00865,0.0024],[-69,0.00881,-0.00017],[-73,-0.00838,0.00232],[54,0.00807,-0.00309],[-47,-0.00182,-0.00843],[-29,0.00829,-0.00228],[95,0.0078,0.00327],[43,-0.00561,-0.00619],[76,-0.00283,0.0078],[108,0.00399,0.00723],[-90,-0.00708,0.00403],[49,0.00367,-0.0072],[40,-0.00337,-0.00734],[94,-0.00741,-0.00322],[-42,-0.00276,0.00738],[81,-0.00111,-0.00768],[62,0.00771,0.00046],[45,0.00482,0.00601],[-65,0.00648,0.00405],[72,-0.00512,0.00552],[-104,-0.0052,-0.00542],[-76,-0.00555,-0.00495],[-67,0.00722,0.00062],[-74,0.0014,0.00691],[-46,-0.00342,-0.00617],[-54,-0.0039,-0.00581],[-115,0.00207,-0.00656],[-84,0.00679,-0.00069],[51,-0.00559,-0.00386],[-71,-0.00583,-0.00314],[-109,-0.00657,-0.00029],[47,0.00598,0.00263],[-81,-0.00134,-0.00636],[-40,-0.00171,-0.00593],[-56,0.00121,-0.00604],[-52,0.00596,-0.00033],[70,0.00502,0.00313],[-108,-0.00031,0.00586],[69,-0.00552,0.00198],[-92,-0.00541,0.00224],[90,0.00081,-0.00559],[92,0.00159,0.00541],[91,0.00028,0.00562],[-85,0.00557,-0.00041],[117,-0.00358,-0.00413],[96,-0.00333,-0.00426],[67,-0.0035,0.00407],[-51,-0.00407,-0.00339],[-75,0.00231,0.0047],[98,0.00443,0.00277],[-111,-0.00385,0.00331],[-59,0.00207,-0.00457],[-99,0.00331,0.00374],[110,0.00379,0.0032],[121,-0.00155,0.00466],[112,-0.00129,-0.0046],[-145,0.00472,-0.00023],[68,0.00448,0.00131],[-35,-0.00137,-0.00433],[104,0.00026,-0.00452],[-94,0.00445,-0.00067],[89,0.00064,0.00443],[-72,0.00019,0.00433],[115,0.00421,-0.00095],[103,0.00085,-0.00421],[-100,0.00422,0.00051],[-121,0.003,0.00294],[64,-0.00194,0.00371],[166,0.00309,0.00283],[-107,-0.0041,-0.0007],[134,-0.00073,-0.00399],[-97,0.00392,-0.00106],[154,0.00069,0.00399],[88,0.00365,0.00172],[-118,0.00291,-0.00278],[15,-0.00191,-0.00353],[-110,-0.00248,0.00314],[133,-0.00199,-0.00346],[-66,-0.00243,0.00316],[39,0.00138,0.00363],[84,0.00335,-0.00196],[124,0.00116,0.00367],[-101,0.00111,0.00368],[-124,-0.00381,-0.00049],[-62,0.00309,-0.00224],[97,-0.00303,0.00212],[93,-0.00278,0.00235],[80,-0.00247,-0.00268],[-119,-0.00336,0.00112],[-134,-0.00298,-0.00189],[152,0.00277,-0.00213],[135,0.00324,0.00121],[-70,0.00056,0.0034],[83,0.00229,0.00256],[-80,-0.00182,0.00291],[129,-0.00294,0.00168],[114,-0.00322,0.00097],[-177,-0.00334,-0.00033],[85,-0.00088,0.00322],[-135,0.00266,0.002],[44,0.00231,-0.0024],[153,0.00327,-0.00033],[119,0.00284,0.00164],[-114,0.00257,0.00199],[146,-0.00309,0.00087],[-91,0.00318,-0.0003],[-137,-0.00192,-0.00255],[-167,0.00286,-0.00114],[78,-0.003,-0.0007],[-132,0.00291,0.00095],[183,0.00062,-0.00294],[-98,0.00147,0.0026],[123,-0.00194,0.00221],[-113,0.00086,0.00282],[126,-0.00187,0.00225],[99,-0.00221,-0.00193],[-154,-0.0025,0.00143],[132,-0.00259,0.00123],[-193,-0.00233,-0.00164],[-126,-0.00273,-0.00055],[125,0.00066,-0.00268],[170,0.00046,-0.00272],[174,0.00035,0.00273],[161,-0.00181,0.00205],[116,-0.00271,0.00006],[-96,0.00239,0.00126],[-172,-0.00248,0.00106],[71,-0.00193,-0.00182],[109,-0.00247,-0.00094],[-106,-0.00234,-0.00109],[143,-0.00017,0.00256],[-130,0.00214,0.00138],[-68,-0.00208,-0.00148],[148,0.0023,0.00109],[-102,0.0021,0.00139],[77,0.00089,-0.00232],[128,-0.0015,-0.00198],[-131,-0.00217,-0.00116],[102,-0.00227,-0.0009],[-142,-0.00013,0.00243],[-191,0.00034,0.00241],[-163,0.00056,-0.00234],[165,0.00155,-0.00182],[185,-0.00061,-0.0023],[184,0.00097,0.00212],[-159,-0.0021,0.00095],[-141,-0.00121,-0.00195],[-239,-0.00135,0.00185],[-89,0.00211,-0.00083],[-175,0.00205,-0.00096],[-103,-0.00167,-0.00152],[-82,0.00218,-0.00055],[-138,-0.00208,0.00074],[-83,-0.00079,-0.00206],[189,-0.00069,0.00209],[-149,-0.00131,0.00175],[101,0.00006,-0.00218],[-178,-0.00203,0.00077],[196,-0.0006,0.00208],[-88,0.00114,0.00183],[-150,0.0013,-0.00172],[106,0.00213,0.0002],[-93,-0.00125,-0.00171],[130,-0.00051,0.00205],[169,-0.00201,0.00055],[105,0.00154,-0.00137],[-152,-0.00045,-0.002],[211,0.00087,0.00185],[155,-0.00049,-0.00198],[173,-0.00188,0.00071],[212,-0.00152,0.00128],[178,0.0016,-0.00113],[-120,-0.0008,0.00179],[-77,-0.00113,-0.0016],[111,-0.00184,0.00066],[-148,-0.00025,0.00193],[-129,-0.00111,-0.00158],[-133,0.00188,0.00039],[-127,0.00066,-0.0018],[-198,0.0006,-0.00182],[237,0.00182,0.00059],[-136,0.00178,0.00066],[-185,0.00031,-0.00187],[-218,-0.0007,0.00175],[-160,-0.00142,0.0012],[-169,0.00074,-0.0017],[186,-0.00169,0.00075],[158,-0.00088,0.00162],[141,-0.00183,-0.00007],[213,0.00176,-0.00045],[-226,0.00179,0.0002],[-173,-0.0003,0.00175],[208,-0.00034,-0.00174],[160,0.00167,-0.00058],[159,0.00062,0.00165],[100,0.00081,0.00156],[-166,-0.00171,-0.00038],[-162,-0.00119,0.00129],[75,0.00077,-0.00154],[234,0.00009,-0.00172],[-184,0.00112,0.00128],[222,0.00051,-0.00162],[-117,0.00101,0.00133],[229,0.0007,-0.00149],[-144,0.00046,-0.00156],[167,-0.00131,-0.00096],[180,-0.00155,0.0005],[139,-0.00154,-0.00052],[-143,-0.00056,0.00152],[-195,0.00085,-0.00137],[137,-0.00135,0.00082],[-212,0.00066,0.00144],[149,-0.0005,0.00149],[19,0.00002,-0.00157],[244,-0.00089,-0.00128],[-215,-0.00068,-0.0014],[177,0.00153,-0.00027],[-147,-0.00145,0.00054],[192,-0.00122,-0.00095],[-201,0.00149,0.00033],[225,-0.00152,-0.00002],[-244,0.00056,0.00141],[-155,0.00101,0.00113],[-214,0.00107,0.00105],[-105,-0.00086,-0.00114],[-199,0.00052,-0.00132],[-171,0.00127,-0.00059],[-156,-0.0013,0.00048],[250,0.00026,-0.00136],[-192,0.00082,0.0011],[191,-0.00126,0.0005],[-151,0.00096,0.00095],[-112,0.00025,0.00132],[127,0.00133,0.00005],[176,-0.00105,0.0008],[233,-0.00131,-0.00012],[-188,0.00077,0.00105],[223,-0.00122,0.00043],[239,0.00019,0.00128],[227,-0.00121,-0.00045],[241,-0.00105,0.00073],[-157,0.00111,0.0006],[-181,-0.00125,0.00019],[-243,0.00099,-0.00078],[-128,-0.00028,-0.00123],[-247,0.00114,-0.00049],[201,0.00076,-0.00097],[-236,-0.00095,-0.00079],[-190,-0.00021,-0.00121],[136,-0.0009,0.00083],[210,0.00004,0.00123],[147,0.00093,-0.0008],[-225,0.00019,-0.00121],[151,-0.00086,-0.00087],[230,0.00027,0.00118],[221,-0.0012,0.00015],[187,0.00033,-0.00117],[209,-0.00045,0.00112],[-140,-0.00119,0.00012],[-228,-0.00084,0.00084],[-211,0.00096,0.0007],[216,0.00101,0.00062],[-86,-0.00117,-0.0002],[-186,0.00053,-0.00104],[-208,0.00059,0.00101],[-240,-0.00005,-0.00117],[118,-0.00007,-0.00116],[236,0.00099,0.00061],[-170,-0.00017,-0.00114],[247,-0.00108,0.00039],[226,-0.00114,-0.00001],[181,0.00089,0.0007],[162,-0.00046,-0.00103],[-182,0.00073,-0.00085],[231,0.00112,0.00008],[-245,0.00065,-0.00091],[168,-0.00108,-0.00026],[193,0.00103,-0.00039],[200,0.00063,-0.00091],[-213,-0.0011,-0.00002],[-122,-0.00109,-0.00012],[-183,-0.0011,-0.00001],[-235,-0.00088,-0.00062],[232,0.00093,-0.00051],[138,0.00097,-0.00041],[-153,-0.00037,0.00099],[219,0.00052,0.00091],[-116,0.00029,0.00101],[-196,-0.00103,0.00011],[242,-0.00099,0.00028],[-161,0.00049,0.0009],[-231,-0.00089,0.0005],[-187,0.00056,-0.00083],[246,0.00003,-0.001],[198,-0.00097,0.00016],[-209,-0.00006,0.00098],[-123,0.00073,-0.00065],[-164,0.00059,-0.00075],[-234,-0.00033,0.00089],[-174,-0.00075,0.00056],[206,0.00092,-0.00008],[240,-0.00001,-0.00092],[-158,0.00046,0.00079],[-205,0.00086,0.0002],[113,0.00088,0.0001],[197,0.00075,0.00045],[-125,0.00073,0.00049],[-237,0.00082,-0.0003],[-216,-0.00085,0.00011],[188,-0.00053,0.00067],[-230,-0.00024,0.00081],[218,-0.00065,0.00054],[-197,0,0.00084],[-168,-0.00038,0.00075],[131,-0.00049,0.00069],[-176,-0.00082,0.00018],[194,0.00015,0.00082],[-165,0.00082,0.00011],[243,0.0007,-0.00043],[238,-0.00062,-0.00053],[145,0.00053,0.00061],[220,-0.00081,-0.00001],[217,0.00072,-0.00035],[-222,0.00062,-0.0005],[140,0.00068,-0.00041],[195,0.00075,-0.00025],[-250,0.00076,0.00019],[172,-0.00068,-0.0004],[144,0.00072,0.00032],[228,0.00074,0.00024],[204,0.00012,-0.00074],[202,0.0004,-0.00064],[-221,-0.00074,0.00008],[150,-0.00073,0.00015],[-139,-0.00052,-0.00052],[-204,-0.00047,-0.00056],[122,0.0003,-0.00066],[248,0.00044,0.00057],[-223,-0.00057,-0.00042],[190,-0.00008,-0.00069],[-207,0.00032,0.00061],[-229,-0.00059,-0.0003],[142,0.00037,0.00053],[-242,-0.00043,-0.00047],[-219,0.00048,0.00041],[157,-0.00045,0.00043],[-189,0.00052,-0.00027],[235,0.00056,-0.00013],[-249,-0.00026,-0.00052],[82,0.00056,0.00014],[199,-0.00004,0.00057],[-194,0.0003,0.00049],[171,0.00057,-0.00003],[-202,-0.0004,0.00037],[207,-0.00054,0.00004],[214,0.00031,-0.00044],[107,0.00054,-0.00002],[-227,-0.00049,-0.00022],[156,-0.00014,0.00051],[205,-0.00033,0.00041],[-206,-0.00045,0.00027],[-217,0.00003,-0.00051],[215,-0.00005,-0.00051],[175,0.00045,-0.00022],[-246,-0.00047,0.00017],[-210,0.00047,0.00014],[245,-0.00037,0.00024],[182,0.00025,-0.00032],[224,0.00035,0.00021],[-146,-0.00027,-0.00031],[-232,-0.00034,0.00022],[-200,0.00025,0.00029],[-220,-0.00024,0.0003],[-233,-0.00016,-0.00033],[-224,-0.00006,0.00035],[-238,-0.00031,-0.00011],[-241,0.00018,0.00026],[203,0.00015,-0.00028],[249,-0.00018,-0.00026],[179,-0.0003,-0.00003],[-248,0.00025,-0.00012],[-180,0.00006,-0.00026],[163,-0.00024,0.00003],[120,-0.00022,-0.00006],[-203,0.00022,0.00001],[164,-0.00002,-0.00021],[-179,-0.00009,-0.00002],[-95,0.00001,-0.00001]],"oben":[[0.80963,0.82111],[0.84399,0.84894],[0.96716,0.97723],[0.97894,1]],"fehler":{"5":22.85,"10":16.83,"20":11.33,"50":6.56,"100":3.84,"150":2.4,"200":1.71,"300":1.09,"400":0.83,"500":0.74},"info":{"skelettPixel":19829,"komponenten":4,"wegLaenge":48583}};
+  const $ = (id) => document.getElementById(id);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const Z = DATEN.zeiger.map(([k, re, im]) => ({ k, re, im, A: Math.hypot(re, im) }));
+  const NMAX = Z.length, M = 4096;
+  const c0 = DATEN.c0;
+  // Stift oben?
+  const oben = new Uint8Array(M);
+  for (const [a, b] of DATEN.oben) for (let j = Math.floor(a * M); j < Math.ceil(b * M) && j < M; j++) oben[j] = 1;
+  // Bildgröße in normierten Koordinaten (Halbachsen)
+  const S = Math.max(DATEN.breite, DATEN.hoehe) / 2, hx = DATEN.breite / 2 / S, hy = DATEN.hoehe / 2 / S;
+
+  // Regler 0..100 -> 1..NMAX logarithmisch
+  const n2s = (n) => Math.round(100 * Math.log(n) / Math.log(NMAX));
+  const s2n = (s) => Math.max(1, Math.round(Math.exp(s / 100 * Math.log(NMAX))));
+  let N = 5;
+
+  // Kurve für N Zeiger vorberechnen
+  let KX = new Float64Array(M), KY = new Float64Array(M);
+  function kurve() {
+    KX = new Float64Array(M).fill(c0[0]); KY = new Float64Array(M).fill(c0[1]);
+    for (let q = 0; q < N; q++) {
+      const z = Z[q], w = 2 * Math.PI * z.k / M;
+      // Rotation per Rekursion (schnell): e^{i w j}
+      let c = 1, s = 0; const cw = Math.cos(w), sw = Math.sin(w);
+      for (let j = 0; j < M; j++) {
+        KX[j] += z.re * c - z.im * s; KY[j] += z.re * s + z.im * c;
+        const nc = c * cw - s * sw; s = c * sw + s * cw; c = nc;
+      }
+    }
+  }
+
+  // ---------- Zeichnen ----------
+  const cv = $("cv"), ctx = cv.getContext("2d"), sp = $("sp"), sx = sp.getContext("2d");
+  let W = 0, H = 0, R = 1, CX = 0, CY = 0, SW = 0, SH = 0, C = {};
+  function farben() { C = { z1: css("--z1"), z2: css("--z2"), zk: css("--zk"), tinte: css("--tinte"), geist: css("--geist"), fg: css("--fg"), mu: css("--muted"), grid: css("--grid") }; }
+  function groesse() {
+    const dpr = window.devicePixelRatio || 1;
+    W = cv.parentElement.clientWidth;
+    const top = cv.parentElement.getBoundingClientRect().top + window.scrollY;
+    H = Math.round(Math.min(W * hy / hx * 1.04, Math.max(360, window.innerHeight - top - 20)));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W / 2 / hx, H / 2 / hy) * 0.94; CX = W / 2; CY = H / 2;
+    SW = sp.parentElement.clientWidth - 28; SH = 130;
+    sp.width = SW * dpr; sp.height = SH * dpr; sp.style.height = SH + "px"; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const px = (x) => CX + x * R, py = (y) => CY - y * R;
+
+  let t = 0, laeuft = true, last = null;   // t = Abtastindex 0..M (Bruchteil erlaubt)
+  function zeichne() {
+    ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const j = Math.min(M - 1, Math.floor(t));
+    // Gelenke der Kette zum Zeitpunkt t
+    const ph = 2 * Math.PI * (t / M);
+    const G = [[c0[0], c0[1]]];
+    let x = c0[0], y = c0[1];
+    for (let q = 0; q < N; q++) {
+      const z = Z[q], a = ph * z.k, c = Math.cos(a), s = Math.sin(a);
+      x += z.re * c - z.im * s; y += z.re * s + z.im * c; G.push([x, y]);
+    }
+    const lupe = $("cLupe").checked;
+    ctx.save();
+    if (lupe) { const f = 4; ctx.translate(W / 2, H / 2); ctx.scale(f, f); ctx.translate(-px(x), -py(y)); }
+    const lw = lupe ? 0.3 : 1;
+    if ($("cGeist").checked) linie(0, M - 1, C.geist, 2 * lw, true);
+    linie(0, j, C.tinte, 2 * lw);
+    if ($("cZeiger").checked) {
+      const kreise = $("cKreise").checked;
+      for (let q = 0; q < N; q++) {
+        const [x1, y1] = G[q], [x2, y2] = G[q + 1], r = Z[q].A * R;
+        if (kreise && r * (lupe ? 4 : 1) > 2.5) { ctx.strokeStyle = C.zk; ctx.lineWidth = lw; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(px(x1), py(y1), r, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1; }
+        ctx.strokeStyle = q < 3 ? C.z1 : C.z2; ctx.lineWidth = (q < 3 ? 2.6 : q < 20 ? 1.6 : 1) * lw;
+        ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke();
+      }
+      ctx.fillStyle = C.fg; ctx.beginPath(); ctx.arc(px(c0[0]), py(c0[1]), 3.5 * lw, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.fillStyle = oben[j] ? C.mu : C.z2; ctx.beginPath(); ctx.arc(px(x), py(y), 4.5 * lw, 0, 2 * Math.PI); ctx.fill();
+    ctx.restore();
+    $("cap").textContent = `Zeigerkette · ${N} Zeiger · ${Math.round(100 * t / M)} % gezeichnet` + (oben[j] && t < M - 1 ? " · Stift oben (Sprung)" : "");
+  }
+  function linie(von, bis, col, lw, ganz) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath(); let auf = true;
+    for (let j = von; j <= bis; j++) {
+      if (oben[j]) { auf = true; continue; }
+      auf ? ctx.moveTo(px(KX[j]), py(KY[j])) : ctx.lineTo(px(KX[j]), py(KY[j])); auf = false;
+    }
+    ctx.stroke(); void ganz;
+  }
+
+  function spektrum() {
+    sx.clearRect(0, 0, SW, SH);
+    const K = Math.max(...Z.map((z) => Math.abs(z.k))), y0 = SH - 18, x0 = 4, x1 = SW - 4;
+    const amax = Z[0].A, lmin = Math.log10(amax) - 3.2;
+    const X = (k) => x0 + (x1 - x0) * (k + K) / (2 * K), Y = (a) => y0 - (y0 - 6) * Math.max(0, (Math.log10(a) - lmin) / (Math.log10(amax) - lmin));
+    sx.strokeStyle = C.fg; sx.lineWidth = 1; sx.beginPath(); sx.moveTo(x0, y0); sx.lineTo(x1, y0); sx.moveTo(X(0), y0); sx.lineTo(X(0), 4); sx.stroke();
+    Z.forEach((z, q) => { sx.strokeStyle = q < N ? C.z2 : C.geist; sx.lineWidth = q < N ? 1.6 : 1; sx.beginPath(); sx.moveTo(X(z.k), y0); sx.lineTo(X(z.k), Y(z.A)); sx.stroke(); });
+    sx.fillStyle = C.mu; sx.font = `500 11px ${css("--f-mono")}`; sx.textBaseline = "top";
+    sx.textAlign = "left"; sx.fillText("−" + K, x0, y0 + 4); sx.textAlign = "center"; sx.fillText("0", X(0), y0 + 4); sx.textAlign = "right"; sx.fillText("+" + K, x1, y0 + 4);
+  }
+
+  function fehlerBei(n) {
+    const F = DATEN.fehler, ks = Object.keys(F).map(Number).sort((a, b) => a - b);
+    if (n <= ks[0]) return F[ks[0]];
+    for (let i = 1; i < ks.length; i++) if (n <= ks[i]) { const a = ks[i - 1], b = ks[i], u = Math.log(n / a) / Math.log(b / a); return F[a] * Math.pow(F[b] / F[a], u); }
+    return F[ks[ks.length - 1]];
+  }
+  function setN(n, vonRegler) {
+    N = Math.max(1, Math.min(NMAX, n));
+    if (!vonRegler) $("n").value = n2s(N);
+    $("nV").textContent = N;
+    document.querySelectorAll("[data-n]").forEach((b) => b.classList.toggle("on", +b.dataset.n === N));
+    const k = Math.max(...Z.slice(0, N).map((z) => Math.abs(z.k)));
+    $("meter").innerHTML = `<dt>schnellster Zeiger</dt><dd>${k}× pro Runde</dd><dt>mittlere Abweichung</dt><dd>≈ ${fehlerBei(N).toFixed(1).replace(".", ",")} % der Bildbreite</dd>`;
+    kurve(); spektrum(); if (!laeuft) zeichne();
+  }
+
+  // ---------- Bedienung ----------
+  $("n").addEventListener("input", () => setN(s2n(+$("n").value), true));
+  document.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { setN(+b.dataset.n); t = 0; }));
+  const STUFEN = [5, 10, 20, 50, 100, 200, 300, 500];
+  $("mehr").addEventListener("click", () => { const n = STUFEN.find((s) => s > N) || NMAX; setN(n); t = 0; if (!laeuft) { laeuft = true; $("play").textContent = "Pause"; $("play").classList.add("on"); } });
+  $("neu").addEventListener("click", () => { t = 0; zeichne(); });
+  $("fertig").addEventListener("click", () => { t = M - 1; laeuft = false; $("play").textContent = "Start"; $("play").classList.remove("on"); zeichne(); });
+  $("play").addEventListener("click", () => { laeuft = !laeuft; if (laeuft && t >= M - 1) t = 0; $("play").textContent = laeuft ? "Pause" : "Start"; $("play").classList.toggle("on", laeuft); zeichne(); });
+  const tempoText = () => { $("tempoV").textContent = `1 Runde in ${Math.round(M / (+$("tempo").value * 4))} s`; };
+  $("tempo").addEventListener("input", tempoText);
+  ["cZeiger", "cKreise", "cLupe", "cGeist"].forEach((id) => $(id).addEventListener("input", () => { if (!laeuft) zeichne(); }));
+  window.addEventListener("resize", () => { groesse(); spektrum(); zeichne(); });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", () => { farben(); spektrum(); zeichne(); });
+  new MutationObserver(() => { farben(); spektrum(); zeichne(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  function loop(ts) {
+    if (last !== null && laeuft) {
+      t += (ts - last) / 1000 * +$("tempo").value * 4;   // Abtastpunkte je Sekunde
+      if (t >= M - 1) { t = M - 1; laeuft = false; $("play").textContent = "Start"; $("play").classList.remove("on"); }
+    }
+    last = ts; if (laeuft) zeichne();
+    requestAnimationFrame(loop);
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { laeuft = false; $("play").textContent = "Start"; $("play").classList.remove("on"); t = M - 1; }
+  farben(); groesse(); tempoText(); setN(5); zeichne(); requestAnimationFrame(loop);
+  window.__zz = { setN, setT: (v) => { t = v; zeichne(); } };
+})();
+</script>
+
+<footer id="hfs-foot" class="hfs-foot"><a class="hfs-ccb" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg>CC BY-NC-SA 4.0</a><span>Idee und Design: Pablo Disson · Hans-Freudenberg-Schule Weinheim · umgesetzt mit Claude (KI von Anthropic)</span><a href="hinweise.html">Hinweise und Haftung · Nutzung auf eigene Gefahr</a></footer>
+<script src="hfs-app.js"></script>
+</body>
+</html>

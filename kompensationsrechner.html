@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="kompensationsrechner|sim|43f324591389">
+<meta name="hfs-app" content="kompensationsrechner|sim|e56d376dd134">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Kompensationsrechner">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -23,7 +23,7 @@
   --muted:#5b656a;
   --line:#c3c9c5;
   --accent:#c9560c;    /* Signalorange: Kompensation */
-  --after:#2d68ad;     /* Blau: Zustand nachher */
+  --after:#7A4DB0;     /* Violett: Zustand nachher */ --pw:#2E8B4A;
   --before:#8a7360;    /* Braun: Zustand vorher */
   --warn-bg:#fbe9dc;
   --f-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
@@ -32,10 +32,10 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#161a1c;--panel:#1f2528;--ink:#e2e6e3;--muted:#9aa4a8;--line:#353d42;
-  --accent:#f08a42;--after:#6ea4e4;--before:#c09a7c;--warn-bg:#3a2617;color-scheme:dark}}
+  --accent:#f08a42;--after:#B78CF0;--pw:#5BD488;--before:#c09a7c;--warn-bg:#3a2617;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#161a1c;--panel:#1f2528;--ink:#e2e6e3;--muted:#9aa4a8;--line:#353d42;
-  --accent:#f08a42;--after:#6ea4e4;--before:#c09a7c;--warn-bg:#3a2617;color-scheme:dark}
+  --accent:#f08a42;--after:#B78CF0;--pw:#5BD488;--before:#c09a7c;--warn-bg:#3a2617;color-scheme:dark}
 
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
@@ -147,7 +147,7 @@ ol.steps li{padding-left:4px}
         <div class="svgbox"><svg id="tri" viewBox="0 0 540 270" role="img" aria-label="Leistungsdreieck vorher und nachher"></svg></div>
         <div class="legend">
           <span><i style="background:var(--ink)"></i>Wirkleistung P</span>
-          <span><i style="background:var(--before)"></i>vorher Q<sub>1</sub>, S<sub>1</sub></span>
+          <span><i style="background:var(--pw)"></i>Wirkleistung P</span><span><i style="background:var(--before)"></i>vorher Q<sub>1</sub>, S<sub>1</sub></span>
           <span><i style="background:var(--after)"></i>nachher Q<sub>2</sub>, S<sub>2</sub></span>
           <span><i style="background:var(--accent)"></i>Q<sub>C</sub></span>
         </div>
@@ -246,7 +246,7 @@ ol.steps li{padding-left:4px}
     const arc=(r,phi,col)=>{const x=ox+r*Math.cos(phi), y=oy-r*Math.sin(phi); return `<path d="M${ox+r} ${oy} A${r} ${r} 0 0 0 ${x} ${y}" fill="none" stroke="${col}" stroke-width="1.5"/>`;};
     const lbl=(x,y,t,col,anchor='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="${anchor}">${t}</text>`;
     let g='';
-    g+=`<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${oy}" stroke="var(--ink)" stroke-width="3"/>`;
+    g+=`<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${oy}" stroke="var(--pw)" stroke-width="3"/>`;
     g+=`<line x1="${ax}" y1="${oy}" x2="${ax}" y2="${b1}" stroke="var(--before)" stroke-width="2" stroke-dasharray="6 4"/>`;
     g+=`<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${b1}" stroke="var(--before)" stroke-width="2" stroke-dasharray="6 4"/>`;
     if(!bad){

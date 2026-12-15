@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="zeiger-auf-zeiger|sim|c7fe7c23ca23">
+<meta name="hfs-app" content="zeiger-auf-zeiger|sim|aa1998a7c1ba">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Zeiger auf Zeiger">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -18,17 +18,17 @@
 /* Layout: Messplatz – Zeigerkette links, Liniendiagramm rechts, darunter Regler pro Schwingung wie Kanäle eines Netzanalysators */
 :root {
   --bg: #F6F4F2; --panel: #FFFFFF; --line: #E0D9D3; --fg: #1F1A17; --muted: #6E645C;
-  --i1: #E39AA3; --h1: #2F6FD6; --h2: #2E9C6A; --sum: #C0182E; --nn: #7A3FB8; --accent: #C0182E; --grid: #EEE8E3;
+  --i1: #E39AA3; --h1: #7B1030; --h2: #E8603C; --sum: #C0182E; --nn: #5A0A14; --accent: #C0182E; --grid: #EEE8E3;
   --f-disp: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
   --f-body: "Barlow", "Segoe UI", Arial, sans-serif;
   --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94;
-  --i1: #8E4E57; --h1: #6FA4FF; --h2: #5CD39A; --sum: #FF5C70; --nn: #C49BFF; --accent: #FF5C70; --grid: #2A2220; color-scheme: dark } }
+  --i1: #8E4E57; --h1: #FF8FA8; --h2: #FFAA80; --sum: #FF5C70; --nn: #FFD0D6; --accent: #FF5C70; --grid: #2A2220; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94;
-  --i1: #8E4E57; --h1: #6FA4FF; --h2: #5CD39A; --sum: #FF5C70; --nn: #C49BFF; --accent: #FF5C70; --grid: #2A2220; color-scheme: dark }
+  --i1: #8E4E57; --h1: #FF8FA8; --h2: #FFAA80; --sum: #FF5C70; --nn: #FFD0D6; --accent: #FF5C70; --grid: #2A2220; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
@@ -111,7 +111,7 @@ sub { font-size: .7em; }
       <h2>Messwerte</h2>
       <dl class="meter" id="meter"></dl>
       <label><input id="nl" type="checkbox"> N-Leiterstrom im Drehstromnetz zeigen</label>
-      <p class="note" id="nlnote">Alle drei Außenleiter führen denselben verzerrten Strom, nur um 120° verschoben. Im N-Leiter heben sich die 50-Hz-Anteile auf – die 3., 9., 15. … Oberschwingung addiert sich.</p>
+      <p class="note" id="nlnote">Alle drei Außenleiter führen denselben verzerrten Strom, nur um 120° verschoben. Im N-Leiter heben sich die 50-Hz-Anteile auf – die 3., 9., 15. … Teilschwingung addiert sich.</p>
     </section>
   </div>
   <section class="box" style="margin-top:16px">
@@ -123,10 +123,10 @@ sub { font-size: .7em; }
       <li>Welche Folgerung ergibt sich für den Neutralleiter in Gebäuden mit vielen LED-Leuchten, Netzteilen und PCs?</li>
     </ol>
     <details><summary>Lösungen anzeigen</summary>
-      <p>1. Beim reinen Sinus läuft die Zeigerspitze auf einem Kreis, der Strom ist sinusförmig. Beim LED-Netzteil drehen sich am Ende des 50-Hz-Zeigers zusätzlich ein 150-Hz-Zeiger (3. Oberschwingung, 45 %) und ein 250-Hz-Zeiger (5. Oberschwingung, 20 %). Die Bahn wird zu einer Schleifenform, der Strom wird spitz und schmal – typisch für Netzteile mit Gleichrichter und Ladekondensator, die nur im Scheitel der Spannung Strom ziehen.
+      <p>1. Beim reinen Sinus läuft die Zeigerspitze auf einem Kreis, der Strom ist sinusförmig. Beim LED-Netzteil drehen sich am Ende des 50-Hz-Zeigers zusätzlich ein 150-Hz-Zeiger (3. Teilschwingung, 45 %) und ein 250-Hz-Zeiger (5. Teilschwingung, 20 %). Die Bahn wird zu einer Schleifenform, der Strom wird spitz und schmal – typisch für Netzteile mit Gleichrichter und Ladekondensator, die nur im Scheitel der Spannung Strom ziehen.
       2. THD<sub>I</sub> = √(0,45² + 0,20²) = √0,2425 ≈ 0,49 = 49 %. I<sub>eff</sub> / I<sub>1,eff</sub> = √(1 + 0,2425) ≈ 1,11: Der Effektivwert des Stroms ist um 11 % größer als der der Grundschwingung. Leitungen und Sicherungen werden stärker belastet, obwohl nur die Grundschwingung Wirkleistung überträgt.
-      3. LED-Netzteil: I<sub>N</sub> / I<sub>L</sub> ≈ 1,2 – der Neutralleiter führt mehr Strom als ein Außenleiter. Die 3. Oberschwingungen der drei Außenleiter sind um 3 · 120° = 360° verschoben, also gleichphasig, und addieren sich im N-Leiter: 3 · 45 % = 135 % der Grundschwingung. Frequenzumrichter: Er erzeugt vor allem die 5. und 7. Oberschwingung. Diese heben sich im N-Leiter wie die Grundschwingung auf, I<sub>N</sub> ≈ 0.
-      4. Der N-Leiter darf nicht kleiner als die Außenleiter gewählt werden. Bei einem hohen Anteil der 3. Oberschwingung muss der Querschnitt nach dem N-Leiterstrom bemessen werden (Reduktionsfaktoren nach DIN VDE 0100-520, Anhang E), sonst wird der N-Leiter überlastet, ohne dass eine Sicherung auslöst.</p>
+      3. LED-Netzteil: I<sub>N</sub> / I<sub>L</sub> ≈ 1,2 – der Neutralleiter führt mehr Strom als ein Außenleiter. Die 3. Teilschwingungen der drei Außenleiter sind um 3 · 120° = 360° verschoben, also gleichphasig, und addieren sich im N-Leiter: 3 · 45 % = 135 % der Grundschwingung. Frequenzumrichter: Er erzeugt vor allem die 5. und 7. Teilschwingung. Diese heben sich im N-Leiter wie die Grundschwingung auf, I<sub>N</sub> ≈ 0.
+      4. Der N-Leiter darf nicht kleiner als die Außenleiter gewählt werden. Bei einem hohen Anteil der 3. Teilschwingung muss der Querschnitt nach dem N-Leiterstrom bemessen werden (Reduktionsfaktoren nach DIN VDE 0100-520, Anhang E), sonst wird der N-Leiter überlastet, ohne dass eine Sicherung auslöst.</p>
     </details>
   </section>
 </div>
@@ -248,8 +248,8 @@ sub { font-size: .7em; }
     rms = Math.sqrt(rms / 360); rmsN = Math.sqrt(rmsN / 360);
     const pct = (v) => (v * 100).toFixed(0) + " %";
     let html = `<dt>Grundschwingung</dt><dd>50 Hz · 100 %</dd>`;
-    html += `<dt>${p.nA}. Oberschw.</dt><dd>${p.nA * 50} Hz · ${pct(p.aA)}</dd>`;
-    html += `<dt>${p.nB}. Oberschw.</dt><dd>${p.nB * 50} Hz · ${pct(p.aB)}</dd>`;
+    html += `<dt>${p.nA}. Teilschw.</dt><dd>${p.nA * 50} Hz · ${pct(p.aA)}</dd>`;
+    html += `<dt>${p.nB}. Teilschw.</dt><dd>${p.nB * 50} Hz · ${pct(p.aB)}</dd>`;
     html += `<dt>THD<sub>I</sub></dt><dd>${(Math.sqrt(p.aA ** 2 + p.aB ** 2) * 100).toFixed(1)} %</dd>`;
     html += `<dt>I<sub>eff</sub> / I<sub>1,eff</sub></dt><dd>${(rms / (1 / Math.SQRT2)).toFixed(2)}</dd>`;
     if (showN) html += `<dt>I<sub>N</sub> / I<sub>L</sub></dt><dd>${(rmsN / rms).toFixed(2)}</dd>`;

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="diazed-neozed|sim|72532758e40c">
+<meta name="hfs-app" content="diazed-neozed|sim|dfa6981b12e7">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="DIAZED und NEOZED im Sch">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -395,7 +395,7 @@ function buildModel(){
   // Schmelzeinsatz
   buildLink(S.rating);
   // Teilchen
-  R.flow=new THREE.InstancedMesh(new THREE.SphereGeometry(.55*P.cam+.15,10,8),new THREE.MeshBasicMaterial({color:0xFFD54A,transparent:true}),80);R.flow.userData.cut=true;R.flow.raycast=()=>{};root.add(R.flow);R.flowOff=0;
+  R.flow=new THREE.InstancedMesh(new THREE.SphereGeometry(.55*P.cam+.15,10,8),new THREE.MeshBasicMaterial({color:0xFF3B30,transparent:true}),80);R.flow.userData.cut=true;R.flow.raycast=()=>{};root.add(R.flow);R.flowOff=0;
   pickables=[];PARTS.forEach(p=>p.meshes.forEach(m=>pickables.push(m)));
   buildTags();applyCut();
 }

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="hfs-app" content="oberschwingungen-spektrum|sim|33c2bc35129f">
+<meta name="theme-color" content="#13202A">
+<meta name="apple-mobile-web-app-title" content="Oberschwingungen: Zeiger">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oberschwingungen: Zeiger, Liniendiagramm und Spektrum</title>
+<link rel="stylesheet" href="fonts/barlow.css">
+<link rel="stylesheet" href="fonts/barlowsemicondensed.css">
+<link rel="stylesheet" href="fonts/jetbrainsmono.css">
+<style>
+/* Farbcode: Strom rot (Grundschwingung dunkelrot, Teilschwingungen hellere Rottöne, Summe kräftig rot), Spannung blau */
+:root {
+  --bg: #F6F4F2; --panel: #FFFFFF; --line: #DCD4CE; --fg: #1F1A17; --muted: #6E645C; --grid: #ECE6E1;
+  --i1: #7A1424; --isum: #D0192E; --ih: 352; --ihL: 52; --u: #1B63A8; --orig: #5B524C; --accent: #C0182E; --hl: #F2B705;
+  --f-disp: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94; --grid: #2A2220;
+  --i1: #E07884; --isum: #FF4D62; --ihL: 70; --u: #6FA8FF; --orig: #BDB2AA; --accent: #FF5C70; --hl: #FFD23F; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151110; --panel: #201A18; --line: #3A302B; --fg: #F2ECE7; --muted: #A99D94; --grid: #2A2220;
+  --i1: #E07884; --isum: #FF4D62; --ihL: 70; --u: #6FA8FF; --orig: #BDB2AA; --accent: #FF5C70; --hl: #FFD23F; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.45; }
+body.gross { font-size: 19px; }
+.wrap { max-width: 1680px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 28px max(14px, env(safe-area-inset-left, 0px)); display: grid; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 20px; }
+h1 { font-family: var(--f-disp); font-weight: 700; font-size: clamp(1.5rem, 2.8vw, 2.2rem); margin: 0; line-height: 1.1; }
+.eyebrow { font-family: var(--f-disp); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-size: .8rem; }
+.lead { margin: 0; color: var(--muted); max-width: 70ch; }
+body.gross .lead { display: none; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+body.gross .main { grid-template-columns: minmax(0, 1fr) 400px; }
+@media (max-width: 980px) { .main, body.gross .main { grid-template-columns: 1fr; } }
+.left { display: grid; gap: 12px; min-width: 0; }
+.side { display: grid; gap: 12px; min-width: 0; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; position: relative; }
+.stage .cap { position: absolute; top: 8px; left: 12px; font-family: var(--f-disp); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--muted); pointer-events: none; }
+canvas { display: block; width: 100%; }
+#sp { cursor: pointer; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.box h2 { font-family: var(--f-disp); font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btns.drei { grid-template-columns: 1fr 1fr 1fr; }
+button { font: 600 .92rem var(--f-disp); letter-spacing: .03em; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; line-height: 1.2; }
+button.on { background: var(--accent); color: var(--panel); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.beschr { font-size: .9rem; color: var(--muted); margin: 0; min-height: 2.6em; }
+.lab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.lab label { font-weight: 500; }
+.val { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: .86rem; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .95rem; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row button { flex: 1; }
+.sub { display: grid; gap: 6px; border-left: 3px solid var(--line); padding-left: 10px; }
+.sub[hidden] { display: none; }
+select { font: 500 .95rem var(--f-body); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+.meter { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: .92rem; margin: 0; }
+.meter dt { color: var(--muted); font-family: var(--f-body); }
+.meter dd { margin: 0; text-align: right; }
+.formel { font-family: var(--f-mono); font-size: .85rem; background: var(--bg); border-radius: 6px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
+.hinweis { font-size: .82rem; color: var(--muted); margin: 0; }
+details.folgen { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+details.folgen summary { font-family: var(--f-disp); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+details.folgen ul { margin: 8px 0 0; padding-left: 1.2em; }
+sub { font-size: .72em; }
+</style>
+<link rel="stylesheet" href="hfs-app.css">
+</head>
+<body>
+<div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Oberschwingungen: Zeiger, Kurve und Spektrum</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Netzqualität · Oberschwingungen</div>
+      <h1>Zeiger, Liniendiagramm und Spektrum</h1>
+    </div>
+    <p class="lead">Jede verzerrte Kurve lässt sich aus Sinusschwingungen zusammensetzen: der Grundschwingung und Teilschwingungen mit 3-, 5-, 7-facher … Frequenz. Jeder Zeiger dreht sich ν-mal so schnell wie der erste – die Spitze der Zeigerkette zeichnet den Strom.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="stage"><span class="cap" id="cap1">Zeigerkette · Liniendiagramm</span><canvas id="cv" aria-label="Zeigerkette links, Liniendiagramm des Stroms rechts"></canvas></div>
+      <div class="stage"><span class="cap">Amplitudenspektrum · Balken antippen zum Hervorheben</span><canvas id="sp" aria-label="Amplitudenspektrum: Effektivwerte der Teilschwingungen über der Ordnungszahl"></canvas></div>
+      <details class="folgen">
+        <summary>Folgen und Abhilfe</summary>
+        <ul>
+          <li><b>Folgen:</b> größerer Strom bei gleicher Wirkleistung (λ sinkt), zusätzliche Erwärmung von Leitungen und Transformatoren, Geräusche und unruhiger Lauf bei Motoren, EMV-Störungen. Die 3. Teilschwingung addiert sich im Neutralleiter.</li>
+          <li><b>Kompensationsanlagen:</b> Kondensatoren haben bei hoher Frequenz einen kleinen Blindwiderstand – Oberschwingungsströme fließen bevorzugt dort hinein, im Extremfall entsteht Resonanz. Deshalb <b>verdrosselte Kompensation</b>.</li>
+          <li><b>Abhilfe:</b> Geräte mit PFC (Power Factor Correction), Netzfilter bzw. Bandsperren (z. B. 150 Hz für die 3. Teilschwingung), Netzdrosseln vor Frequenzumrichtern, Strombezug über USV, Anschnittsteuerung im Dauerbetrieb vermeiden.</li>
+          <li>Begriffe nach Tabellenbuch: ν = 1 ist die Grundschwingung (1. Teilschwingung), ν = 3 die 3. Teilschwingung usw.</li>
+        </ul>
+      </details>
+    </div>
+
+    <aside class="side">
+      <section class="box">
+        <h2>Verbraucher</h2>
+        <div class="btns" role="group" aria-label="Verbraucher">
+          <button type="button" data-v="heizung" class="on">Heizung (ohmsch)</button>
+          <button type="button" data-v="motor">Motor am Netz</button>
+          <button type="button" data-v="netzteil">Netzteil ohne PFC</button>
+          <button type="button" data-v="pfc">Netzteil mit PFC</button>
+          <button type="button" data-v="fu">Frequenzumrichter</button>
+          <button type="button" data-v="dimmer">Dimmer (Anschnitt)</button>
+          <button type="button" data-v="buero">Bürogebäude</button>
+          <button type="button" data-v="eigen">Eigene Kurve</button>
+        </div>
+        <div class="btns drei" role="group" aria-label="Grundformen">
+          <button type="button" data-v="rechteck">Rechteck</button>
+          <button type="button" data-v="dreieck">Dreieck</button>
+          <button type="button" data-v="trapez">Trapez</button>
+        </div>
+        <p class="beschr" id="beschr"></p>
+        <div class="sub" id="subDimmer" hidden>
+          <div class="lab"><label for="alpha">Zündwinkel α</label><span class="val" id="alphaV"></span></div>
+          <input id="alpha" type="range" min="0" max="150" step="5" value="90">
+        </div>
+        <div class="sub" id="subBuero" hidden>
+          <p class="hinweis">Anteile am Strom in einem Außenleiter:</p>
+          <div id="mix"></div>
+        </div>
+        <div class="sub" id="subEigen" hidden>
+          <p class="hinweis">Amplitude der Teilschwingungen in % der Grundschwingung:</p>
+          <div id="eigen"></div>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>Einstellungen</h2>
+        <div class="lab"><label for="anz">Anzahl Teilschwingungen</label><span class="val" id="anzV"></span></div>
+        <input id="anz" type="range" min="1" max="25" value="8">
+        <div class="lab"><label for="amp">Amplitude Grundschwingung Î<sub>1</sub></label><span class="val" id="ampV"></span></div>
+        <input id="amp" type="range" min="1" max="20" step="0.5" value="10">
+        <div class="lab"><label for="frq">Grundfrequenz f<sub>1</sub></label><span class="val" id="frqV"></span></div>
+        <input id="frq" type="range" min="10" max="100" step="1" value="50">
+        <div class="lab"><label for="tempo">Zeitlupe</label><span class="val" id="tempoV"></span></div>
+        <input id="tempo" type="range" min="5" max="120" step="5" value="30">
+        <div class="row">
+          <button type="button" id="zur" title="Einen Schritt zurück">◀</button>
+          <button type="button" id="play" class="on">Pause</button>
+          <button type="button" id="vor" title="Einen Schritt vor">▶</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="cOrig" checked> Tatsächlicher Verlauf (gepunktet)</label>
+        <label class="chk"><input type="checkbox" id="cU"> Netzspannung u einblenden</label>
+        <label class="chk"><input type="checkbox" id="cEinz"> Alle Teilschwingungen einzeln zeigen</label>
+        <label class="chk"><input type="checkbox" id="cPhase"> Phasenlagen der Oberschwingungen auf 0°</label>
+        <label class="chk"><input type="checkbox" id="cGross"> Große Schrift (Beamer)</label>
+      </section>
+
+      <section class="box">
+        <h2>Messwerte</h2>
+        <dl class="meter" id="meter"></dl>
+        <div class="formel" id="formel"></div>
+        <div class="lab"><label for="sel">Teilschwingung</label><select id="sel"></select></div>
+        <dl class="meter" id="einzel"></dl>
+        <p class="hinweis">Effektivwerte wie bei einer TRMS-Messzange. Modellkurven, typische vereinfachte Werte.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const D = Math.PI / 180;
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const NMAX = 49;               // höchste Ordnungszahl
+  const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
+  const deg = (x) => ((x % 360) + 360) % 360;
+
+  // ---------- Modelle der Verbraucher (Kurvenform über einer Periode, θ in Grad) ----------
+  const puls = (t, c, w) => { const d = deg(t - c + 180) - 180; return Math.abs(d) < w / 2 ? Math.cos(Math.PI * d / w) ** 2 : 0; };
+  const sin = (t) => Math.sin(t * D);
+  const V = {
+    heizung: { name: "Heizung (ohmsch)", text: "Ohmscher Widerstand: Der Strom ist ein reiner Sinus und liegt in Phase mit der Spannung. Keine Oberschwingungen.", f: (t) => sin(t) },
+    motor: { name: "Motor am Netz", text: "Asynchronmotor direkt am Netz: fast sinusförmig, aber nacheilend (cos φ ≈ 0,8). Durch die Eisensättigung kleine 5. und 7. Teilschwingung.", f: (t) => sin(t - 37) + 0.04 * sin(5 * (t - 37) + 180) + 0.025 * sin(7 * (t - 37)) },
+    netzteil: { name: "Netzteil ohne PFC", text: "Gleichrichter mit Ladekondensator (LED-Treiber, Ladegerät, älterer PC, Fernseher, Energiesparlampe): Strom fließt nur kurz um den Spannungsscheitel. Sehr starke 3., 5., 7. … Teilschwingung.", f: (t) => puls(t, 75, 52) - puls(t, 255, 52) },
+    pfc: { name: "Netzteil mit PFC", text: "Schaltnetzteil mit aktiver PFC (Power Factor Correction): Die Elektronik zwingt den Strom fast in Sinusform. Nur noch kleine Oberschwingungen.", f: (t) => sin(t + 4) + 0.05 * sin(3 * t + 180) + 0.03 * sin(5 * t) + 0.015 * sin(7 * t + 180) },
+    fu: { name: "Frequenzumrichter", text: "Sechspuls-Gleichrichter am Drehstromnetz, Strom in einem Außenleiter: zwei Stromhöcker je Halbperiode. Typisch: 5., 7., 11., 13. Teilschwingung – die 3. fehlt.", f: (t) => puls(t, 57, 52) + puls(t, 117, 52) - puls(t, 237, 52) - puls(t, 297, 52) },
+    dimmer: { name: "Dimmer (Phasenanschnitt)", text: "Triac-Dimmer mit ohmscher Last: Der Strom setzt erst beim Zündwinkel α ein. Je größer α, desto stärker die Oberschwingungen – und die Grundschwingung eilt nach, obwohl die Last ohmsch ist.", f: (t) => { const a = +$("alpha").value, x = deg(t); return (x >= a && x < 180) || x >= 180 + a ? sin(t) : 0; } },
+    buero: { name: "Bürogebäude", text: "Viele Verbraucher an einem Außenleiter: Ihre Ströme addieren sich. Teilschwingungen mit unterschiedlicher Phasenlage heben sich teilweise auf.", f: null },
+    eigen: { name: "Eigene Kurve", text: "Stelle die Amplituden selbst ein und beobachte Kurvenform, Spektrum und THD.", f: null },
+    rechteck: { name: "Rechteck", text: "Grundform Rechteck: alle ungeraden Teilschwingungen, Amplitude 1/ν der Grundschwingung. Ideal: Scheitelfaktor 1 – mit endlich vielen Teilschwingungen bleibt an den Kanten ein kleiner Überschwinger.", f: (t) => (deg(t) < 180 ? 1 : -1) },
+    dreieck: { name: "Dreieck", text: "Grundform Dreieck: ungerade Teilschwingungen, Amplitude nur 1/ν² – sie verschwinden schnell. Scheitelfaktor √3 ≈ 1,73.", f: (t) => { const x = deg(t); return x < 90 ? x / 90 : x < 270 ? (180 - x) / 90 : (x - 360) / 90; } },
+    trapez: { name: "Trapez", text: "Grundform Trapez (abgeflachter Sinus, wie bei verzerrter Netzspannung): Mischung aus Sinus und Rechteck.", f: (t) => Math.max(-1, Math.min(1, 1.6 * sin(t))) },
+  };
+  const MIX = [
+    { k: "heizung", name: "Heizung, Kaffeemaschine", w: 20 },
+    { k: "motor", name: "Motoren (Lüftung, Aufzug)", w: 20 },
+    { k: "netzteil", name: "LED, Netzteile ohne PFC", w: 35 },
+    { k: "pfc", name: "PCs mit PFC", w: 15 },
+    { k: "fu", name: "Frequenzumrichter", w: 10 },
+  ];
+  const EIG = [3, 5, 7, 9, 11, 13];
+  const eigWert = { 3: 30, 5: 15, 7: 0, 9: 0, 11: 0, 13: 0 };
+
+  // Bedienelemente für Mischung und eigene Kurve
+  $("mix").innerHTML = MIX.map((m, i) => `<div class="lab"><label for="mx${i}">${m.name}</label><span class="val" id="mx${i}V"></span></div><input id="mx${i}" type="range" min="0" max="100" step="5" value="${m.w}">`).join("");
+  $("eigen").innerHTML = EIG.map((n) => `<div class="lab"><label for="eg${n}">${n}. Teilschwingung (${n}·f<sub>1</sub>)</label><span class="val" id="eg${n}V"></span></div><input id="eg${n}" type="range" min="0" max="100" step="1" value="${eigWert[n]}">`).join("");
+
+  const grundCache = new Map();
+  function grund(f) {
+    if (grundCache.has(f)) return grundCache.get(f);
+    let s = 0, c = 0; for (let j = 0; j < 720; j++) { const t = j / 2, v = f(t); s += v * sin(t); c += v * Math.cos(t * D); }
+    const a = Math.hypot(s, c) * 2 / 720 || 1; grundCache.set(f, a); return a;
+  }
+  let akt = "heizung";
+  function kurve() {
+    if (akt === "buero") {
+      // Anteile beziehen sich auf die Grundschwingung des jeweiligen Verbrauchers
+      const w = MIX.map((m, i) => +$("mx" + i).value / grund(V[m.k].f));
+      return (t) => MIX.reduce((s, m, i) => s + w[i] * V[m.k].f(t), 0);
+    }
+    if (akt === "eigen") {
+      const a = EIG.map((n) => +$("eg" + n).value / 100);
+      return (t) => sin(t) + EIG.reduce((s, n, i) => s + a[i] * sin(n * t), 0);
+    }
+    return V[akt].f;
+  }
+
+  // ---------- Fourier-Zerlegung ----------
+  // i(θ) = Σ A_ν · sin(ν·θ + φ_ν), normiert auf A_1 = 1
+  let K = [], orig = null, A1raw = 1;
+  function zerlegen() {
+    const f = kurve(), S = 1440, k = [];
+    const smp = new Float64Array(S);
+    for (let j = 0; j < S; j++) smp[j] = f(j * 360 / S);
+    for (let n = 1; n <= NMAX; n++) {
+      let s = 0, c = 0;
+      for (let j = 0; j < S; j++) { const a = n * j * 2 * Math.PI / S; s += smp[j] * Math.sin(a); c += smp[j] * Math.cos(a); }
+      s *= 2 / S; c *= 2 / S;
+      k.push({ n, A: Math.hypot(s, c), p: Math.atan2(c, s) / D });
+    }
+    A1raw = k[0].A || 1;
+    k.forEach((x) => { x.A /= A1raw; if (x.A < 1e-4) x.A = 0; });
+    K = k;
+    orig = (t) => f(t) / A1raw;
+  }
+  // aktive Komponenten (bis zur gewählten Anzahl)
+  const nBis = () => 2 * +$("anz").value - 1;
+  function komp() {
+    const bis = nBis(), nullPh = $("cPhase").checked, p1 = K[0].p;
+    return K.filter((x) => x.n <= bis && x.A > 0).map((x) => ({ n: x.n, A: x.A, p: nullPh && x.n > 1 ? x.n * p1 : x.p }));
+  }
+  const wert = (C, t) => C.reduce((s, x) => s + x.A * Math.sin((x.n * t + x.p) * D), 0);
+
+  // ---------- Farben ----------
+  let C = {};
+  function farben() {
+    C = { i1: css("--i1"), sum: css("--isum"), u: css("--u"), orig: css("--orig"), fg: css("--fg"), mu: css("--muted"), grid: css("--grid"), line: css("--line"), hl: css("--hl"), panel: css("--panel"), h: +css("--ih"), L: +css("--ihL") };
+  }
+  const fH = (n) => n === 1 ? C.i1 : `hsl(${C.h + ((n * 7) % 24) - 12} 78% ${Math.min(C.L + (n - 3) * 1.2, C.L + 22)}%)`;
+
+  // ---------- Zeichnen ----------
+  const cv = $("cv"), ctx = cv.getContext("2d"), sp = $("sp"), sx = sp.getContext("2d");
+  let W = 0, H = 0, SW = 0, SH = 0, fs = 13, wide = true;
+  function groesse() {
+    const dpr = window.devicePixelRatio || 1, w = cv.parentElement.clientWidth;
+    wide = w > 640;
+    // beide Zeichenflächen sollen zusammen ins Fenster passen (Beamer)
+    const oben = cv.parentElement.getBoundingClientRect().top + window.scrollY;
+    const hMax = Math.max(260, (window.innerHeight - oben - 30) * 0.62);
+    W = w; H = wide ? Math.round(Math.min(w * 0.42, hMax)) : Math.round(w * 1.55);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    SW = sp.parentElement.clientWidth; SH = Math.round(Math.max(170, Math.min(SW * 0.24, H * 0.6)));
+    sp.width = SW * dpr; sp.height = SH * dpr; sp.style.height = SH + "px"; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fs = Math.max(12, Math.min(20, W / 70)) * ($("cGross").checked ? 1.3 : 1);
+  }
+  function pfeil(c, x1, y1, x2, y2, col, lw) {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1);
+    if (L < 0.5) return;
+    const h = Math.min(6 + lw * 2, L * 0.45);
+    c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.lineCap = "round";
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - h * 0.7 * Math.cos(a), y2 - h * 0.7 * Math.sin(a)); c.stroke();
+    c.beginPath(); c.moveTo(x2, y2);
+    c.lineTo(x2 - h * Math.cos(a) + h * 0.42 * Math.sin(a), y2 - h * Math.sin(a) - h * 0.42 * Math.cos(a));
+    c.lineTo(x2 - h * Math.cos(a) - h * 0.42 * Math.sin(a), y2 - h * Math.sin(a) + h * 0.42 * Math.cos(a));
+    c.closePath(); c.fill(); c.restore();
+  }
+  function txt(c, s, x, y, col, size, align = "left", base = "middle", w = 600) {
+    c.fillStyle = col; c.font = `${w} ${size}px ${css("--f-mono")}`; c.textAlign = align; c.textBaseline = base; c.fillText(s, x, y);
+  }
+
+  let wt = 0, laeuft = true, last = null, sel = 0, skala = null;
+  function skalieren(Cmp) {
+    // gemeinsamer Maßstab für Zeiger und Liniendiagramm -> Projektionslinie bleibt waagerecht
+    let ymax = 1;
+    for (let t = 0; t < 360; t += 1) {
+      let x = 0, y = 0;
+      for (const k of Cmp) { const a = (k.n * t + k.p) * D; x += k.A * Math.cos(a); y += k.A * Math.sin(a); ymax = Math.max(ymax, Math.abs(y)); }
+      if ($("cOrig").checked && !$("cPhase").checked) ymax = Math.max(ymax, Math.abs(orig(t)));
+    }
+    skala = ymax * 1.08;
+  }
+
+  function zeichne() {
+    const Cmp = komp(), amp = +$("amp").value, f1 = +$("frq").value, T = 1000 / f1;
+    if (!skala) skalieren(Cmp);
+    ctx.clearRect(0, 0, W, H);
+    let pc, R, gx0, gx1, gy, gh, box;
+    if (wide) { const pw = Math.min(H * 1.05, W * 0.4); pc = { x: pw / 2, y: H / 2 + fs * 0.4 }; gx0 = pw + fs * 2.4; gx1 = W - fs; gy = pc.y; gh = H / 2 - fs * 2.2; box = [0, 0, pw, H]; }
+    else { pc = { x: W / 2, y: W * 0.48 }; gx0 = fs * 2.6; gx1 = W - fs; gy = W + (H - W) / 2; gh = (H - W) / 2 - fs * 1.5; box = [0, 0, W, W * 0.96]; }
+    R = gh / skala; // Pixel je Grundschwingungsamplitude
+    const X = (d) => gx0 + (gx1 - gx0) * d / 360, Y = (v) => gy - v * R;
+
+    // Zeigerbereich (zugeschnitten)
+    ctx.save(); ctx.beginPath(); ctx.rect(...box); ctx.clip();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(box[0] + 8, pc.y); ctx.lineTo(box[2] - 8, pc.y); ctx.moveTo(pc.x, pc.y - gh - fs); ctx.lineTo(pc.x, pc.y + gh + fs); ctx.stroke();
+    // Gelenkpunkte berechnen
+    const pts = [{ x: pc.x, y: pc.y }];
+    for (const k of Cmp) { const a = (k.n * wt + k.p) * D, q = pts[pts.length - 1]; pts.push({ x: q.x + R * k.A * Math.cos(a), y: q.y - R * k.A * Math.sin(a) }); }
+    // Kreise
+    Cmp.forEach((k, i) => { if (R * k.A < 2) return; ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, R * k.A, 0, 2 * Math.PI); ctx.stroke(); });
+    // Bahn der Spitze
+    ctx.strokeStyle = C.sum; ctx.globalAlpha = 0.22; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let d = 0; d <= 360; d += 1) { let x = 0, y = 0; for (const k of Cmp) { const a = (k.n * d + k.p) * D; x += k.A * Math.cos(a); y += k.A * Math.sin(a); } d ? ctx.lineTo(pc.x + R * x, pc.y - R * y) : ctx.moveTo(pc.x + R * x, pc.y - R * y); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    // Zeiger
+    Cmp.forEach((k, i) => {
+      const isSel = k.n === sel;
+      if (isSel) { ctx.save(); ctx.globalAlpha = 0.55; pfeil(ctx, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, C.hl, 9); ctx.restore(); }
+      pfeil(ctx, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, fH(k.n), k.n === 1 ? 3.4 : Math.max(1.4, 2.8 - i * 0.12));
+    });
+    const tip = pts[pts.length - 1];
+    ctx.fillStyle = C.fg; ctx.beginPath(); ctx.arc(pc.x, pc.y, 3.5, 0, 2 * Math.PI); ctx.fill();
+    txt(ctx, "Î₁ = " + fmt(amp, 1) + " A", box[0] + fs * 0.8, box[3] - fs * 1.1, C.mu, fs * 0.85);
+    ctx.restore();
+
+    // Liniendiagramm
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for (let d = 0; d <= 360; d += 45) { ctx.beginPath(); ctx.moveTo(X(d), gy - gh); ctx.lineTo(X(d), gy + gh); ctx.stroke(); }
+    for (let v = -Math.floor(skala * 2) / 2; v <= skala; v += 0.5) { if (Math.abs(v) < 1e-9) continue; ctx.beginPath(); ctx.moveTo(gx0, Y(v)); ctx.lineTo(gx1, Y(v)); ctx.stroke(); }
+    ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(gx0, gy); ctx.lineTo(gx1 + 4, gy); ctx.moveTo(gx0, gy - gh - fs * 0.6); ctx.lineTo(gx0, gy + gh + 4); ctx.stroke();
+    for (let d = 90; d <= 360; d += 90) txt(ctx, fmt(T * d / 360, T * d / 360 < 10 ? 1 : 0) + " ms", X(d), gy + fs * 0.9, C.mu, fs * 0.8, d === 360 ? "right" : "center");
+    txt(ctx, "t", gx1, gy - fs * 0.8, C.mu, fs, "right");
+    txt(ctx, "i in A", gx0 + 6, gy - gh - fs * 0.2, C.mu, fs * 0.85, "left", "bottom");
+    // A-Teilung
+    const schritt = [0.5, 1, 2, 5, 10, 20][[0.5, 1, 2, 5, 10, 20].findIndex((s) => skala * amp / s <= 4) >= 0 ? [0.5, 1, 2, 5, 10, 20].findIndex((s) => skala * amp / s <= 4) : 5];
+    for (let a = schritt; a <= skala * amp; a += schritt) { [a, -a].forEach((v) => txt(ctx, fmt(v, schritt < 1 ? 1 : 0), gx0 - 5, Y(v / amp), C.mu, fs * 0.75, "right")); ctx.strokeStyle = C.fg; ctx.beginPath(); ctx.moveTo(gx0 - 3, Y(a / amp)); ctx.lineTo(gx0 + 3, Y(a / amp)); ctx.moveTo(gx0 - 3, Y(-a / amp)); ctx.lineTo(gx0 + 3, Y(-a / amp)); ctx.stroke(); }
+
+    const linie = (fn, col, lw, dash, von = 0, bis = 360, alpha = 1) => {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.globalAlpha = alpha; ctx.lineJoin = "round";
+      ctx.beginPath(); let erst = true;
+      for (let d = von; d <= bis + 1e-9; d += 0.5) { const v = fn(d); if (!isFinite(v)) { erst = true; continue; } const x = X(d), y = Y(v); erst ? ctx.moveTo(x, y) : ctx.lineTo(x, y); erst = false; }
+      ctx.stroke(); ctx.restore();
+    };
+    if ($("cU").checked) { linie((d) => skala * 0.9 * sin(d), C.u, 2, [10, 6]); txt(ctx, "u (nicht maßstäblich)", X(90) + 6, Y(skala * 0.9) - fs * 0.1, C.u, fs * 0.8, "left", "bottom"); }
+    if ($("cEinz").checked) Cmp.forEach((k) => linie((d) => k.A * Math.sin((k.n * d + k.p) * D), fH(k.n), k.n === 1 ? 1.8 : 1.1, k.n === 1 ? [7, 5] : []));
+    else if (Cmp.length > 1) linie((d) => Math.sin((d + Cmp[0].p) * D), C.i1, 1.8, [7, 5]);
+    const sk = Cmp.find((k) => k.n === sel);
+    if (sk) { linie((d) => sk.A * Math.sin((sk.n * d + sk.p) * D), C.hl, 6, [], 0, 360, 0.5); linie((d) => sk.A * Math.sin((sk.n * d + sk.p) * D), fH(sk.n), 2, []); }
+    if ($("cOrig").checked && !$("cPhase").checked) linie(orig, C.orig, 2, [1.5, 4]);
+    linie((d) => wert(Cmp, d), C.sum, 2, [], 0, 360, 0.25);   // ganze Periode blass
+    linie((d) => wert(Cmp, d), C.sum, 3.4, [], 0, wt);          // bis jetzt gezeichnet
+    // Projektionslinie Zeigerspitze -> Kurvenpunkt
+    const cx = X(wt), cy = Y(wert(Cmp, wt));
+    ctx.save(); ctx.strokeStyle = C.sum; ctx.globalAlpha = 0.6; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(cx, cy); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = C.sum; ctx.beginPath(); ctx.arc(tip.x, tip.y, 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, 2 * Math.PI); ctx.fill();
+    // Legende
+    let lx = gx0 + 10, ly = gy + gh - fs * 0.2;
+    const leg = (col, dash, lw, s) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + fs * 1.8, ly); ctx.stroke(); ctx.restore(); txt(ctx, s, lx + fs * 2.2, ly, C.fg, fs * 0.8); lx += fs * 2.6 + ctx.measureText(s).width + fs; };
+    leg(C.sum, [], 3.4, "Summe i");
+    if (Cmp.length > 1 || $("cEinz").checked) leg(C.i1, [7, 5], 1.8, "Grundschwingung");
+    if ($("cOrig").checked && !$("cPhase").checked) leg(C.orig, [1.5, 4], 2, "tatsächlich");
+
+    zeichneSpektrum(Cmp, amp, f1);
+  }
+
+  let balken = [];
+  function zeichneSpektrum(Cmp, amp, f1) {
+    sx.clearRect(0, 0, SW, SH);
+    const bis = nBis(), nAx = Math.max(25, bis), proz = true;
+    const sfs = Math.max(11, Math.min(18, SW / 75)) * ($("cGross").checked ? 1.25 : 1);
+    const x0 = sfs * 3.6, x1 = SW - sfs, y0 = SH - sfs * 2.6, y1 = sfs * 3.6;
+    const vmax = Math.max(1, ...K.filter((k) => k.n <= nAx).map((k) => k.A));
+    const step = vmax > 1.5 ? 0.5 : 0.25;
+    const Yv = (v) => y0 - (y0 - y1) * v / (vmax * 1.05), dx = (x1 - x0) / nAx;
+    sx.strokeStyle = C.grid; sx.lineWidth = 1;
+    for (let v = step; v <= vmax * 1.05; v += step) { sx.beginPath(); sx.moveTo(x0, Yv(v)); sx.lineTo(x1, Yv(v)); sx.stroke(); txt(sx, Math.round(v * 100) + " %", x0 - 6, Yv(v), C.mu, sfs * 0.75, "right"); }
+    sx.strokeStyle = C.fg; sx.lineWidth = 1.4; sx.beginPath(); sx.moveTo(x0, y1 - 8); sx.lineTo(x0, y0); sx.lineTo(x1, y0); sx.stroke();
+    txt(sx, "Anteil an der Grundschwingung", x0 + 6, y1 - sfs * 0.9, C.mu, sfs * 0.8);
+    balken = [];
+    for (let n = 1; n <= nAx; n++) {
+      const k = K[n - 1], cx = x0 + dx * (n - 0.5), bw = Math.max(3, dx * 0.62);
+      const drin = n <= bis;
+      if (k.A > 0) {
+        const y = Yv(k.A);
+        if (n === sel) { sx.fillStyle = C.hl; sx.fillRect(cx - bw / 2 - 3, y - 3, bw + 6, y0 - y + 3); }
+        sx.fillStyle = drin ? fH(n) : C.grid; sx.globalAlpha = drin ? 1 : 1;
+        sx.fillRect(cx - bw / 2, y, bw, y0 - y);
+        if (!drin) { sx.strokeStyle = C.mu; sx.setLineDash([3, 3]); sx.strokeRect(cx - bw / 2, y, bw, y0 - y); sx.setLineDash([]); }
+        if (k.A >= 0.04 && dx > sfs * 1.4) txt(sx, Math.round(k.A * 100) + "", cx, y - 4, drin ? C.fg : C.mu, sfs * 0.7, "center", "bottom");
+      }
+      balken.push({ n, x: cx - dx / 2, w: dx });
+      if (n % 2 === 1 && (dx > sfs * 1.3 || n % 4 === 1)) {
+        txt(sx, String(n), cx, y0 + sfs * 0.7, n === sel ? C.fg : C.mu, sfs * 0.8, "center", "middle", n === sel ? 700 : 500);
+        if (n <= 13 || n === sel) txt(sx, Math.round(n * f1) + "", cx, y0 + sfs * 1.75, C.mu, sfs * 0.65, "center");
+      }
+    }
+    txt(sx, "ν", x1, y0 + sfs * 0.7, C.fg, sfs * 0.9, "right");
+    txt(sx, "f in Hz", x0 - 6, y0 + sfs * 1.75, C.mu, sfs * 0.65, "right");
+    if (bis < nAx) { const xb = x0 + dx * bis; sx.strokeStyle = C.mu; sx.setLineDash([5, 4]); sx.beginPath(); sx.moveTo(xb, y1 - 4); sx.lineTo(xb, y0); sx.stroke(); sx.setLineDash([]); txt(sx, "nicht eingerechnet →", xb + 6, y1, C.mu, sfs * 0.75); }
+  }
+
+  // ---------- Messwerte ----------
+  function messen() {
+    const Cmp = komp(), amp = +$("amp").value, f1 = +$("frq").value;
+    const eff = (A) => A * amp / Math.SQRT2;
+    const I1 = eff(1), Ioss = Math.sqrt(Cmp.filter((k) => k.n > 1).reduce((s, k) => s + eff(k.A) ** 2, 0));
+    const I = Math.hypot(I1, Ioss);
+    let pk = 0; for (let t = 0; t < 360; t += 0.25) pk = Math.max(pk, Math.abs(wert(Cmp, t)));
+    pk *= amp;
+    const thd = Ioss / I1, cphi = Math.cos(K[0].p * D), lam = cphi * I1 / I;
+    const nOS = Cmp.filter((k) => k.n > 1).length;
+    $("meter").innerHTML =
+      `<dt>Grundschwingung I<sub>1</sub></dt><dd>${fmt(I1, 2)} A</dd>` +
+      `<dt>Gesamtstrom I (TRMS)</dt><dd>${fmt(I, 2)} A</dd>` +
+      `<dt>Scheitelwert Î (PEAK)</dt><dd>${fmt(pk, 2)} A</dd>` +
+      `<dt>Scheitelfaktor F<sub>C</sub> (CF)</dt><dd>${fmt(pk / I, 2)}</dd>` +
+      `<dt><b>THD<sub>I</sub></b></dt><dd><b>${fmt(thd * 100, 1)} %</b></dd>` +
+      `<dt>cos φ (Grundschw.)</dt><dd>${fmt(cphi, 2)}</dd>` +
+      `<dt>Leistungsfaktor λ</dt><dd>${fmt(lam, 2)}</dd>` +
+      `<dt>Periodendauer T</dt><dd>${fmt(1000 / f1, 1)} ms</dd>`;
+    const os = Cmp.filter((k) => k.n > 1);
+    const glied = os.slice(0, 3).map((k) => `I<sub>${k.n}</sub><sup>2</sup>`).join(" + ") + (os.length > 3 ? " + …" : "");
+    const zahl = os.slice(0, 3).map((k) => `(${fmt(eff(k.A), 2)} A)<sup>2</sup>`).join(" + ") + (os.length > 3 ? ` + … (${os.length - 3} weitere)` : "");
+    $("formel").innerHTML = os.length
+      ? `THD<sub>I</sub> = √(${glied}) / I<sub>1</sub><br>= √(${zahl}) / ${fmt(I1, 2)} A<br>= ${fmt(Ioss, 2)} A / ${fmt(I1, 2)} A = <b>${fmt(thd * 100, 1)} %</b>`
+      : `THD<sub>I</sub> = 0 % – keine Oberschwingungen ${+$("anz").value === 1 ? "eingerechnet" : "vorhanden"}`;
+    // Auswahl einzelner Teilschwingung
+    const s = $("sel"), opts = K.filter((k) => k.A > 0 && k.n <= NMAX).map((k) => k.n);
+    s.innerHTML = `<option value="0">keine hervorheben</option>` + opts.map((n) => `<option value="${n}">ν = ${n} (${Math.round(n * f1)} Hz)</option>`).join("");
+    s.value = opts.includes(sel) ? String(sel) : "0"; if (!opts.includes(sel)) sel = 0;
+    const k = K[sel - 1];
+    $("einzel").innerHTML = sel && k
+      ? `<dt>Frequenz</dt><dd>${Math.round(sel * f1)} Hz</dd><dt>I<sub>${sel}</sub> (eff)</dt><dd>${fmt(eff(k.A), 2)} A</dd><dt>Anteil an I<sub>1</sub></dt><dd>${fmt(k.A * 100, 1)} %</dd>${sel <= nBis() ? "" : "<dt></dt><dd>nicht eingerechnet</dd>"}`
+      : "";
+  }
+
+  // ---------- Beschriftungen ----------
+  function beschriften() {
+    const n = +$("anz").value, f1 = +$("frq").value, bis = 2 * n - 1;
+    $("anzV").textContent = n === 1 ? "nur Grundschw." : `bis ν = ${bis} (${Math.round(bis * f1)} Hz)`;
+    $("ampV").textContent = fmt(+$("amp").value, 1) + " A";
+    $("frqV").textContent = f1 + " Hz";
+    const tp = +$("tempo").value, sek = 360 / tp;
+    $("tempoV").textContent = `1 Periode in ${fmt(sek, 0)} s`;
+    $("alphaV").textContent = $("alpha").value + "°";
+    MIX.forEach((m, i) => { $("mx" + i + "V").textContent = $("mx" + i).value + " %"; });
+    EIG.forEach((n) => { $("eg" + n + "V").textContent = $("eg" + n).value + " %"; });
+    $("beschr").textContent = V[akt].text;
+    $("cap1").textContent = `Zeigerkette · Liniendiagramm · Verbraucher: ${V[akt].name}`;
+  }
+
+  function neu(zerl = true) {
+    if (zerl) zerlegen();
+    skala = null; beschriften(); messen();
+    if (!laeuft) zeichne();
+  }
+
+  // ---------- Ereignisse ----------
+  document.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+    akt = b.dataset.v;
+    document.querySelectorAll("[data-v]").forEach((x) => x.classList.toggle("on", x === b));
+    $("subDimmer").hidden = akt !== "dimmer"; $("subBuero").hidden = akt !== "buero"; $("subEigen").hidden = akt !== "eigen";
+    sel = 0; neu();
+  }));
+  ["alpha", ...MIX.map((m, i) => "mx" + i), ...EIG.map((n) => "eg" + n)].forEach((id) => $(id).addEventListener("input", () => neu()));
+  ["anz", "amp", "frq", "cPhase", "cOrig"].forEach((id) => $(id).addEventListener("input", () => neu(false)));
+  ["tempo", "cU", "cEinz"].forEach((id) => $(id).addEventListener("input", () => { beschriften(); if (!laeuft) zeichne(); }));
+  $("cGross").addEventListener("input", () => { document.body.classList.toggle("gross", $("cGross").checked); groesse(); zeichne(); });
+  $("sel").addEventListener("change", () => { sel = +$("sel").value; messen(); if (!laeuft) zeichne(); });
+  sp.addEventListener("click", (e) => {
+    const r = sp.getBoundingClientRect(), x = e.clientX - r.left;
+    const b = balken.find((q) => x >= q.x && x < q.x + q.w);
+    if (!b) return;
+    const k = K[b.n - 1]; if (!k || k.A <= 0) return;
+    sel = sel === b.n ? 0 : b.n; messen(); if (!laeuft) zeichne();
+  });
+  $("play").addEventListener("click", () => { laeuft = !laeuft; $("play").textContent = laeuft ? "Pause" : "Start"; $("play").classList.toggle("on", laeuft); if (!laeuft) zeichne(); });
+  const schritt = (d) => { laeuft = false; $("play").textContent = "Start"; $("play").classList.remove("on"); wt = deg(wt + d); zeichne(); };
+  $("vor").addEventListener("click", () => schritt(5));
+  $("zur").addEventListener("click", () => schritt(-5));
+  window.addEventListener("resize", () => { groesse(); zeichne(); });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", () => { farben(); zeichne(); });
+  new MutationObserver(() => { farben(); zeichne(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  function loop(ts) {
+    if (last !== null && laeuft) wt = (wt + (ts - last) / 1000 * +$("tempo").value) % 360;
+    last = ts;
+    if (laeuft) zeichne();
+    requestAnimationFrame(loop);
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { laeuft = false; $("play").textContent = "Start"; $("play").classList.remove("on"); wt = 120; }
+  farben(); groesse(); neu(); zeichne(); requestAnimationFrame(loop);
+  window.__sim = { zeichne, setWt: (v) => { wt = v; zeichne(); }, K: () => K };
+})();
+</script>
+
+<footer id="hfs-foot" class="hfs-foot"><a class="hfs-ccb" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg>CC BY-NC-SA 4.0</a><span>Idee und Design: Pablo Disson · Hans-Freudenberg-Schule Weinheim · umgesetzt mit Claude (KI von Anthropic)</span><a href="hinweise.html">Hinweise und Haftung · Nutzung auf eigene Gefahr</a></footer>
+<script src="hfs-app.js"></script>
+</body>
+</html>

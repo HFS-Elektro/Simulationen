@@ -1,11 +1,11 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="lichtlabor|sim|8e34f30ce520">
+<meta name="hfs-app" content="lichtlabor|sim|dabaa13bf753">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Lichtlabor LF10">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="hfs-app.css">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>:root{--k-i:#C62828;--k-r:#5F6B75}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--k-i:#FF8A80;--k-r:#B4C0CA}}:root[data-theme="dark"]{--k-i:#FF8A80;--k-r:#B4C0CA}.kpi.main.k-i{border-color:var(--k-i);background:color-mix(in srgb,var(--k-i) 10%,transparent)}.kpi.main.k-i .v{color:var(--k-i)}.kpi.main.k-r{border-color:var(--k-r);background:color-mix(in srgb,var(--k-r) 12%,transparent)}.kpi.main.k-r .v{color:var(--k-r)}</style><link rel="stylesheet" href="hfs-app.css">
 </head><body>
 <div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Lichtlabor LF10</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
 
@@ -199,7 +199,7 @@ svg text { font-family: var(--body); }
     <div class="view">
       <div class="kpis">
         <div class="kpi"><div class="l">RV berechnet</div><div class="v" id="vr-rc"></div></div>
-        <div class="kpi main"><div class="l">Normwert E24 (nächsthöher)</div><div class="v" id="vr-rn"></div></div>
+        <div class="kpi main k-r"><div class="l">Normwert E24 (nächsthöher)</div><div class="v" id="vr-rn"></div></div>
         <div class="kpi"><div class="l">tatsächlicher Strom</div><div class="v" id="vr-ia"></div></div>
         <div class="kpi"><div class="l">Verlustleistung PR</div><div class="v" id="vr-p"></div></div>
         <div class="kpi"><div class="l">Bauform Widerstand</div><div class="v" id="vr-pw"></div></div>
@@ -230,7 +230,7 @@ svg text { font-family: var(--body); }
         <svg id="pw-svg" class="fig" viewBox="0 0 480 150" aria-label="PWM-Signal"></svg>
       </div>
       <div class="kpis">
-        <div class="kpi main"><div class="l">mittlerer Strom</div><div class="v" id="pw-im"></div></div>
+        <div class="kpi main k-i"><div class="l">mittlerer Strom</div><div class="v" id="pw-im"></div></div>
         <div class="kpi"><div class="l">Periodendauer T</div><div class="v" id="pw-t"></div></div>
         <div class="kpi"><div class="l">Einschaltzeit</div><div class="v" id="pw-ton"></div></div>
       </div>
@@ -449,10 +449,10 @@ svg text { font-family: var(--body); }
     p += ` L460 ${y0}`;
     const ym = y0 - D * (y0 - y1);
     $("pw-svg").innerHTML = `<line x1="20" y1="${y0}" x2="460" y2="${y0}" stroke="${mut}"/>
-      <path d="${p}" fill="none" stroke="${ink}" stroke-width="2.5"/>
-      <line x1="20" y1="${ym}" x2="460" y2="${ym}" stroke="${lamp}" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <path d="${p}" fill="none" stroke="${css("--k-i")}" stroke-width="2.5"/>
+      <line x1="20" y1="${ym}" x2="460" y2="${ym}" stroke="${css("--k-i")}" stroke-width="2.5" stroke-dasharray="7 5" opacity=".7"/>
       <text x="22" y="${y1 - 8}" fill="${mut}" font-size="13">Î</text>
-      <text x="458" y="${ym - 6}" fill="${lamp}" font-size="13" text-anchor="end" font-weight="700">Mittelwert ${de(D * 100)} %</text>
+      <text x="458" y="${ym - 6}" fill="${css("--k-i")}" font-size="13" text-anchor="end" font-weight="700">Mittelwert ${de(D * 100)} %</text>
       <text x="20" y="140" fill="${acc}" font-size="13">4 Perioden bei ${f >= 1000 ? de(f / 1000) + " kHz" : f + " Hz"}</text>`;
     const m = $("pw-msg");
     if (f < 500) { m.className = "warn"; m.textContent = "Niedrige Frequenz: Flimmern und Stroboskopeffekt möglich. Rotierende Sägeblätter können still zu stehen scheinen – Unfallgefahr!"; }

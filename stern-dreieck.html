@@ -1,11 +1,17 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="stern-dreieck|sim|0f12f18ece5b">
+<meta name="hfs-app" content="stern-dreieck|sim|7f6b2d539ccb">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Stern, Dreieck und N-Lei">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="hfs-app.css">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+:root { --u1: #0D3B8C; --u2: #1B63A8; --u3: #5A9BE0; --u12: #0091C9; --i1: #8E1B1B; --i2: #C8372D; --i3: #EE7A6E; --rw: #7D8A93; --rw2: #4A565F }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 } }
+:root[data-theme="dark"] { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 }
+.c-u1 { color: var(--u1) } .c-u2 { color: var(--u2) } .c-u3 { color: var(--u3) } .c-u12 { color: var(--u12) }
+.c-i1 { color: var(--i1) } .c-i2 { color: var(--i2) } .c-i3 { color: var(--i3) } .c-rw { color: var(--rw2) }
+</style><style>[id^="lu"] { color: var(--u) } [id^="lp"] { color: var(--p) }</style><link rel="stylesheet" href="hfs-app.css">
 </head><body>
 <div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Stern, Dreieck und N-Leiter</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
 
@@ -158,7 +164,7 @@ canvas.sch { display: block; width: 100%; height: 270px }
       <section class="panel">
         <header><h2>Zeigerbild</h2><small id="bState">N-Leiter angeschlossen</small></header>
         <canvas class="plot" style="height:320px" id="phB" aria-label="Zeigerbild der Strangspannungen und Ströme"></canvas>
-        <div class="legend"><span class="c-l1">L1</span><span class="c-l2">L2</span><span class="c-l3">L3</span><span class="c-n">I<sub>N</sub></span><span>Pfeile vom Sternpunkt: Strangspannungen · dünne Pfeile: Ströme</span></div>
+        <div class="legend"><span class="c-u2">Spannungen (blau: L1 dunkel … L3 hell)</span><span class="c-i2">Ströme (rot)</span><span class="c-i2">I<sub>N</sub> (dicker Pfeil)</span><span>Pfeile vom Sternpunkt: Strangspannungen · dünne Pfeile: Ströme</span></div>
       </section>
       <section class="panel">
         <header><h2>Verbraucher (230-V-Geräte, ohmsch)</h2></header>
@@ -192,7 +198,7 @@ canvas.sch { display: block; width: 100%; height: 270px }
           <button type="button" data-v="2">L3 fällt aus</button>
         </div>
         <dl class="vals">
-          <div><dt>Neutralleiterstrom I<sub>N</sub></dt><dd class="c-n" id="vIN"></dd></div>
+          <div><dt>Neutralleiterstrom I<sub>N</sub></dt><dd class="c-i" id="vIN"></dd></div>
           <div><dt>Verschiebung des Sternpunkts</dt><dd id="vVN"></dd></div>
         </dl>
         <p class="note" id="bMsg" aria-live="polite"></p>
@@ -227,7 +233,7 @@ const COL = {};
 const themeHooks = [];
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS"]
+  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS", "u1", "u2", "u3", "u12", "i1", "i2", "i3", "rw", "rw2"]
     .forEach((k) => (COL[k] = cs.getPropertyValue("--" + k).trim()));
 }
 readColors();
@@ -632,18 +638,18 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
       : "Der N-Leiter hält jeden Strang auf 230 V und führt den Ausgleichsstrom.");
     // Zeigerbild
     if (!W || $("#tabB").hidden) return; c.clearRect(0, 0, W, H);
-    const s = Math.min(W, H) / 2 - 22, ox = W / 2, oy = H / 2 + 14, k = s / 262, PC = [COL.l1, COL.l2, COL.l3];
+    const s = Math.min(W, H) / 2 - 22, ox = W / 2, oy = H / 2 + 14, k = s / 262, PU = [COL.u1, COL.u2, COL.u3], PI = [COL.i1, COL.i2, COL.i3];
     const pt = (z) => [ox + z.re * k, oy - z.im * k];
     // Dreieck der Außenleiterspannungen
     c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); r.Usrc.forEach((u, i) => { const [x, y] = pt(u); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); c.stroke();
-    r.Usrc.forEach((u, i) => { arrow(c, ox, oy, ...pt(u), PC[i], 1, 7, [3, 4]); const [x, y] = pt(mul(u, 1.13)); label(c, "L" + (i + 1), x, y, PC[i], { size: 12 }); });
+    r.Usrc.forEach((u, i) => { arrow(c, ox, oy, ...pt(u), PU[i], 1, 7, [3, 4]); const [x, y] = pt(mul(u, 1.13)); label(c, "L" + (i + 1), x, y, PU[i], { size: 12 }); });
     const [nx, ny] = pt(r.VN);
-    if (abs(r.VN) > 2) arrow(c, ox, oy, nx, ny, COL.warn, 1.8, 8);
-    r.Ustr.forEach((u, i) => { if (r.Y[i] > 0) arrow(c, nx, ny, ...pt(add(r.VN, u)), PC[i], 2.8, 10); });
+    if (abs(r.VN) > 2) arrow(c, ox, oy, nx, ny, COL.u, 1.8, 8, [6, 4]);
+    r.Ustr.forEach((u, i) => { if (r.Y[i] > 0) arrow(c, nx, ny, ...pt(add(r.VN, u)), PU[i], 2.8, 10); });
     // Ströme (Maßstab: 1 A ≙ 12 V)
     const ki = 12;
-    r.I.forEach((iz, i) => { if (abs(iz) > 0.05) arrow(c, nx, ny, ...pt(add(r.VN, mul(iz, ki))), PC[i], 1.4, 7); });
-    if (!nOpen && abs(r.IN) > 0.05) { arrow(c, ox, oy, ...pt(mul(r.IN, ki)), COL.n, 2.6, 9); const [x, y] = pt(mul(r.IN, ki * 1.15)); label(c, "I_N", x + 10, y, COL.n, { size: 12, halo: COL.surface }); }
+    r.I.forEach((iz, i) => { if (abs(iz) > 0.05) arrow(c, nx, ny, ...pt(add(r.VN, mul(iz, ki))), PI[i], 1.6, 7); });
+    if (!nOpen && abs(r.IN) > 0.05) { arrow(c, ox, oy, ...pt(mul(r.IN, ki)), COL.i, 2.8, 9); const [x, y] = pt(mul(r.IN, ki * 1.15)); label(c, "I_N", x + 10, y, COL.i, { size: 12, halo: COL.surface }); }
     c.fillStyle = COL.n; c.beginPath(); c.arc(ox, oy, 4, 0, TAU); c.fill(); label(c, "N", ox - 10, oy + 12, COL.n, { size: 11 });
     if (abs(r.VN) > 2) { c.fillStyle = COL.warn; c.beginPath(); c.arc(nx, ny, 4.5, 0, TAU); c.fill(); label(c, "N'", nx + 12, ny - 8, COL.warn, { size: 12, halo: COL.surface }); }
     label(c, "Ströme: 1 A ≙ 12 V", W - 8, H - 10, COL.muted, { align: "right", size: 10, weight: 500 });

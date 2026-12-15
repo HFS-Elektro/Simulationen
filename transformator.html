@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="transformator|sim|540875504371">
+<meta name="hfs-app" content="transformator|sim|f5f1daa91e35">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Transformator">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -168,7 +168,7 @@ function draw() {
   // Primärkreis
   g += `<path d="M40 110 H160 M40 190 H221 V170 M160 110 H221 V130" stroke="var(--ink)" stroke-width="2.5" fill="none"/><circle cx="40" cy="150" r="26" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><path d="M28 150 q6 -12 12 0 t12 0" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
   g += `<rect x="150" y="101" width="26" height="18" rx="3" fill="${s.fuse ? 'var(--warn)' : 'var(--surface)'}" stroke="var(--ink)" stroke-width="1.5"/>` + T(163, 96, 'T 1,25 A', 't-m') + (s.fuse ? `<path d="M152 103 l22 14" stroke="#fff" stroke-width="2"/>` : '');
-  g += T(40, 200, sub('U', '1') + ' = ' + nf(r.U1, 0) + ' V', 't-mono') + T(110, 140, sub('I', '1') + ' = ' + nf(r.I1, 2) + ' A', 't-mono', 'middle', 'style="fill:var(--i)"');
+  g += T(40, 200, sub('U', '1') + ' = ' + nf(r.U1, 0) + ' V', 't-mono', 'middle', 'style="fill:var(--u)"') + T(110, 140, sub('I', '1') + ' = ' + nf(r.I1, 2) + ' A', 't-mono', 'middle', 'style="fill:var(--i)"');
   // Sekundärkreis
   g += `<path d="M499 130 V110 H640 V130 M499 170 V190 H640 V170" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`;
   if (s.therm) g += `<circle cx="560" cy="110" r="9" fill="var(--warn)"/>` + T(560, 96, 'Temperaturschalter offen', 't-m', 'middle', 'style="fill:var(--warn)"');
@@ -189,7 +189,7 @@ function chart1() {
   const r = R, W = 640, H = 220, P = { l: 44, r: 12, t: 12, b: 30 }, U20 = U1N * s.N2 / N1, xm = 1.5, X = (a) => P.l + a / xm * (W - P.l - P.r), Y = (u) => H - P.b - u / (U20 * 1.1) * (H - P.t - P.b);
   let g = axes(W, H, P, X, Y, [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5], [0, U20 * 0.25, U20 * 0.5, U20 * 0.75, U20], 'I₂ / I₂ₙ', 'U₂ in V', (v) => nf(v * 100, 0) + ' %', (v) => nf(v, 1));
   const curve = (cos, col, dash) => { let d = ''; for (let a = 0; a <= xm + 1e-9; a += 0.02) { const I = a * r.I2N, du = I * (r.Rk * cos + r.Xk * Math.sqrt(1 - cos * cos)); d += (a ? 'L' : 'M') + X(a) + ' ' + Y(U20 - du); } return `<path d="${d}" fill="none" stroke="var(${col})" stroke-width="2.4" ${dash ? 'stroke-dasharray="6 4"' : ''}/>`; };
-  g += curve(1, '--u') + curve(0.8, '--q', true) + T(X(1.45), Y(U20) + 14, 'ohmsch', 't-m', 'end', 'style="fill:var(--u)"') + T(X(1.45), Y(U20 * 0.88) + 14, 'induktiv cos φ = 0,8', 't-m', 'end', 'style="fill:var(--q)"');
+  g += curve(1, '--u') + curve(0.8, '--u', true) + T(X(1.45), Y(U20) + 14, 'ohmsch', 't-m', 'end', 'style="fill:var(--u)"') + T(X(1.45), Y(U20 * 0.88) + 14, 'induktiv cos φ = 0,8', 't-m', 'end', 'style="fill:var(--u);opacity:.75"');
   g += `<line x1="${X(1)}" y1="${P.t}" x2="${X(1)}" y2="${H - P.b}" stroke="var(--ok)" stroke-dasharray="4 3"/>`;
   if (s.mode === 'last' && r.on && r.a <= xm) g += `<circle cx="${X(r.a)}" cy="${Y(r.U2 * U1N / Math.max(1, s.U1))}" r="6" fill="var(--i)" stroke="var(--surface)" stroke-width="2"/>`;
   $('#c1').innerHTML = g;

@@ -1,11 +1,17 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="drehstromgenerator-3d|sim|81add3411a28">
+<meta name="hfs-app" content="drehstromgenerator-3d|sim|f44679eae585">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Drehstromgenerator 3D">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="hfs-app.css">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+:root { --u1: #0D3B8C; --u2: #1B63A8; --u3: #5A9BE0; --u12: #0091C9; --i1: #8E1B1B; --i2: #C8372D; --i3: #EE7A6E; --rw: #7D8A93; --rw2: #4A565F }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 } }
+:root[data-theme="dark"] { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 }
+.c-u1 { color: var(--u1) } .c-u2 { color: var(--u2) } .c-u3 { color: var(--u3) } .c-u12 { color: var(--u12) }
+.c-i1 { color: var(--i1) } .c-i2 { color: var(--i2) } .c-i3 { color: var(--i3) } .c-rw { color: var(--rw2) }
+</style><link rel="stylesheet" href="hfs-app.css">
 </head><body>
 <div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Drehstromgenerator 3D</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
 
@@ -117,7 +123,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
           </div>
           <div class="hint">Ziehen: drehen · Zwei Finger / Mausrad: zoomen</div>
         </div>
-        <p class="note">Farben der Stränge wie die Außenleiter: <span class="c-l1">U → L1 braun</span>, <span class="c-l2">V → L2 schwarz</span>, <span class="c-l3">W → L3 grau</span>.</p>
+        <p class="note">Farben der Wicklungsstränge im 3D-Modell wie die Außenleiter (die Spannungen im Diagramm sind blau): <span class="c-l1">U → L1 braun</span>, <span class="c-l2">V → L2 schwarz</span>, <span class="c-l3">W → L3 grau</span>.</p>
       </section>
     </div>
 
@@ -125,12 +131,12 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
       <section class="panel">
         <header><h2>Zeiger- und Linienbild</h2><small>Strangspannungen</small></header>
         <canvas class="plot pl" id="plot" aria-label="Zeigerbild und Linienbild der drei Strangspannungen"></canvas>
-        <div class="legend"><span class="c-l1">u₁</span><span class="c-l2">u₂</span><span class="c-l3">u₃</span><span class="c-s" id="leg12" hidden>u₁₂ (Außenleiterspannung)</span></div>
+        <div class="legend"><span class="c-u1">u₁</span><span class="c-u2">u₂</span><span class="c-u3">u₃</span><span class="c-u12" id="leg12" hidden>u₁₂ (Außenleiterspannung)</span></div>
         <dl class="vals">
           <div><dt>Drehwinkel α</dt><dd id="vA">0°</dd></div>
-          <div><dt>u₁</dt><dd class="c-l1" id="v1">0 V</dd></div>
-          <div><dt>u₂</dt><dd class="c-l2" id="v2">0 V</dd></div>
-          <div><dt>u₃</dt><dd class="c-l3" id="v3">0 V</dd></div>
+          <div><dt>u₁</dt><dd class="c-u1" id="v1">0 V</dd></div>
+          <div><dt>u₂</dt><dd class="c-u2" id="v2">0 V</dd></div>
+          <div><dt>u₃</dt><dd class="c-u3" id="v3">0 V</dd></div>
           <div><dt>u₁ + u₂ + u₃</dt><dd id="vSum">0 V</dd></div>
           <div id="box12" hidden><dt>u₁₂ = u₁ − u₂</dt><dd class="c-s" id="v12">0 V</dd></div>
         </dl>
@@ -184,7 +190,7 @@ const COL = {};
 const themeHooks = [];
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS"]
+  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS", "u1", "u2", "u3", "u12", "i1", "i2", "i3", "rw", "rw2"]
     .forEach((k) => (COL[k] = cs.getPropertyValue("--" + k).trim()));
 }
 readColors();
@@ -527,9 +533,9 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     const u = [0, 1, 2].map((k) => Math.sin(a - k * 120 * DEG));
     st.coils.forEach((c) => { c.mat.emissiveIntensity = 0.9 * Math.abs(u[c.ph]); });
     T.controls.update(); T.renderer.render(S, T.camera);
-    const A = show12 ? 0.52 : 0.9, PC = PHCOL();
+    const A = show12 ? 0.52 : 0.9, PC = [COL.u1, COL.u2, COL.u3];
     const ser = [0, 1, 2].map((k) => ({ label: ["U₁", "U₂", "U₃"][k], amp: A, phase: -k * 120 * DEG, color: PC[k] }));
-    if (show12) ser.push({ label: "U₁₂", amp: A * Math.sqrt(3), phase: 30 * DEG, color: COL.s, width: 2.2 });
+    if (show12) ser.push({ label: "U₁₂", amp: A * Math.sqrt(3), phase: 30 * DEG, color: COL.u12, width: 2.2 });
     drawPhasorLine(ctx, ser, a, { xlabel: "α = ω·t" });
     setText("vA", wrapDeg(a) + "°");
     ["v1", "v2", "v3"].forEach((id, k) => setText(id, nf(U_HAT * u[k], 0) + " V"));

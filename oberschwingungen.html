@@ -1,11 +1,17 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="oberschwingungen|sim|1c0125050b4f">
+<meta name="hfs-app" content="oberschwingungen|sim|dce92c5cb062">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Oberschwingungen und N-L">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="hfs-app.css">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+:root { --u1: #0D3B8C; --u2: #1B63A8; --u3: #5A9BE0; --u12: #0091C9; --i1: #8E1B1B; --i2: #C8372D; --i3: #EE7A6E; --rw: #7D8A93; --rw2: #4A565F }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 } }
+:root[data-theme="dark"] { --u1: #A8CBFF; --u2: #5CB4FF; --u3: #2F86E0; --u12: #4FD3FF; --i1: #FFB0A8; --i2: #FF6F62; --i3: #D9453A; --rw: #93A0A9; --rw2: #C3CDD4 }
+.c-u1 { color: var(--u1) } .c-u2 { color: var(--u2) } .c-u3 { color: var(--u3) } .c-u12 { color: var(--u12) }
+.c-i1 { color: var(--i1) } .c-i2 { color: var(--i2) } .c-i3 { color: var(--i3) } .c-rw { color: var(--rw2) }
+</style><link rel="stylesheet" href="hfs-app.css">
 </head><body>
 <div id="hfs-bar" class="hfs-bar" role="navigation" aria-label="HFS-Navigation"><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Oberschwingungen und N-Leiter</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
 
@@ -99,9 +105,9 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto } }
 
-:root { --h1: var(--i); --h3: #7A4DB0; --h5: #D9822B; --h7: #1F9E8F }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --h3: #B78CF0; --h5: #F2A659; --h7: #4FD1C1 } }
-:root[data-theme="dark"] { --h3: #B78CF0; --h5: #F2A659; --h7: #4FD1C1 }
+:root { --h1: var(--i); --h3: #7B1030; --h5: #E8603C; --h7: #E5779A }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --h3: #FF8FA8; --h5: #FFAA80; --h7: #FFD0DC } }
+:root[data-theme="dark"] { --h3: #FF8FA8; --h5: #FFAA80; --h7: #FFD0DC }
 .c-h3 { color: var(--h3) } .c-h5 { color: var(--h5) } .c-h7 { color: var(--h7) }
 .pp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .pp > div { background: var(--surface2); border-radius: 8px; padding: 8px; min-width: 0 }
@@ -113,7 +119,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
   <header class="top">
     <div class="tags"><span><b>Simulation 7</b> · Skript Kapitel B8.3 und B8.4</span><span>Skript BFK</span></div>
     <h1>Oberschwingungen und Neutralleiter</h1>
-    <p class="lead">Netzteile und LED-Treiber nehmen keinen sinusförmigen Strom auf. Ihr Strom lässt sich zerlegen in die Grundschwingung (50 Hz) und Oberschwingungen (150, 250, 350 Hz …). Im Drehstromnetz heben sich die 3. Oberschwingungen im Neutralleiter nicht auf – sie addieren sich.</p>
+    <p class="lead">Netzteile und LED-Treiber nehmen keinen sinusförmigen Strom auf. Ihr Strom lässt sich zerlegen in die Grundschwingung (50 Hz) und Oberschwingungen (150, 250, 350 Hz …). Im Drehstromnetz heben sich die 3. Teilschwingungen im Neutralleiter nicht auf – sie addieren sich.</p>
   </header>
 
   <div class="lab">
@@ -126,10 +132,10 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
       <section class="panel">
         <header><h2>2 · Drehstrom: Neutralleiterstrom</h2><small>gleiche Last an L1, L2, L3</small></header>
         <canvas class="plot tall" id="pN" aria-label="Außenleiterströme und Neutralleiterstrom"></canvas>
-        <div class="legend"><span class="c-l1">i₁</span><span class="c-l2">i₂</span><span class="c-l3">i₃</span><span class="c-n">i<sub>N</sub> = i₁ + i₂ + i₃</span></div>
+        <div class="legend"><span class="c-i2">i₁</span><span class="c-i3">i₂</span><span class="c-rw">i₃</span><span class="c-i1" style="font-weight:700">i<sub>N</sub> = i₁ + i₂ + i₃ (dick)</span></div>
         <div class="pp">
           <div><canvas id="z1" aria-label="Zeiger der Grundschwingung"></canvas><p>50 Hz: Zeiger um 120° versetzt → Summe 0</p></div>
-          <div><canvas id="z3" aria-label="Zeiger der 3. Oberschwingung"></canvas><p>150 Hz: 3 · 120° = 360° → alle gleich gerichtet</p></div>
+          <div><canvas id="z3" aria-label="Zeiger der 3. Teilschwingung"></canvas><p>150 Hz: 3 · 120° = 360° → alle gleich gerichtet</p></div>
         </div>
       </section>
     </div>
@@ -161,7 +167,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
           <div><dt>Außenleiterstrom I<sub>L</sub></dt><dd class="c-i" id="vIL"></dd></div>
           <div><dt>THD des Stroms</dt><dd id="vTHD"></dd></div>
           <div><dt>Anteil 3. OS an I<sub>L</sub></dt><dd class="c-h3" id="vA3"></dd></div>
-          <div><dt>Neutralleiterstrom I<sub>N</sub></dt><dd class="c-n" id="vIN"></dd></div>
+          <div><dt>Neutralleiterstrom I<sub>N</sub></dt><dd class="c-i1" id="vIN"></dd></div>
           <div><dt>I<sub>N</sub> / I<sub>L</sub></dt><dd id="vRat"></dd></div>
         </dl>
         <p class="formula">I<sub>N</sub> = 3 · I<sub>3. OS</sub> · I<sub>L</sub> = √(I₁² + I₃² + I₅² + I₇²)</p>
@@ -173,15 +179,15 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
   <section class="panel tasks">
     <h2>Arbeitsaufträge</h2>
     <ol>
-      <li>Wähle „Heizung“. Wie groß ist I<sub>N</sub>? Erhöhe dann nur die 5. und 7. Oberschwingung. Ändert sich I<sub>N</sub>?</li>
-      <li>Erhöhe die 3. Oberschwingung langsam. Ab welchem Anteil wird der Neutralleiterstrom größer als der Außenleiterstrom?</li>
+      <li>Wähle „Heizung“. Wie groß ist I<sub>N</sub>? Erhöhe dann nur die 5. und 7. Teilschwingung. Ändert sich I<sub>N</sub>?</li>
+      <li>Erhöhe die 3. Teilschwingung langsam. Ab welchem Anteil wird der Neutralleiterstrom größer als der Außenleiterstrom?</li>
       <li>Schau dir die beiden Zeigerbilder an: Warum heben sich die 150-Hz-Ströme nicht auf?</li>
-      <li>Stelle 20 % 3. Oberschwingung ein. Nach welchem Strom und mit welchem Faktor wird die Leitung bemessen?</li>
+      <li>Stelle 20 % 3. Teilschwingung ein. Nach welchem Strom und mit welchem Faktor wird die Leitung bemessen?</li>
     </ol>
     <details><summary>Lösungen anzeigen</summary>
-      <p>1. Bei Sinus ist I<sub>N</sub> = 0 A. Die 5. und 7. Oberschwingung heben sich im N-Leiter ebenfalls auf – I<sub>N</sub> bleibt 0 A. Nur die 3. (und 9., 15. …) addieren sich.
-      2. Etwa ab einem Drittel (rund 33 %) Anteil der 3. Oberschwingung am Außenleiterstrom ist I<sub>N</sub> &gt; I<sub>L</sub>.
-      3. Die 3. Oberschwingung hat die dreifache Frequenz. Aus 120° Versatz werden 3 · 120° = 360° – die drei Zeiger zeigen in dieselbe Richtung und addieren sich.
+      <p>1. Bei Sinus ist I<sub>N</sub> = 0 A. Die 5. und 7. Teilschwingung heben sich im N-Leiter ebenfalls auf – I<sub>N</sub> bleibt 0 A. Nur die 3. (und 9., 15. …) addieren sich.
+      2. Etwa ab einem Drittel (rund 33 %) Anteil der 3. Teilschwingung am Außenleiterstrom ist I<sub>N</sub> &gt; I<sub>L</sub>.
+      3. Die 3. Teilschwingung hat die dreifache Frequenz. Aus 120° Versatz werden 3 · 120° = 360° – die drei Zeiger zeigen in dieselbe Richtung und addieren sich.
       4. Anteil über 15 % bis 33 %: Bemessung nach dem Außenleiterstrom mit Umrechnungsfaktor 0,86.</p>
     </details>
   </section>
@@ -197,7 +203,7 @@ const COL = {};
 const themeHooks = [];
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS"]
+  ["bg", "surface", "surface2", "ink", "muted", "line", "grid", "accent", "u", "i", "p", "q", "s", "l1", "l2", "l3", "n", "warn", "ok", "copper", "steel", "magN", "magS", "u1", "u2", "u3", "u12", "i1", "i2", "i3", "rw", "rw2"]
     .forEach((k) => (COL[k] = cs.getPropertyValue("--" + k).trim()));
 }
 readColors();
@@ -538,14 +544,14 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
   }
   function zeiger(c, k, a) {
     const W = c.W, Hh = c.H; if (!W) return; c.clearRect(0, 0, W, Hh);
-    const R = Math.min(W, Hh) / 2 - 14, ox = W / 2, oy = Hh / 2, PC = [COL.l1, COL.l2, COL.l3];
+    const R = Math.min(W, Hh) / 2 - 14, ox = W / 2, oy = Hh / 2, PC = [COL.i1, COL.i2, COL.i3];
     c.strokeStyle = COL.grid; c.beginPath(); c.arc(ox, oy, R, 0, TAU); c.stroke();
     let sx = 0, sy = 0;
     const L = k === 1 ? 0.5 : 0.3 * H[3];
     for (let p = 0; p < 3; p++) { const ang = k * (a - p * 120 * DEG); const x = Math.cos(ang) * L, y = Math.sin(ang) * L; arrow(c, ox, oy, ox + R * x, oy - R * y, PC[p], 2.4 - p * 0.4, 8); sx += x; sy += y; }
-    if (k === 3) arrow(c, ox, oy, ox + R * sx * 0.98, oy - R * sy * 0.98, COL.n, 1.6, 8, [4, 3]);
-    else { c.fillStyle = COL.n; c.beginPath(); c.arc(ox, oy, 4, 0, TAU); c.fill(); }
-    label(c, k === 1 ? "Σ = 0" : "Σ = 3×", W - 6, 12, COL.n, { align: "right", size: 12 });
+    if (k === 3) arrow(c, ox, oy, ox + R * sx * 0.98, oy - R * sy * 0.98, COL.i1, 2, 8, [4, 3]);
+    else { c.fillStyle = COL.i1; c.beginPath(); c.arc(ox, oy, 4, 0, TAU); c.fill(); }
+    label(c, k === 1 ? "Σ = 0" : "Σ = 3×", W - 6, 12, COL.i1, { align: "right", size: 12 });
   }
   clock.ticks.push(() => {
     const a = clock.alpha, cur = a % TAU;
@@ -560,9 +566,9 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     const ph = (p) => (t) => iPh(t - p * 120 * DEG), iN = (t) => ph(0)(t) + ph(1)(t) + ph(2)(t);
     const ym = Math.max(ymax, 3 * H[3] * 1.1 + 0.2);
     const B = axes(cN, { x: [0, TAU], y: [-ym, ym], xt, yt: [], xl: "ω·t (50 Hz)", pad: { l: 12 } });
-    [COL.l1, COL.l2, COL.l3].forEach((col, p) => curve(cN, B, ph(p), 0, TAU, col, 1.6, { alpha: 0.75 }));
-    curve(cN, B, iN, 0, TAU, COL.n, 3);
-    cN.fillStyle = COL.n; cN.beginPath(); cN.arc(B.X(cur), B.Y(iN(cur)), 4.5, 0, TAU); cN.fill();
+    [COL.i2, COL.i3, COL.rw].forEach((col, p) => curve(cN, B, ph(p), 0, TAU, col, 1.4, { alpha: 0.7 }));
+    curve(cN, B, iN, 0, TAU, COL.i1, 3.6);
+    cN.fillStyle = COL.i1; cN.beginPath(); cN.arc(B.X(cur), B.Y(iN(cur)), 4.5, 0, TAU); cN.fill();
     zeiger(cZ1, 1, a); zeiger(cZ3, 3, a);
   });
   res();
