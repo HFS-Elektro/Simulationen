@@ -1,5 +1,5 @@
 {
- "stand": "15.12.2026",
+ "stand": "17.12.2026",
  "apps": {
   "lf1-werkbank": "45dfe8ecf0a3",
   "wechselstromgenerator-3d": "ceb1b6012e83",
@@ -16,7 +16,7 @@
   "oberschwingungen": "dce92c5cb062",
   "zeiger-auf-zeiger": "aa1998a7c1ba",
   "oberschwingungen-spektrum": "33c2bc35129f",
-  "zeiger-zeichnung": "8e5ef22f176a",
+  "zeiger-zeichnung": "62f26f3d801b",
   "diazed-neozed": "dfa6981b12e7",
   "nh-hh-sicherung": "00ac8e35e27d",
   "ls-schalter": "cd7c5d4cee0e",
