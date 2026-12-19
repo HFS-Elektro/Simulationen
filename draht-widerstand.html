@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="hfs-app" content="draht-widerstand|sim|9b63eb282d2e">
+<meta name="theme-color" content="#13202A">
+<meta name="apple-mobile-web-app-title" content="Was passiert im Draht?">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0f14">
+<title>Was passiert im Draht?</title>
+<style>
+:root{
+  --accent:#4cc3ff; --accent-soft:rgba(76,195,255,.32); --hl:#ffb34f; --text:#dcecff; --muted:#8ea4bb;
+  --panel-bg:rgba(9,14,22,.66); --grid:rgba(142,164,187,.2);
+  --cur:#ff5a4e; --volt:#6e9bff; --pow:#5fd38a; --res:#b9c3cd; --ok:#6fdc9a;
+  --mono:Consolas,"Cascadia Mono","SF Mono",Menlo,"Courier New",monospace;
+  --ui:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --lw:292px; --hw:196px; --gap:12px; --top:64px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0f14;color:var(--text);font-family:var(--ui);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse 80% 70% at 50% 42%,#1b2430 0%,#10151c 55%,#0a0d12 100%)}
+sub{font-size:.72em;line-height:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+
+.panel{position:relative;background:var(--panel-bg);border:1px solid var(--accent-soft);border-radius:4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.panel::before,.panel::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--accent);pointer-events:none}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.cpanel__head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;background:transparent;text-align:left}
+.cpanel__title{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.cpanel__chev{color:var(--accent);font-size:13px;transition:transform .2s}
+.cpanel.is-collapsed .cpanel__chev{transform:rotate(-90deg)}
+.cpanel__body{padding:0 12px 12px}
+.cpanel.is-collapsed .cpanel__body{display:none}
+
+#tabs{position:fixed;top:calc(var(--gap) + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:3px;padding:3px;max-width:calc(100vw - 2 * var(--gap))}
+.tabs__list{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.tabs__list::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:0 11px;border:0;border-radius:3px;background:transparent;color:var(--muted);font:600 12px var(--mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.tab:hover{color:var(--text);background:rgba(76,195,255,.07)}
+.tab[aria-selected="true"]{color:#06121c;background:var(--accent)}
+.tabs__nav{flex:none;min-width:44px;min-height:40px;padding:0 12px;border:1px solid var(--accent-soft);border-radius:3px;background:rgba(76,195,255,.1);color:var(--accent);font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tabs__nav:hover:not(:disabled){background:rgba(76,195,255,.22);color:#fff}
+.tabs__nav:disabled{opacity:.3;cursor:default}
+
+#leftcol{position:fixed;top:calc(var(--top) + env(safe-area-inset-top,0px));left:var(--gap);width:var(--lw);bottom:calc(var(--gap) + 250px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;padding:2px;scrollbar-width:thin;pointer-events:none}
+#leftcol>*{pointer-events:auto;flex:none}
+.flabel{display:block;margin:10px 0 5px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.flabel:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--accent-soft);border-radius:4px;overflow:hidden}
+.seg button{flex:1 1 0;min-height:38px;padding:0 8px;border:0;border-right:1px solid var(--accent-soft);background:transparent;color:var(--muted);font:600 13px var(--mono);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button.on{background:rgba(76,195,255,.22);color:#fff}
+.seg--mat button{flex:1 1 45%;border-bottom:1px solid var(--accent-soft)}
+.seg--mat button:nth-child(2n){border-right:0}
+.seg--mat button:nth-last-child(-n+2){border-bottom:0}
+.subline{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.subline b{color:var(--text);font-family:var(--mono);font-weight:600}
+.trow{display:flex;align-items:center;gap:8px}
+.trow .range--small{flex:1}
+.trow b{font:600 14px var(--mono);min-width:62px;text-align:right}
+.toggles{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tg{min-height:36px;padding:0 10px;border:1px solid var(--accent-soft);border-radius:4px;background:transparent;color:var(--muted);font-size:13px}
+.tg[aria-pressed="true"]{background:rgba(76,195,255,.18);color:#fff;border-color:var(--accent)}
+.range--small{width:100%;height:36px;accent-color:var(--accent)}
+.note{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0 0 8px}
+.note b{color:var(--text)}
+.note:last-child{margin-bottom:0}
+.din{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.din td,.din th{padding:4px 4px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.din th{font:600 10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.din td{font-family:var(--mono)}
+.din input{width:56px;height:30px;padding:0 4px;background:rgba(8,14,22,.9);border:1px solid var(--accent-soft);border-radius:3px;font:12px var(--mono);color:var(--text)}
+.code{display:flex;gap:6px}
+.code input{flex:1;min-width:0;height:38px;padding:0 8px;background:rgba(8,14,22,.9);border:1px solid var(--accent-soft);border-radius:4px;font:14px var(--mono);color:var(--text);-webkit-user-select:text;user-select:text}
+
+#hud{position:fixed;top:calc(var(--top) + env(safe-area-inset-top,0px));right:var(--gap);bottom:calc(var(--gap) + 250px + env(safe-area-inset-bottom,0px));width:var(--hw);z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.hudbar{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;font:12px var(--ui);color:var(--muted);text-align:left}
+.hudbar__chev{color:var(--accent);transition:transform .2s}
+#hud.is-folded .hudbar__chev{transform:rotate(-90deg)}
+#hud.is-folded .hudboxes{display:none}
+.hudboxes{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding:2px;scrollbar-width:thin}
+.hudbox{flex:none;width:100%;display:flex;flex-direction:column;gap:3px;padding:7px 11px}
+.hudbox__name{font:600 12px/1.1 var(--ui);color:#fff}
+.hudbox__reading{align-self:flex-end;display:flex;align-items:baseline;gap:.3em;white-space:nowrap}
+.hudbox__value{font:600 22px/1 var(--mono);font-variant-numeric:tabular-nums;color:#fff}
+.hudbox__unit{font:13px/1 var(--mono);color:var(--accent)}
+.hudbox__note{font:600 11px/1.2 var(--ui);color:var(--hl)}
+.hudbox__note:empty{display:none}
+.hudbox[data-key="r"] .hudbox__value{color:var(--res)}
+.hudbox[data-key="u"] .hudbox__value,.hudbox[data-key="e"] .hudbox__value{color:var(--volt)}
+.hudbox[data-key="i"] .hudbox__value{color:var(--cur)}
+.hudbox[data-key="p"] .hudbox__value{color:var(--pow)}
+
+#viewpad{position:fixed;right:var(--gap);bottom:calc(var(--gap) + env(safe-area-inset-bottom,0px));z-index:5;padding:8px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+.pad{width:48px;height:42px;padding:0;border:1px solid var(--accent-soft);border-radius:6px;background:rgba(76,195,255,.07);font:600 12px var(--mono);color:var(--text);display:grid;place-items:center}
+.pad:hover{background:rgba(76,195,255,.16)}
+.pad.on{background:rgba(76,195,255,.3);color:#fff}
+
+#bottom{position:fixed;left:calc(var(--lw) + 2 * var(--gap));right:calc(var(--hw) + 2 * var(--gap));bottom:calc(var(--gap) + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#bottom>*{pointer-events:auto;width:100%;max-width:780px}
+.narr__ph{font:11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.narr .cpanel__head{justify-content:flex-start}
+.narr .cpanel__chev{margin-left:auto}
+.narr h2{margin:0 0 4px;font:600 18px/1.2 var(--ui);color:#fff}
+.narr p{margin:0;font-size:14.5px;line-height:1.45;max-width:86ch}
+.expl{margin-top:8px}
+.expl summary{list-style:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:8px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--hl)}
+.expl summary::-webkit-details-marker{display:none}
+.expl summary::before{content:"▸";transition:transform .15s}
+.expl[open] summary::before{transform:rotate(90deg)}
+.expl p{padding:8px 10px;border:1px solid rgba(255,179,79,.35);border-radius:4px;background:rgba(255,179,79,.06);-webkit-user-select:text;user-select:text}
+.expl p+p{margin-top:6px}
+.ctrl{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+.ctrl__lbl{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl__val{font:600 18px var(--mono);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.ctrl__val.is-i{color:var(--cur)}
+.ctrl__val.is-u{color:var(--volt)}
+.ctrl__warn{flex:1 1 100%;font-size:12.5px;color:var(--hl);text-align:center}
+.ctrl__warn:empty{display:none}
+.range{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
+.range--big{flex:1;min-width:0;height:48px}
+.range::-moz-range-track{height:10px;border-radius:5px;background:rgba(255,255,255,.12);border:1px solid rgba(76,195,255,.25)}
+.range::-moz-range-progress{height:10px;border-radius:5px;background:var(--rg,linear-gradient(90deg,#5c1611,#ff5a4e))}
+.range--big::-moz-range-thumb{width:40px;height:40px;border-radius:50%;border:3px solid var(--accent);background:radial-gradient(circle at 40% 35%,#f4f7fa,#a9b2bc 60%,#6d7680)}
+.range::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--rg,linear-gradient(90deg,rgba(255,90,78,.15),rgba(255,90,78,.55)));border:1px solid rgba(76,195,255,.25)}
+.range--big::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-16px;border-radius:50%;border:3px solid var(--accent);background:radial-gradient(circle at 40% 35%,#f4f7fa,#a9b2bc 60%,#6d7680)}
+.range.is-u{--rg:linear-gradient(90deg,rgba(110,155,255,.15),rgba(110,155,255,.6))}
+
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;transition:opacity .3s ease}
+#labels.is-hidden{opacity:0;visibility:hidden}
+.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lines line{stroke:rgba(220,236,255,.6);stroke-width:1}
+.lines circle{fill:#dcecff}
+.label{position:absolute;left:0;top:0;white-space:nowrap;font:600 12.5px/1 var(--ui);color:#eaf6ff;background:rgba(8,14,22,.78);border:1px solid rgba(220,236,255,.3);border-radius:3px;padding:5px 7px;margin-top:-12px}
+.label.c-cur{color:#ffc9c3;border-color:rgba(255,90,78,.6)}
+.label.c-volt{color:#c9d8ff;border-color:rgba(110,155,255,.6)}
+
+.intro{position:fixed;inset:0;z-index:40;cursor:pointer;outline:none;background:radial-gradient(ellipse at 50% 42%,rgba(5,8,12,0) 30%,rgba(5,8,12,.72) 100%),linear-gradient(to bottom,rgba(5,8,12,.5),transparent 30%,transparent 55%,rgba(5,8,12,.88));transition:opacity 1s ease-in-out}
+.intro.is-leaving{opacity:0;pointer-events:none}
+.intro__text{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 16px}
+.intro__title{margin:0;font:300 clamp(32px,6.4vw,88px)/1.05 var(--ui);letter-spacing:.05em;color:#f2f8ff;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.intro__sub{margin:12px auto 0;max-width:720px;font:400 clamp(15px,1.6vw,20px)/1.4 var(--ui);color:var(--muted)}
+.intro__tap{margin:24px 0 0;font:600 clamp(13px,1.5vw,18px) var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+#tabs,#leftcol,#hud,#viewpad,#bottom,#labels{transition:opacity .6s ease .3s}
+body.is-intro #tabs,body.is-intro #leftcol,body.is-intro #hud,body.is-intro #viewpad,body.is-intro #bottom,body.is-intro #labels{opacity:0;pointer-events:none;transition:none}
+
+/* HFS-Leiste schwebt links, Lizenzzeile schmal am unteren Rand */
+:root{--foot:24px;--fl:40px}
+#hfs-foot{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:4!important;margin:0!important;padding:3px 10px calc(3px + env(safe-area-inset-bottom,0px))!important;background:rgba(6,10,16,.78)!important;font-size:10.5px!important;line-height:1.35!important;gap:1px 10px!important}
+#leftcol{left:var(--fl);bottom:calc(var(--gap) + var(--foot) + 250px + env(safe-area-inset-bottom,0px))}
+#hud{bottom:calc(var(--gap) + var(--foot) + 250px + env(safe-area-inset-bottom,0px))}
+#viewpad{bottom:calc(var(--gap) + var(--foot) + env(safe-area-inset-bottom,0px))}
+#bottom{left:calc(var(--fl) + var(--lw) + 2 * var(--gap));bottom:calc(var(--gap) + var(--foot) + env(safe-area-inset-bottom,0px))}
+@media (max-width:1280px){:root{--lw:262px;--hw:172px}}
+@media (max-width:900px){
+  :root{--gap:8px;--top:58px;--foot:40px}
+  .tabs__nav span{display:none}
+  .tab{padding:0 9px;font-size:11px;letter-spacing:.05em}
+  #hud{width:138px;bottom:auto;max-height:40vh}
+  .hudbox{padding:5px 8px}
+  .hudbox__value{font-size:17px}
+  .hudbox[data-key="e"],.hudbox[data-key="v"]{display:none}
+  #leftcol{width:calc(100vw - 138px - var(--fl) - 2 * var(--gap));bottom:auto;max-height:40vh}
+  #viewpad{right:auto;left:var(--fl);bottom:auto;top:calc(var(--top) + 40vh + 16px + env(safe-area-inset-top,0px));grid-template-columns:repeat(5,40px);padding:5px;gap:4px}
+  .pad{width:40px;height:36px;font-size:11px}
+  #bottom{left:var(--gap);right:var(--gap)}
+  #hud{bottom:auto}
+  .narr h2{font-size:16px}
+  .narr p{font-size:14px}
+}
+@media (max-width:520px){
+  #hud{left:var(--fl);right:var(--gap);width:auto;max-height:none;bottom:auto;align-items:stretch}
+  .hudbar{display:none}
+  .hudboxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;padding:0}
+  .hudbox{padding:4px 6px;gap:2px}
+  .hudbox::before,.hudbox::after{display:none}
+  .hudbox__name{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hudbox__value{font-size:14px}
+  .hudbox__unit{font-size:10px}
+  .hudbox__note{display:none}
+  .hudbox[data-key="p"]{display:none}
+  #leftcol{top:calc(var(--top) + 58px + env(safe-area-inset-top,0px));width:calc(100vw - var(--fl) - var(--gap));max-height:46vh;gap:6px}
+  #leftcol .cpanel__head{min-height:36px}
+  #viewpad{left:auto;right:var(--gap);top:auto;bottom:calc(var(--gap) + var(--foot) + 290px + env(safe-area-inset-bottom,0px));grid-template-columns:40px;padding:4px}
+  .narr p{font-size:13.5px;max-height:6em;overflow-y:auto}
+  .expl p{max-height:9em}
+  .ctrl{gap:8px;padding:6px 10px}
+  .range--big{height:42px}
+}
+@media (prefers-reduced-motion:reduce){.intro__tap{animation:none}}
+</style>
+<link rel="stylesheet" href="hfs-app.css">
+</head>
+<body class="is-intro">
+<div id="hfs-bar" class="hfs-bar hfs-float" role="navigation" aria-label="HFS-Navigation"><button class="hfs-tab" type="button" aria-expanded="false" title="HFS-Menü: Übersicht, Teilen, Lizenz"><span class="hfs-logo">HFS</span></button><a class="hfs-home" href="index.html" title="Zur Übersicht"><span class="hfs-back" aria-hidden="true">‹</span><span class="hfs-logo">HFS</span><span class="hfs-home-t">Simulationen</span></a><span class="hfs-title">Was passiert im Draht?</span><button class="hfs-share" type="button" hidden title="QR-Code und Link teilen"><svg class="hfs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4v-3" stroke-linecap="round"/></g></svg><span class="hfs-share-t">Teilen</span></button><a class="hfs-cc" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license" title="Lizenz: CC BY-NC-SA 4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg><span class="hfs-cc-t">BY-NC-SA</span></a></div>
+
+<div id="stage"><canvas id="cv" aria-label="3D-Modell eines Drahtstücks mit Atomrümpfen und freien Elektronen. Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen."></canvas></div>
+<div id="labels" class="is-hidden"><svg class="lines" id="lblSvg" aria-hidden="true"></svg></div>
+
+<nav id="tabs" class="panel" aria-label="Ansichten">
+  <button type="button" class="tabs__nav" id="tabPrev" aria-label="Vorige Ansicht">‹<span> Zurück</span></button>
+  <div class="tabs__list" id="tabList" role="tablist"></div>
+  <button type="button" class="tabs__nav" id="tabNext" aria-label="Nächste Ansicht"><span>Weiter </span>›</button>
+</nav>
+
+<div id="leftcol">
+  <section class="panel cpanel" id="pSet">
+    <button type="button" class="cpanel__head" data-fold="pSet" aria-expanded="true"><span class="cpanel__title">Draht</span><span class="cpanel__chev">▾</span></button>
+    <div class="cpanel__body">
+      <span class="flabel">Werkstoff</span>
+      <div class="seg seg--mat" id="segMat" role="group" aria-label="Werkstoff"></div>
+      <p class="subline" id="matLine"></p>
+      <span class="flabel">Durchmesser</span>
+      <div class="seg" id="segDia" role="group" aria-label="Durchmesser"></div>
+      <p class="subline" id="diaLine"></p>
+      <span class="flabel">Länge</span>
+      <div class="seg" id="segLen" role="group" aria-label="Länge"></div>
+      <span class="flabel">Temperatur</span>
+      <div class="trow"><input type="range" class="range--small" id="rT" min="20" max="150" step="1" value="20" aria-label="Temperatur des Drahts"><b id="tVal">20 °C</b></div>
+      <div class="toggles">
+        <button type="button" class="btn-heat tg" id="bHeat" aria-pressed="false">Erwärmen</button>
+        <button type="button" class="tg" id="tLabels" aria-pressed="true">Beschriftung</button>
+        <button type="button" class="tg" id="tTrail" aria-pressed="true">Spur eines Elektrons</button>
+        <button type="button" class="tg" id="tEl" aria-pressed="true">Elektronen</button>
+        <button type="button" class="tg" id="tIons" aria-pressed="true">Atomrümpfe</button>
+        <button type="button" class="tg" id="tBound" aria-pressed="true">Gebundene Elektronen</button>
+        <button type="button" class="tg" id="tSlow" aria-pressed="false">Zeitlupe</button>
+      </div>
+    </div>
+  </section>
+  <section class="panel cpanel is-collapsed" id="pModel">
+    <button type="button" class="cpanel__head" data-fold="pModel" aria-expanded="false"><span class="cpanel__title">Was am Modell nicht echt ist</span><span class="cpanel__chev">▾</span></button>
+    <div class="cpanel__body">
+      <p class="note">Das ist ein <b>Modell</b>. Ein echter Draht hat in jedem Millimeter rund 10<sup>19</sup> Atome, hier sind es einige Tausend als Stellvertreter. Die Atome liegen in Wirklichkeit nur etwa 0,26 nm auseinander.</p>
+      <p class="note"><b>Tempo:</b> Die freien Elektronen flitzen in Wirklichkeit mit rund 1000 km/s ungeordnet umher, die Drift beträgt nur Bruchteile eines Millimeters pro Sekunde. Damit du beides siehst, sind die Geschwindigkeiten stark aneinander angeglichen.</p>
+      <p class="note"><b>Stöße:</b> In Kupfer fliegt ein Elektron bei 20 °C etwa 40 nm (rund 150 Atomabstände) bis zum nächsten Stoß. Hier ist der Weg stark verkürzt, und die Unterschiede zwischen den Werkstoffen sind gedämpft dargestellt. Die echten Verhältnisse stehen rechts bei „Stöße“.</p>
+      <p class="note"><b>Atomrumpf:</b> Jede Kugel steht für den Kern. Die fest gebundenen inneren Elektronen kreisen als kleine, blasse Punkte dicht um ihren Kern: stellvertretend 3 je Atom, bei Kupfer sind es in Wirklichkeit 28. Sie bleiben bei ihrem Atomrumpf und tragen den Strom nicht. Mit dem Schalter „Gebundene Elektronen“ kannst du sie für eine bessere Übersicht ausblenden. Kräftig rot gezeichnet sind die freien Elektronen (je Atom etwa eines).</p>
+      <p class="note"><b>Zittern</b> der Atomrümpfe: stark übertrieben. <b>Elektronenzahl:</b> vereinfachend in allen Werkstoffen gleich viele freie Elektronen (Silber hat tatsächlich etwa 30 % weniger).</p>
+      <p class="note">Werte: spezifischer Widerstand ρ und Temperaturbeiwert α bei 20 °C nach Tabellenbuch (Abschnitt Werkstoffe); Messing (CuZn) ist dort nicht aufgeführt: Literaturwert ρ ≈ 0,07 Ω·mm²/m, α ≈ 0,0015 1/K.</p>
+    </div>
+  </section>
+  <section class="panel cpanel is-collapsed" id="pTeach">
+    <button type="button" class="cpanel__head" data-fold="pTeach" aria-expanded="false"><span class="cpanel__title">Lehrkraft</span><span class="cpanel__chev">▾</span></button>
+    <div class="cpanel__body">
+      <div id="lockBox">
+        <p class="note">Zusätzliche Einstellungen für den Unterricht. Code eingeben:</p>
+        <div class="code"><input type="text" id="codeIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Code"><button type="button" class="tg" id="codeBtn">Öffnen</button></div>
+      </div>
+      <div id="teachBox" hidden>
+        <span class="flabel">Betriebsart</span>
+        <div class="seg" id="segMode" role="group" aria-label="Betriebsart">
+          <button type="button" data-m="I" class="on">gleicher Strom</button><button type="button" data-m="U">gleiche Spannung</button>
+        </div>
+        <p class="subline" id="modeLine"></p>
+        <span class="flabel">Drahtbrett nachrechnen (l = 1,025 m)</span>
+        <p class="note">Spannung am Draht und Strom eintragen, R = U / I wird mit ρ · l / A verglichen.</p>
+        <table class="din" id="brettT"></table>
+        <p class="note" id="brettNote"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="hud">
+  <button type="button" class="panel hudbar" id="hudBar" aria-expanded="true"><span class="hudbar__chev">▾</span>Messwerte</button>
+  <div class="hudboxes" id="hudBoxes"></div>
+</div>
+
+<div id="viewpad" class="panel" aria-label="Ansicht">
+  <button type="button" class="pad" data-v="side" title="Seitenansicht">Seite</button>
+  <button type="button" class="pad" data-v="iso" title="Schräg von oben">Schräg</button>
+  <button type="button" class="pad" data-v="cut" title="Blick in den Querschnitt">⊙ A</button>
+  <button type="button" class="pad" data-z="out" aria-label="Verkleinern">−</button>
+  <button type="button" class="pad" data-z="in" aria-label="Vergrößern">+</button>
+</div>
+
+<div id="bottom">
+  <section class="panel cpanel narr" id="pNarr" aria-live="polite">
+    <button type="button" class="cpanel__head" data-fold="pNarr" aria-expanded="true"><span class="cpanel__title">Beobachten</span><span class="narr__ph" id="nPh"></span><span class="cpanel__chev">▾</span></button>
+    <div class="cpanel__body">
+      <h2 id="nTitle">–</h2>
+      <p id="nText"></p>
+      <details class="expl" id="nExpl"><summary>Erklärung anzeigen</summary><div id="nExplBody"></div></details>
+    </div>
+  </section>
+  <section class="panel ctrl" id="ctrl" aria-label="Netzgerät">
+    <span class="ctrl__lbl" id="sLbl">Strom I</span>
+    <input type="range" class="range range--big" id="rS" min="0" max="150" step="1" value="100" aria-label="Strom">
+    <span class="ctrl__val is-i" id="sVal">1,00 A</span>
+    <span class="ctrl__warn" id="sWarn"></span>
+  </section>
+</div>
+
+<div id="intro" class="intro" tabindex="0" role="button" aria-label="Simulation starten">
+  <div class="intro__text">
+    <h1 class="intro__title">Was passiert im Draht?</h1>
+    <p class="intro__sub">Atomrümpfe, freie Elektronen und der Widerstand: Wie wirken Länge, Querschnitt, Werkstoff und Temperatur?</p>
+    <p class="intro__tap">Tippen zum Starten</p>
+  </div>
+</div>
+
+<script src="three-r128.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ================= Daten ================= */
+const RHO_CU = 0.0178;
+const N_E = 8.5e28, Q_E = 1.602e-19;          // freie Elektronen je m³ (Kupfer, vereinfachend für alle)
+const MAT = {
+  cu:{name:'Kupfer', sym:'Cu', rho:0.0178, alpha:0.0039, parts:[[1,0xc8794a,1]], jit:0},
+  ag:{name:'Silber', sym:'Ag', rho:0.0167, alpha:0.0041, parts:[[1,0xd9dee6,1.04]], jit:0},
+  ms:{name:'Messing', sym:'CuZn', rho:0.07, alpha:0.0015, parts:[[0.63,0xc8794a,1],[0.37,0x8fa6c4,1.12]], jit:0.10, lit:true},
+  ko:{name:'Konstantan', sym:'CuNi 44', rho:0.49, alpha:0.00004, parts:[[0.56,0xc8794a,1],[0.44,0x9fb08f,0.92]], jit:0.17}
+};
+const MAT_ORDER = ['cu','ag','ms','ko'];
+const DIA = [1, 0.7, 0.5, 0.35];
+const LEN = [0.5, 1, 2];
+const U_PER_M = 16;          // Szeneneinheiten je Meter Drahtlänge
+const R_PER_MM = 4.2;        // Szenen-Radius je mm Durchmesser
+const I_MAX_U = 3;           // Strombegrenzung des Netzgeräts in Betriebsart U
+
+const S = { mat:'cu', d:0.5, L:1, T:20, Tgoal:null, mode:'I', I:1.0, U:1.0,
+  labels:true, trail:true, showEl:true, showIons:true, showBound:true, slow:false, teach:false, tab:0, view:'iso' };
+
+/* ================= Formatierung ================= */
+const nf = (v, d) => v.toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+function sig(v){ if (!isFinite(v)) return '–'; const a = Math.abs(v);
+  if (a === 0) return '0'; if (a >= 100) return nf(v,0); if (a >= 10) return nf(v,1); if (a >= 1) return nf(v,2); if (a >= 0.1) return nf(v,3); return nf(v,4); }
+const $ = id => document.getElementById(id);
+
+/* ================= Physik ================= */
+function area(d){ return Math.PI * d * d / 4; }                       // mm²
+function rhoT(){ const m = MAT[S.mat]; return m.rho * (1 + m.alpha * (S.T - 20)); }
+function phys(){
+  const A = area(S.d), rho = rhoT(), R = rho * S.L / A;
+  let I, U, limited = false;
+  if (S.mode === 'I'){ I = S.I; U = I * R; }
+  else { U = S.U; I = U / R; if (I > I_MAX_U){ I = I_MAX_U; U = I * R; limited = true; } }
+  const P = I * I * R, Pm = P / S.L, E = U / S.L;
+  const vd = I / (N_E * Q_E * A * 1e-6) * 1000;    // mm/s
+  const coll = rho / RHO_CU;                       // Stoßrate relativ zu Kupfer 20 °C (gleiche Elektronendichte)
+  return {A, rho, R, I, U, P, Pm, E, vd, coll, limited};
+}
+
+/* ================= three.js Grundgerüst ================= */
+const cv = $('cv');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x1a1410, 0.75));
+const dl = new THREE.DirectionalLight(0xffffff, 0.85); dl.position.set(6, 14, 10); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0x88aaff, 0.35); dl2.position.set(-10, -4, -8); scene.add(dl2);
+
+const root = new THREE.Group(); scene.add(root);
+const NB = 3, B_R = 0.43;   // gebundene Elektronen je Atomrumpf (stellvertretend) und Bahnradius
+let boundMesh = null, bnd = null;
+let ionMesh = null, elMesh = null, shell = null, caps = [], chevrons = [], countDisc = null, curArrow = null, trailLine = null;
+let ions = [], ionMap = new Map(), nIons = 0, nEl = 0, Lu = 16, Rw = 2;
+let el = null;   // Elektronen-Zustand
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpC = new THREE.Color();
+const HL = new THREE.Color(0xffd27a);
+let rng = 12345; function rnd(){ rng = (rng * 1664525 + 1013904223) >>> 0; return rng / 4294967296; }
+
+function disposeObj(o){ if (!o) return; root.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m.dispose()); }); }
+
+function buildWire(){
+  [ionMesh, boundMesh, elMesh, shell, countDisc, curArrow, trailLine].forEach(disposeObj); caps.forEach(disposeObj); chevrons.forEach(disposeObj);
+  caps = []; chevrons = [];
+  Lu = Math.round(S.L * U_PER_M); Rw = S.d * R_PER_MM;
+  const m = MAT[S.mat];
+  rng = 4242 + MAT_ORDER.indexOf(S.mat) * 97;
+  // Gitter
+  ions = []; ionMap = new Map();
+  const rr = Rw - 0.35, n = Math.ceil(rr);
+  for (let ix = 0; ix < Lu; ix++){
+    const x = -Lu/2 + 0.5 + ix;
+    for (let iy = -n; iy <= n; iy++) for (let iz = -n; iz <= n; iz++){
+      if (iy*iy + iz*iz > rr*rr) continue;
+      let u = rnd(), k = 0, acc = 0; for (; k < m.parts.length; k++){ acc += m.parts[k][0]; if (u <= acc) break; } k = Math.min(k, m.parts.length - 1);
+      const j = m.jit;
+      ions.push({ x, y:iy, z:iz, ox:(rnd()-.5)*2*j, oy:(rnd()-.5)*2*j, oz:(rnd()-.5)*2*j,
+        ph:[rnd()*6.28, rnd()*6.28, rnd()*6.28], w:7 + rnd()*4, col:new THREE.Color(m.parts[k][1]), sc:m.parts[k][2], kick:0, flash:0 });
+      ionMap.set(ix + ',' + iy + ',' + iz, ions.length - 1);
+    }
+  }
+  nIons = ions.length;
+  const ig = new THREE.SphereGeometry(0.27, 16, 12);
+  const im = new THREE.MeshStandardMaterial({color:0xffffff, metalness:0.55, roughness:0.38});
+  ionMesh = new THREE.InstancedMesh(ig, im, nIons);
+  ions.forEach((o, i) => ionMesh.setColorAt(i, o.col));
+  root.add(ionMesh);
+  // gebundene Elektronen: kreisen dicht um ihren Atomrumpf, jedes auf einer eigenen, schrägen Bahn
+  const nB = nIons * NB;
+  bnd = { ux:new Float32Array(nB), uy:new Float32Array(nB), uz:new Float32Array(nB), vx:new Float32Array(nB), vy:new Float32Array(nB), vz:new Float32Array(nB), ph:new Float32Array(nB), w:new Float32Array(nB) };
+  for (let b = 0; b < nB; b++){
+    // zufällige Bahnebene: Normale n, dazu zwei senkrechte Einheitsvektoren u, v
+    const cu = rnd()*2 - 1, a = rnd()*6.2832, s = Math.sqrt(1 - cu*cu), nx = s*Math.cos(a), ny = s*Math.sin(a), nz = cu;
+    let ux = -ny, uy = nx, uz = 0; if (Math.abs(nz) > 0.9){ ux = 0; uy = -nz; uz = ny; }
+    const ul = Math.hypot(ux, uy, uz); ux /= ul; uy /= ul; uz /= ul;
+    bnd.ux[b] = ux; bnd.uy[b] = uy; bnd.uz[b] = uz;
+    bnd.vx[b] = ny*uz - nz*uy; bnd.vy[b] = nz*ux - nx*uz; bnd.vz[b] = nx*uy - ny*ux;
+    bnd.ph[b] = rnd()*6.2832; bnd.w[b] = (2.6 + rnd()*1.6) * (rnd() < 0.5 ? -1 : 1);
+  }
+  boundMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({color:0xc98a84}), nB);
+  root.add(boundMesh);
+  // Elektronen
+  nEl = Math.min(nIons, 2600);
+  el = { x:new Float32Array(nEl), y:new Float32Array(nEl), z:new Float32Array(nEl), dx:new Float32Array(nEl), dy:new Float32Array(nEl), dz:new Float32Array(nEl), t:new Float32Array(nEl), tn:new Float32Array(nEl) };
+  for (let i = 0; i < nEl; i++){
+    el.x[i] = -Lu/2 + rnd()*Lu; const a = rnd()*6.283, r = Math.sqrt(rnd()) * (Rw - 0.15);
+    el.y[i] = Math.cos(a)*r; el.z[i] = Math.sin(a)*r; randDir(i); el.t[i] = rnd(); el.tn[i] = 0.3 + rnd();
+  }
+  const eg = new THREE.SphereGeometry(0.1, 10, 8);
+  const em = new THREE.MeshBasicMaterial({color:0xffffff});
+  elMesh = new THREE.InstancedMesh(eg, em, nEl);
+  const ec = new THREE.Color(0xff5a4e);
+  for (let i = 0; i < nEl; i++) elMesh.setColorAt(i, i === 0 ? new THREE.Color(0xffffff) : ec);
+  root.add(elMesh);
+  // Hülle
+  const sg = new THREE.CylinderGeometry(Rw, Rw, Lu, 48, 1, true); sg.rotateZ(Math.PI/2);
+  shell = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:m.parts[0][1], metalness:0.2, roughness:0.2, transparent:true, opacity:0.10, side:THREE.DoubleSide, depthWrite:false}));
+  root.add(shell);
+  // Klemmen
+  [-1, 1].forEach(s => {
+    const g = new THREE.CylinderGeometry(Rw + 0.7, Rw + 0.7, 1.4, 40); g.rotateZ(Math.PI/2);
+    const c = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:0x7d6a3f, metalness:0.6, roughness:0.5}));
+    c.position.x = s * (Lu/2 + 0.7); root.add(c); caps.push(c);
+  });
+  // Antriebspfeile (Spannung)
+  const cg = new THREE.ConeGeometry(0.42, 0.95, 16); cg.rotateZ(-Math.PI/2);
+  const cm = new THREE.MeshStandardMaterial({color:0x6e9bff, emissive:0x1d3a8a, emissiveIntensity:0.6, transparent:true, opacity:0.9});
+  for (let x = -Lu/2 + 1; x <= Lu/2 - 0.5; x += 2){ const c = new THREE.Mesh(cg, cm); c.position.set(x, Rw + 1.5, 0); root.add(c); chevrons.push(c); }
+  // Zählfläche
+  const dg = new THREE.CircleGeometry(Rw, 48); dg.rotateY(Math.PI/2);
+  countDisc = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({color:0xff5a4e, transparent:true, opacity:0.16, side:THREE.DoubleSide, depthWrite:false}));
+  root.add(countDisc);
+  // technische Stromrichtung
+  curArrow = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.2, 10).rotateZ(Math.PI/2), new THREE.MeshBasicMaterial({color:0xff5a4e}));
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 14).rotateZ(Math.PI/2), new THREE.MeshBasicMaterial({color:0xff5a4e}));
+  head.position.x = -1.95; curArrow.add(shaft, head); curArrow.position.set(0, -(Rw + 1.6), 0); root.add(curArrow);
+  // Spur
+  const tg = new THREE.BufferGeometry(); trailPts = new Float32Array(TRAIL_N * 3); tg.setAttribute('position', new THREE.BufferAttribute(trailPts, 3)); tg.setDrawRange(0, 0);
+  trailLine = new THREE.Line(tg, new THREE.LineBasicMaterial({color:0xffe1dc, transparent:true, opacity:0.85}));
+  root.add(trailLine); trailCount = 0;
+  applyVisibility(); fitCamera(false);
+}
+const TRAIL_N = 260; let trailPts = null, trailCount = 0, trailTimer = 0;
+function randDir(i){ const u = rnd()*2 - 1, a = rnd()*6.2832, s = Math.sqrt(1 - u*u); el.dx[i] = s*Math.cos(a); el.dy[i] = s*Math.sin(a); el.dz[i] = u; }
+const CLIP = [new THREE.Plane(new THREE.Vector3(1, 0, 0), 1.6), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1.6)];
+renderer.localClippingEnabled = true;
+function applyVisibility(){
+  const cut = S.view === 'cut';
+  if (ionMesh){ ionMesh.visible = S.showIons; ionMesh.material.clippingPlanes = cut ? CLIP : null; ionMesh.material.needsUpdate = true; }
+  if (boundMesh){ boundMesh.visible = S.showBound; boundMesh.material.clippingPlanes = cut ? CLIP : null; boundMesh.material.needsUpdate = true; }
+  if (elMesh){ elMesh.visible = S.showEl; elMesh.material.clippingPlanes = cut ? CLIP : null; elMesh.material.needsUpdate = true; }
+  if (shell){ shell.material.clippingPlanes = cut ? CLIP : null; shell.material.needsUpdate = true; }
+  caps.forEach(c => c.visible = !cut);
+  if (trailLine) trailLine.visible = S.trail && S.showEl && !cut;
+  if (countDisc) countDisc.visible = S.mode === 'U';
+}
+
+/* ================= Kamera (eigene Orbit-Steuerung) ================= */
+const cam = { th:-0.55, ph:1.12, dist:30, tgt:new THREE.Vector3(), goal:null };
+function fitDist(){ const asp = Math.max(0.45, cv.clientWidth / Math.max(1, cv.clientHeight)); return Math.max(18, (Lu + 6) * 1.05 / Math.min(1.3, asp) + Rw * 2); }
+function fitCamera(anim){
+  let g;
+  if (S.view === 'side') g = {th:0, ph:Math.PI/2 - 0.05, dist:fitDist()};
+  else if (S.view === 'cut') g = {th:Math.PI/2 - 0.001, ph:Math.PI/2 - 0.03, dist:Math.max(9, Rw * 5.2)};
+  else g = {th:-0.55, ph:1.12, dist:fitDist()};
+  // Ziel etwas unter den Draht legen, damit er über den unteren Bedienfeldern liegt
+  cam.tgt.set(0, -(Rw * 0.9 + (S.view === 'cut' ? 0.5 : 2)), 0);
+  if (anim) cam.goal = g; else Object.assign(cam, g);
+}
+function placeCamera(){
+  if (cam.goal){ const k = 0.12; cam.th += (cam.goal.th - cam.th) * k; cam.ph += (cam.goal.ph - cam.ph) * k; cam.dist += (cam.goal.dist - cam.dist) * k;
+    if (Math.abs(cam.goal.th - cam.th) + Math.abs(cam.goal.ph - cam.ph) + Math.abs(cam.goal.dist - cam.dist) / 50 < 0.002) cam.goal = null; }
+  const sp = Math.sin(cam.ph);
+  // Blick in den Querschnitt: Kamera auf der x-Achse vor dem Minuspol
+  const dir = new THREE.Vector3(sp * Math.sin(cam.th), Math.cos(cam.ph), sp * Math.cos(cam.th));
+  camera.position.copy(cam.tgt).addScaledVector(dir, cam.dist);
+  if (S.view === 'cut' && !cam.goal) {}
+  camera.lookAt(cam.tgt);
+}
+
+const ptrs = new Map(); let pinch0 = 0, dist0 = 0;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); cam.goal = null;
+  if (ptrs.size === 2){ const p = [...ptrs.values()]; pinch0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); dist0 = cam.dist; } });
+cv.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1){ cam.th -= (e.clientX - p.x) * 0.006; cam.ph = Math.min(Math.PI - 0.08, Math.max(0.08, cam.ph - (e.clientY - p.y) * 0.006)); }
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2){ const q = [...ptrs.values()]; const d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y); if (pinch0 > 0) cam.dist = clampDist(dist0 * pinch0 / d); } });
+['pointerup','pointercancel'].forEach(t => cv.addEventListener(t, e => { ptrs.delete(e.pointerId); pinch0 = 0; }));
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.goal = null; cam.dist = clampDist(cam.dist * Math.exp(e.deltaY * 0.0012)); }, {passive:false});
+function clampDist(d){ return Math.min(140, Math.max(4, d)); }
+function setViewBtn(v){ document.querySelectorAll('#viewpad [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+document.querySelectorAll('#viewpad [data-v]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.v; setViewBtn(S.view); applyVisibility(); fitCamera(true); }));
+document.querySelectorAll('#viewpad [data-z]').forEach(b => b.addEventListener('click', () => { cam.goal = null; cam.dist = clampDist(cam.dist * (b.dataset.z === 'in' ? 0.8 : 1.25)); }));
+
+/* ================= Beschriftung ================= */
+const lblSvg = $('lblSvg'), lblLayer = $('labels');
+const LBL = [
+  {id:'ion', text:'Atomrumpf (positiv)', dx:-90, dy:-70, cls:''},
+  {id:'el', text:'freies Elektron (Spur)', dx:70, dy:-80, cls:'c-cur'},
+  {id:'bound', text:'gebundenes Elektron', dx:-110, dy:-28, cls:''},
+  {id:'minus', text:'Minuspol −', dx:-40, dy:70, cls:''},
+  {id:'plus', text:'Pluspol +', dx:40, dy:70, cls:''},
+  {id:'push', text:'Antrieb (Spannung)', dx:-30, dy:-56, cls:'c-volt'},
+  {id:'cur', text:'technische Stromrichtung', dx:60, dy:54, cls:'c-cur'},
+  {id:'disc', text:'Zählfläche', dx:60, dy:-60, cls:'c-cur'}
+];
+LBL.forEach(l => { l.el = document.createElement('div'); l.el.className = 'label ' + l.cls; l.el.textContent = l.text; lblLayer.appendChild(l.el);
+  l.line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); l.dot.setAttribute('r', '2.5'); lblSvg.append(l.line, l.dot); });
+function anchor(id){
+  switch(id){
+    case 'ion': { const i = ionAnchor(); if (i < 0) return null; const o = ions[i]; return tmpP.set(o.x, o.y + 0.27, o.z).clone(); }
+    case 'bound': { if (!S.showBound || !boundMesh) return null; const i = ionAnchor(); if (i < 0) return null; boundMesh.getMatrixAt(i * NB, tmpM); return new THREE.Vector3().setFromMatrixPosition(tmpM); }
+    case 'el': return (S.showEl && S.trail) ? new THREE.Vector3(el.x[0], el.y[0], el.z[0]) : null;
+    case 'minus': return new THREE.Vector3(-Lu/2 - 0.7, -(Rw + 0.7), 0);
+    case 'plus': return new THREE.Vector3(Lu/2 + 0.7, -(Rw + 0.7), 0);
+    case 'push': return (chevrons.length && chevrons[0].visible) ? chevrons[Math.floor(chevrons.length/2)].position.clone() : null;
+    case 'cur': return (curArrow && curArrow.visible) ? curArrow.position.clone().add(new THREE.Vector3(-1.6, 0, 0)) : null;
+    case 'disc': return (countDisc && countDisc.visible) ? new THREE.Vector3(0, Rw * 0.7, 0) : null;
+  }
+}
+let ionAnchorIdx = -1;
+function ionAnchor(){ if (ionAnchorIdx >= 0 && ionAnchorIdx < nIons) return ionAnchorIdx; let best = -1, bv = -1e9;
+  ions.forEach((o, i) => { const v = o.y * 2 + o.z - Math.abs(o.x + Lu * 0.22) * 3; if (v > bv){ bv = v; best = i; } }); ionAnchorIdx = best; return best; }
+function updateLabels(){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  LBL.forEach(l => {
+    const a = S.labels ? anchor(l.id) : null;
+    if (!a){ l.el.style.display = 'none'; l.line.style.display = l.dot.style.display = 'none'; return; }
+    a.project(camera);
+    if (a.z > 1 || Math.abs(a.x) > 1.1 || Math.abs(a.y) > 1.1){ l.el.style.display = 'none'; l.line.style.display = l.dot.style.display = 'none'; return; }
+    const x = (a.x + 1) / 2 * W, y = (1 - a.y) / 2 * H, lx = x + l.dx, ly = y + l.dy;
+    l.el.style.display = ''; l.line.style.display = l.dot.style.display = '';
+    l.el.style.transform = `translate(${lx - (l.dx < 0 ? l.el.offsetWidth : 0)}px,${ly}px)`;
+    l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', lx); l.line.setAttribute('y2', ly);
+    l.dot.setAttribute('cx', x); l.dot.setAttribute('cy', y);
+  });
+}
+
+/* ================= Animation ================= */
+let last = performance.now(), simT = 0, cross = 0, crossRate = 0, crossTimer = 0;
+const VTH = 3.0;     // ungeordnetes Flitzen (Szeneneinheiten je s)
+function visParams(p){
+  const gam = 1.15 * Math.pow(p.coll, 0.55);                   // Stöße je Elektron und Sekunde (gedämpft)
+  const vdr = p.I > 0 ? Math.min(2.6, 0.55 * Math.pow(p.vd / 0.1, 0.7)) : 0;  // sichtbare Drift
+  return {gam, vdr, acc: vdr * gam};
+}
+function step(now){
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S.Tgoal !== null){ const d = S.Tgoal - S.T, s = Math.sign(d) * Math.min(Math.abs(d), 45 * dt); S.T += s; if (Math.abs(S.Tgoal - S.T) < 0.5){ S.T = S.Tgoal; S.Tgoal = null; heatBtn(); } syncT(); updateNumbers(); }
+  const sdt = dt * (S.slow ? 0.25 : 1); simT += sdt;
+  const p = phys(), v = visParams(p);
+  // Atomrümpfe
+  const amp = 0.045 + 0.13 * (S.T - 20) / 130;
+  const doB = S.showBound && boundMesh;
+  for (let i = 0; i < nIons; i++){
+    const o = ions[i], a = amp + o.kick, w = o.w * (S.slow ? 0.35 : 1);
+    tmpP.set(o.x + o.ox + a * Math.sin(simT * w + o.ph[0]), o.y + o.oy + a * Math.sin(simT * w * 1.13 + o.ph[1]), o.z + o.oz + a * Math.sin(simT * w * 0.91 + o.ph[2]));
+    if (doB){ const px = tmpP.x, py = tmpP.y, pz = tmpP.z, rb = B_R * o.sc;   // bewegen sich mit dem zitternden Rumpf mit
+      for (let k = 0; k < NB; k++){ const b = i * NB + k, t = bnd.ph[b] + simT * bnd.w[b], c = Math.cos(t) * rb, s = Math.sin(t) * rb;
+        tmpP.set(px + c * bnd.ux[b] + s * bnd.vx[b], py + c * bnd.uy[b] + s * bnd.vy[b], pz + c * bnd.uz[b] + s * bnd.vz[b]);
+        tmpS.setScalar(1); tmpM.compose(tmpP, tmpQ, tmpS); boundMesh.setMatrixAt(b, tmpM); }
+      tmpP.set(px, py, pz); }
+    tmpS.setScalar(o.sc); tmpM.compose(tmpP, tmpQ, tmpS); ionMesh.setMatrixAt(i, tmpM);
+    if (o.kick > 0) o.kick = Math.max(0, o.kick - sdt * 0.5);
+    if (o.flash > 0){ o.flash = Math.max(0, o.flash - sdt * 5); tmpC.copy(o.col).lerp(HL, Math.min(1, o.flash)); ionMesh.setColorAt(i, tmpC); if (o.flash === 0) ionMesh.setColorAt(i, o.col); }
+  }
+  if (doB) boundMesh.instanceMatrix.needsUpdate = true;
+  ionMesh.instanceMatrix.needsUpdate = true; if (ionMesh.instanceColor) ionMesh.instanceColor.needsUpdate = true;
+  // Elektronen (Drude-Bild: zwischen den Stößen beschleunigt, beim Stoß neue Richtung)
+  const tau = 1 / v.gam, rw2 = (Rw - 0.12) * (Rw - 0.12);
+  for (let i = 0; i < nEl; i++){
+    const vx = el.dx[i] * VTH + v.acc * el.t[i];
+    const x0 = el.x[i];
+    el.x[i] += vx * sdt; el.y[i] += el.dy[i] * VTH * sdt; el.z[i] += el.dz[i] * VTH * sdt; el.t[i] += sdt;
+    const r2 = el.y[i] * el.y[i] + el.z[i] * el.z[i];
+    if (r2 > rw2){ const r = Math.sqrt(r2), ny = el.y[i] / r, nz = el.z[i] / r, dot = el.dy[i] * ny + el.dz[i] * nz;
+      if (dot > 0){ el.dy[i] -= 2 * dot * ny; el.dz[i] -= 2 * dot * nz; } el.y[i] = ny * (Rw - 0.13); el.z[i] = nz * (Rw - 0.13); }
+    if (el.x[i] > Lu/2){ el.x[i] -= Lu; if (i === 0) trailCount = 0; }
+    else if (el.x[i] < -Lu/2){ el.x[i] += Lu; if (i === 0) trailCount = 0; }
+    if (x0 < 0 && el.x[i] >= 0) cross++; else if (x0 >= 0 && el.x[i] < 0) cross--;
+    if (el.t[i] >= el.tn[i]){
+      const ix = Math.round(el.x[i] + Lu/2 - 0.5), iy = Math.round(el.y[i]), iz = Math.round(el.z[i]);
+      const k = ionMap.get(ix + ',' + iy + ',' + iz);
+      if (k !== undefined){ const o = ions[k]; o.flash = 1; o.kick = Math.min(0.22, o.kick + 0.03 + 0.05 * Math.min(1, v.acc / 6)); }
+      randDir(i); el.t[i] = 0; el.tn[i] = -Math.log(1 - rnd() * 0.999) * tau;
+    }
+    tmpP.set(el.x[i], el.y[i], el.z[i]); tmpS.setScalar(i === 0 ? 2.1 : 1); tmpM.compose(tmpP, tmpQ, tmpS); elMesh.setMatrixAt(i, tmpM);
+  }
+  elMesh.instanceMatrix.needsUpdate = true;
+  crossTimer += sdt; if (crossTimer >= 1){ crossRate = crossRate * 0.4 + 0.6 * cross / crossTimer; cross = 0; crossTimer = 0; }
+  // Spur
+  trailTimer += sdt; if (S.trail && trailTimer > 0.03){ trailTimer = 0;
+    if (trailCount >= TRAIL_N){ trailPts.copyWithin(0, 3); trailCount = TRAIL_N - 1; }
+    trailPts[trailCount*3] = el.x[0]; trailPts[trailCount*3+1] = el.y[0]; trailPts[trailCount*3+2] = el.z[0]; trailCount++;
+    trailLine.geometry.setDrawRange(0, trailCount); trailLine.geometry.attributes.position.needsUpdate = true; }
+  // Antriebspfeile: Größe zeigt die nötige Spannung je Meter
+  const e = Math.min(1.25, 0.35 + 0.45 * Math.sqrt(v.acc / 2.2));
+  chevrons.forEach((c, k) => { c.visible = p.I > 0.001 && S.view !== 'cut'; const pulse = 1 + 0.08 * Math.sin(simT * 4 - k * 0.6); c.scale.setScalar(Math.max(0.25, e) * pulse); });
+  curArrow.visible = p.I > 0.001;
+  placeCamera(); renderer.render(scene, camera); if (S.labels) updateLabels();
+  hudCross(p);
+  requestAnimationFrame(step);
+}
+
+/* ================= Anzeigen ================= */
+const HUD = [
+  {key:'r', name:'Widerstand R', unit:'Ω'},
+  {key:'u', name:'Spannung U am Draht', unit:'V'},
+  {key:'i', name:'Strom I', unit:'A'},
+  {key:'s', name:'Stöße je Elektron', unit:'× Cu'},
+  {key:'e', name:'Antrieb je Meter', unit:'V/m'},
+  {key:'v', name:'Driftgeschwindigkeit', unit:'mm/s'},
+  {key:'p', name:'Wärme je Meter', unit:'W/m'}
+];
+const hudEls = {};
+HUD.forEach(h => { const b = document.createElement('div'); b.className = 'panel hudbox'; b.dataset.key = h.key;
+  b.innerHTML = `<span class="hudbox__name">${h.name}</span><span class="hudbox__note"></span><span class="hudbox__reading"><span class="hudbox__value">–</span><span class="hudbox__unit">${h.unit}</span></span>`;
+  $('hudBoxes').appendChild(b); hudEls[h.key] = {v:b.querySelector('.hudbox__value'), n:b.querySelector('.hudbox__note')}; });
+$('hudBar').addEventListener('click', () => { const f = $('hud').classList.toggle('is-folded'); $('hudBar').setAttribute('aria-expanded', String(!f)); });
+function heatNote(Pm){ if (Pm < 0.05) return 'bleibt kalt'; if (Pm < 1) return 'kaum warm'; if (Pm < 3) return 'warm'; if (Pm < 6) return 'heiß'; return 'sehr heiß – nicht anfassen'; }
+function updateNumbers(){
+  const p = phys();
+  hudEls.r.v.textContent = sig(p.R);
+  hudEls.u.v.textContent = sig(p.U);
+  hudEls.i.v.textContent = sig(p.I);
+  hudEls.e.v.textContent = sig(p.E);
+  hudEls.s.v.textContent = sig(p.coll);
+  hudEls.v.v.textContent = sig(p.vd);
+  hudEls.p.v.textContent = sig(p.Pm);
+  hudEls.p.n.textContent = p.I > 0 ? 'Abschätzung: ' + heatNote(p.Pm) : '';
+  hudEls.s.n.textContent = 'relativ zu Kupfer bei 20 °C';
+  hudEls.r.n.textContent = 'ρ = ' + sig(p.rho) + ' Ω·mm²/m';
+  $('sWarn').textContent = p.limited ? 'Strombegrenzung des Netzgeräts (3 A) greift: Der Draht ist fast ein Kurzschluss.' : '';
+}
+let crossShown = -1;
+function hudCross(p){
+  if (S.mode !== 'U'){ if (crossShown !== -1){ hudEls.i.n.textContent = ''; crossShown = -1; } return; }
+  // Erwartungswert im Modell: Elektronen je Längeneinheit mal sichtbare Driftgeschwindigkeit (gezählte Werte schwanken stark)
+  const flux = Math.round(nEl / Lu * visParams(p).vdr * (S.slow ? 0.25 : 1));
+  if (flux !== crossShown){ crossShown = flux; hudEls.i.n.textContent = 'Zählfläche: ≈ ' + nf(flux, 0) + ' Elektronen/s (Modell)'; }
+}
+
+/* ================= Bedienelemente ================= */
+function seg(id, items, get, set){
+  const box = $(id); box.innerHTML = '';
+  items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.dataset.v = it.v;
+    b.addEventListener('click', () => { set(it.v); refreshSegs(); }); box.appendChild(b); });
+  box._get = get;
+}
+function refreshSegs(){ ['segMat','segDia','segLen'].forEach(id => { const box = $(id); [...box.children].forEach(b => b.classList.toggle('on', String(box._get()) === b.dataset.v)); });
+  const m = MAT[S.mat]; $('matLine').innerHTML = `${m.sym} · ρ<sub>20</sub> = <b>${nf(m.rho, m.rho < 0.1 ? 4 : 2)}</b> Ω·mm²/m · α = <b>${String(m.alpha).replace('.', ',')}</b> 1/K${m.lit ? ' (Literaturwert)' : ''}`;
+  $('diaLine').innerHTML = `Querschnittsfläche A = π · d² / 4 = <b>${nf(area(S.d), 3)}</b> mm²`; }
+seg('segMat', MAT_ORDER.map(k => ({v:k, label:MAT[k].name})), () => S.mat, v => { S.mat = v; ionAnchorIdx = -1; buildWire(); updateNumbers(); });
+seg('segDia', DIA.map(d => ({v:String(d), label:'Ø ' + nf(d, d === 1 ? 0 : 2).replace(/0$/, '')})), () => String(S.d), v => { S.d = +v; ionAnchorIdx = -1; buildWire(); updateNumbers(); });
+seg('segLen', LEN.map(l => ({v:String(l), label:nf(l, l < 1 ? 1 : 0) + ' m'})), () => String(S.L), v => { S.L = +v; ionAnchorIdx = -1; buildWire(); updateNumbers(); });
+function syncT(){ $('rT').value = Math.round(S.T); $('tVal').textContent = Math.round(S.T) + ' °C'; }
+$('rT').addEventListener('input', e => { S.T = +e.target.value; S.Tgoal = null; heatBtn(); syncT(); updateNumbers(); });
+function heatBtn(){ const b = $('bHeat'); const hot = (S.Tgoal !== null ? S.Tgoal : S.T) > 60; b.textContent = hot ? 'Abkühlen' : 'Erwärmen'; b.setAttribute('aria-pressed', String(S.Tgoal !== null)); }
+$('bHeat').addEventListener('click', () => { S.Tgoal = S.T > 60 ? 20 : 150; heatBtn(); });
+function tog(id, key, after){ const b = $(id); b.addEventListener('click', () => { S[key] = !S[key]; b.setAttribute('aria-pressed', String(S[key])); if (after) after(); }); }
+tog('tLabels', 'labels', () => lblLayer.classList.toggle('is-hidden', !S.labels));
+tog('tTrail', 'trail', () => { trailCount = 0; applyVisibility(); });
+tog('tEl', 'showEl', applyVisibility);
+tog('tIons', 'showIons', applyVisibility);
+tog('tBound', 'showBound', applyVisibility);
+tog('tSlow', 'slow');
+document.querySelectorAll('[data-fold]').forEach(h => h.addEventListener('click', () => { const p = $(h.dataset.fold); const c = p.classList.toggle('is-collapsed'); h.setAttribute('aria-expanded', String(!c)); }));
+
+// Netzgerät
+const rS = $('rS');
+function syncSlider(){
+  if (S.mode === 'I'){ $('sLbl').textContent = 'Strom I'; rS.min = 0; rS.max = 150; rS.step = 1; rS.value = Math.round(S.I * 100); rS.classList.remove('is-u'); rS.setAttribute('aria-label', 'Strom');
+    $('sVal').textContent = nf(S.I, 2) + ' A'; $('sVal').className = 'ctrl__val is-i'; }
+  else { $('sLbl').textContent = 'Spannung U'; rS.min = 0; rS.max = 600; rS.step = 1; rS.value = Math.round(S.U * 100); rS.classList.add('is-u'); rS.setAttribute('aria-label', 'Spannung');
+    $('sVal').textContent = nf(S.U, 2) + ' V'; $('sVal').className = 'ctrl__val is-u'; }
+}
+rS.addEventListener('input', () => { if (S.mode === 'I') S.I = rS.value / 100; else S.U = rS.value / 100; syncSlider(); updateNumbers(); });
+
+/* ================= Lehrkraft ================= */
+function unlock(){ S.teach = true; $('lockBox').hidden = true; $('teachBox').hidden = false; try { sessionStorage.setItem('draht-lehrkraft', '1'); } catch(e){} }
+$('codeBtn').addEventListener('click', tryCode); $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); });
+function tryCode(){ if ($('codeIn').value.trim().toLowerCase() === 'ohm') unlock(); else { $('codeIn').value = ''; $('codeIn').placeholder = 'falscher Code'; } }
+try { if (sessionStorage.getItem('draht-lehrkraft') === '1') unlock(); } catch(e){}
+document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m;
+  document.querySelectorAll('#segMode button').forEach(x => x.classList.toggle('on', x === b)); modeLine(); applyVisibility(); syncSlider(); updateNumbers(); }));
+function modeLine(){ $('modeLine').textContent = S.mode === 'I'
+  ? 'Wie am Drahtbrett: Alle Drähte in Reihe, der Strom ist überall gleich. Verglichen wird die Spannung, die der Draht braucht.'
+  : 'Das Netzgerät hält die Spannung fest. Gezählt wird, wie viele Elektronen durch die Zählfläche kommen: Der Strom ist das Ergebnis.'; }
+modeLine();
+const BRETT = [{d:1}, {d:0.7}, {d:0.7}, {d:0.5}, {d:0.35}, {d:0.5, m:'ms'}];
+function brettTable(){
+  const t = $('brettT');
+  t.innerHTML = '<tr><th>Draht</th><th>R ber.</th><th>U in V</th><th>I in A</th><th>R mess.</th></tr>' + BRETT.map((b, k) => {
+    const m = MAT[b.m || 'ko'], R = m.rho * 1.025 / area(b.d);
+    return `<tr><td>${b.m ? 'Ms' : 'Ko'} Ø ${nf(b.d, b.d === 1 ? 0 : 2).replace(/0$/, '')}</td><td>${sig(R)} Ω</td><td><input inputmode="decimal" data-k="${k}" data-f="u" aria-label="Spannung"></td><td><input inputmode="decimal" data-k="${k}" data-f="i" aria-label="Strom"></td><td id="bm${k}">–</td></tr>`; }).join('');
+  t.querySelectorAll('input').forEach(inp => inp.addEventListener('input', brettCalc));
+}
+function brettCalc(){
+  let devs = [];
+  BRETT.forEach((b, k) => { const u = parseFloat((document.querySelector(`#brettT input[data-k="${k}"][data-f="u"]`).value || '').replace(',', '.'));
+    const i = parseFloat((document.querySelector(`#brettT input[data-k="${k}"][data-f="i"]`).value || '').replace(',', '.'));
+    const m = MAT[b.m || 'ko'], R = m.rho * 1.025 / area(b.d), cell = $('bm' + k);
+    if (u > 0 && i > 0){ const Rm = u / i, dv = (Rm / R - 1) * 100; devs.push(dv); cell.textContent = sig(Rm) + ' Ω (' + (dv > 0 ? '+' : '') + nf(dv, 0) + ' %)'; } else cell.textContent = '–'; });
+  const n = $('brettNote');
+  if (!devs.length){ n.textContent = 'Konstantan (Ko) nach Tabellenbuch: ρ = 0,49 Ω·mm²/m; Messing (Ms): Literaturwert 0,07.'; return; }
+  const avg = devs.reduce((a, b) => a + b, 0) / devs.length;
+  n.textContent = Math.abs(avg) < 6 ? 'Messung und Rechnung passen gut zusammen.'
+    : avg < 0 ? 'Gemessen deutlich kleiner als gerechnet. Übergangswiderstände würden den Wert vergrößern, nicht verkleinern. Prüfen: Wird der Strom richtig abgelesen? Ist der Durchmesser größer? Ist der Werkstoff ein anderer (Nickelin: ρ = 0,40, also etwa −18 %)?'
+    : 'Gemessen größer als gerechnet. Möglich: Übergangswiderstände an Klemmen und Messleitungen (dann die Spannung direkt an den Drahtenden abgreifen), warmer Draht, dünnerer Durchmesser.';
+}
+brettTable(); brettCalc();
+
+/* ================= Ansichten (Reiter) ================= */
+const TABS = [
+  {id:'im', name:'Im Draht', ph:'ohne Spannung', set:{I:0, mat:'cu', d:0.5, L:1, T:20}, view:'iso',
+   title:'Atomrümpfe und freie Elektronen',
+   text:'Im Metall sitzen die Atomrümpfe fest im Gitter und zittern um ihren Platz. Dazwischen flitzen freie Elektronen kreuz und quer. Beobachte die weiße Spur eines Elektrons: Kommt es ohne Spannung irgendwo an?',
+   expl:['Ohne Spannung bewegen sich die freien Elektronen zwar sehr schnell, aber ungeordnet in alle Richtungen. Im Mittel kommen sie nirgendwo an: Es fließt kein Strom.', 'Dabei stoßen sie immer wieder an die zitternden Atomrümpfe (Lichtblitze). Ein Atomrumpf ist der Atomkern mit den inneren Elektronen, die fest an ihn gebunden sind (bei Kupfer 28 von 29; im Modell kreisen stellvertretend 3 blasse Punkte um jeden Kern, Schalter „Gebundene Elektronen“). Nur das äußere Elektron ist frei beweglich. Weil es fehlt, ist der Atomrumpf positiv geladen.']},
+  {id:'strom', name:'Strom', ph:'Spannung angelegt', set:{I:1, mat:'cu', d:0.5, L:1, T:20}, view:'side',
+   title:'Strom fließt: Die Elektronen driften',
+   text:'Jetzt liegt Spannung an. Beobachte die Spur: Wohin kommt das Elektron im Lauf der Zeit? Ändere den Strom mit dem Regler unten und vergleiche.',
+   expl:['Die Spannung treibt die Elektronen vom Minuspol zum Pluspol (blaue Pfeile). Zwischen zwei Stößen werden sie ein wenig in diese Richtung schneller. Beim Stoß geben sie die gewonnene Energie an den Atomrumpf ab und fliegen in eine zufällige Richtung weiter.', 'So entsteht eine langsame Drift. Im echten Draht ist sie winzig: Bruchteile eines Millimeters pro Sekunde (Anzeige rechts). Die Energie aus den Stößen bringt die Atomrümpfe stärker zum Zittern, der Draht wird warm. Die technische Stromrichtung (roter Pfeil) zeigt vom Plus- zum Minuspol, also gegen die Bewegung der Elektronen.']},
+  {id:'laenge', name:'Länge', ph:'1 m oder 2 m', set:{I:1, mat:'ko', d:0.5, L:1, T:20}, view:'side',
+   title:'Was ändert sich mit der Länge?',
+   text:'Vergleiche 1 m und 2 m (links bei „Länge“) bei gleichem Strom. Achte auf die blauen Antriebspfeile und auf die Spannung am Draht.',
+   expl:['Auf jedem Stück Draht stoßen die Elektronen gleich oft an. Ein doppelt so langer Draht hat doppelt so viele Stücke hintereinander.', 'Damit derselbe Strom fließt, braucht jedes Stück denselben Antrieb. Über die ganze Länge braucht man also die doppelte Spannung: Der doppelt so lange Draht hat den doppelten Widerstand.']},
+  {id:'quer', name:'Querschnitt', ph:'dick oder dünn', set:{I:1, mat:'ko', d:1, L:1, T:20}, view:'cut',
+   title:'Was ändert sich mit dem Querschnitt?',
+   text:'Schau in den Querschnitt (Ansicht ⊙ A) und vergleiche die Durchmesser bei gleichem Strom. Wie viele Elektronen sind nebeneinander unterwegs? Wie schnell müssen sie driften?',
+   expl:['Ein dicker Draht hat mehr freie Elektronen nebeneinander, wie eine Autobahn mit mehr Spuren. Im dünnen Draht müssen weniger Elektronen denselben Strom tragen. Jedes muss schneller driften, und dafür braucht es mehr Antrieb, also mehr Spannung.', 'Achtung, häufiger Denkfehler: Die Elektronen drängeln sich im dünnen Draht nicht und stoßen dort auch nicht öfter an. Wie oft sie anstoßen, hängt vom Werkstoff und von der Temperatur ab (Anzeige „Stöße“). Halber Durchmesser heißt ein Viertel der Querschnittsfläche und damit der vierfache Widerstand.']},
+  {id:'stoff', name:'Werkstoff', ph:'Cu, Ag, Messing, Konstantan', set:{I:1, mat:'cu', d:0.5, L:1, T:20}, view:'iso',
+   title:'Was ändert sich mit dem Werkstoff?',
+   text:'Vergleiche Kupfer, Silber, Messing und Konstantan bei gleichem Strom. Achte auf das Gitter, auf die Lichtblitze der Stöße und auf den Antrieb.',
+   expl:['In reinen Metallen wie Kupfer und Silber sitzen die Atomrümpfe ordentlich im Gitter. Die Elektronen kommen weit, bevor sie anstoßen.', 'In einer Legierung sind verschiedene Atome gemischt: Messing aus Kupfer und Zink, Konstantan aus Kupfer und Nickel. Das Gitter ist unregelmäßig, die Elektronen stoßen viel öfter an. Konstantan hat deshalb etwa den 28-fachen spezifischen Widerstand von Kupfer. Silber leitet nur etwa 6 % besser als Kupfer, ist aber viel teurer.']},
+  {id:'temp', name:'Temperatur', ph:'kalt oder warm', set:{I:1, mat:'cu', d:0.5, L:1, T:20}, view:'iso',
+   title:'Was ändert sich, wenn der Draht warm wird?',
+   text:'Drück links auf „Erwärmen“, erst bei Kupfer, dann bei Konstantan. Beobachte das Zittern der Atomrümpfe und den Widerstand.',
+   expl:['Wärme heißt: Die Atomrümpfe zittern stärker. Bei Kupfer stoßen die Elektronen dann öfter an, der Widerstand steigt, um etwa 0,4 % je Kelvin. Metalle leiten warm also schlechter als kalt (Kaltleiter).', 'Bei Konstantan stoßen die Elektronen wegen des unregelmäßigen Gitters schon kalt dauernd an. Das stärkere Zittern fällt dagegen kaum ins Gewicht: Der Widerstand bleibt fast gleich. Darum nimmt man Konstantan für Messwiderstände.']},
+  {id:'frei', name:'Frei', ph:'alles einstellbar', set:null, view:null,
+   title:'Frei ausprobieren',
+   text:'Stell Werkstoff, Durchmesser, Länge, Temperatur und Strom frei ein. Stelle vorher eine Vermutung auf und prüfe sie an den Messwerten.',
+   expl:['Zusammengefasst: R = ρ · l / A. Der Widerstand wächst mit der Länge l, sinkt mit der Querschnittsfläche A und hängt über den spezifischen Widerstand ρ vom Werkstoff ab.', 'Mit der Temperatur: R<sub>ϑ</sub> = R<sub>20</sub> · (1 + α · Δϑ). Die Werte für ρ und α stehen im Tabellenbuch (Abschnitt Werkstoffe).']}
+];
+const tabList = $('tabList');
+TABS.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.role = 'tab'; b.textContent = t.name; b.addEventListener('click', () => goTab(k)); tabList.appendChild(b); });
+$('tabPrev').addEventListener('click', () => goTab(S.tab - 1)); $('tabNext').addEventListener('click', () => goTab(S.tab + 1));
+function goTab(k){
+  if (k < 0 || k >= TABS.length) return; S.tab = k; const t = TABS[k];
+  [...tabList.children].forEach((b, i) => { b.setAttribute('aria-selected', String(i === k)); if (i === k) b.scrollIntoView({block:'nearest', inline:'nearest'}); });
+  $('tabPrev').disabled = k === 0; $('tabNext').disabled = k === TABS.length - 1;
+  if (t.set){ let rebuild = false;
+    if (t.set.mat !== S.mat || t.set.d !== S.d || t.set.L !== S.L) rebuild = true;
+    S.mat = t.set.mat; S.d = t.set.d; S.L = t.set.L; S.T = t.set.T; S.Tgoal = null;
+    if (S.mode === 'I') S.I = t.set.I; else S.U = t.set.I > 0 ? Math.max(S.U, 0.5) : 0;
+    ionAnchorIdx = -1; if (rebuild || !ionMesh) buildWire(); heatBtn(); syncT(); }
+  if (t.view){ S.view = t.view; setViewBtn(S.view); applyVisibility(); fitCamera(true); }
+  $('nPh').textContent = t.ph; $('nTitle').textContent = t.title; $('nText').textContent = t.text;
+  $('nExplBody').innerHTML = t.expl.map(s => '<p>' + s + '</p>').join(''); $('nExpl').open = false;
+  trailCount = 0; refreshSegs(); syncSlider(); updateNumbers();
+}
+
+/* ================= Start ================= */
+function resize(){ const w = cv.clientWidth, h = cv.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+window.addEventListener('resize', () => { resize(); if (!cam.goal) fitCamera(false); });
+if (window.matchMedia('(max-width:900px)').matches){ $('pSet').classList.add('is-collapsed'); $('pSet').querySelector('.cpanel__head').setAttribute('aria-expanded', 'false'); }
+resize(); buildWire(); goTab(0); setViewBtn(S.view);
+const intro = $('intro');
+function start(){ if (!document.body.classList.contains('is-intro')) return; intro.classList.add('is-leaving'); document.body.classList.remove('is-intro'); lblLayer.classList.toggle('is-hidden', !S.labels); setTimeout(() => intro.remove(), 1100); }
+intro.addEventListener('click', start); intro.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') start(); });
+requestAnimationFrame(t => { last = t; step(t); });
+})();
+</script>
+
+<footer id="hfs-foot" class="hfs-foot"><a class="hfs-ccb" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10.4 9.7a2.8 2.8 0 1 0 0 4.6M16.6 9.7a2.8 2.8 0 1 0 0 4.6" stroke-linecap="round"/></g></svg>CC BY-NC-SA 4.0</a><span>Idee und Design: Pablo Disson · Hans-Freudenberg-Schule Weinheim · umgesetzt mit Claude (KI von Anthropic)</span><a href="hinweise.html">Hinweise und Haftung · Nutzung auf eigene Gefahr</a></footer>
+<script src="hfs-app.js"></script>
+</body>
+</html>

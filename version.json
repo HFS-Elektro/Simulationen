@@ -1,10 +1,11 @@
 {
- "stand": "17.12.2026",
+ "stand": "19.12.2026",
  "apps": {
   "lf1-werkbank": "45dfe8ecf0a3",
   "wechselstromgenerator-3d": "ceb1b6012e83",
   "effektivwert": "a7699ae05175",
   "transformator": "f5f1daa91e35",
+  "draht-widerstand": "9b63eb282d2e",
   "rlc-labor": "0f18c786630a",
   "leistung-wechselstrom": "799baf9b9a1a",
   "kompensationsrechner": "e56d376dd134",
