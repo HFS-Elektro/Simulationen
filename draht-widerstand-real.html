@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="draht-widerstand-real|sim|4f6c163dc686">
+<meta name="hfs-app" content="draht-widerstand-real|sim|960c9c257a51">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Was passiert im Draht? –">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -642,7 +642,8 @@ HUD.forEach(h => { const b = document.createElement('div'); b.className = 'panel
   b.innerHTML = `<span class="hudbox__name">${h.name}</span><span class="hudbox__note"></span><span class="hudbox__reading"><span class="hudbox__value">–</span><span class="hudbox__unit">${h.unit}</span></span>`;
   $('hudBoxes').appendChild(b); hudEls[h.key] = {v:b.querySelector('.hudbox__value'), n:b.querySelector('.hudbox__note')}; });
 $('hudBar').addEventListener('click', () => { const f = $('hud').classList.toggle('is-folded'); $('hudBar').setAttribute('aria-expanded', String(!f)); });
-function heatNote(Pm){ if (Pm < 0.05) return 'bleibt kalt'; if (Pm < 1) return 'kaum warm'; if (Pm < 3) return 'warm'; if (Pm < 6) return 'heiß'; return 'sehr heiß – nicht anfassen'; }
+/* Ein dünner Draht hat weniger Oberfläche: maßgeblich ist Leistung je Meter und je mm Durchmesser (Stützwerte: Ø 0,5 bei 1 A ≈ 60 °C, Ø 0,35 bei 0,9 A ≈ 87 °C) */
+function heatNote(Pm){ const q = Pm / S.d; if (q < 0.05) return 'bleibt kalt'; if (q < 0.4) return 'kaum warm'; if (q < 1.8) return 'warm'; if (q < 4.5) return 'heiß'; return 'sehr heiß – nicht anfassen'; }
 function updateNumbers(){
   const p = phys();
   hudEls.r.v.textContent = sig(p.R);
@@ -709,7 +710,7 @@ try { if (sessionStorage.getItem('draht-lehrkraft') === '1') unlock(); } catch(e
 document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m;
   document.querySelectorAll('#segMode button').forEach(x => x.classList.toggle('on', x === b)); modeLine(); applyVisibility(); syncSlider(); updateNumbers(); }));
 function modeLine(){ $('modeLine').textContent = S.mode === 'I'
-  ? 'Wie am Drahtbrett: Alle Drähte in Reihe, der Strom ist überall gleich. Verglichen wird die Spannung, die der Draht braucht.'
+  ? 'Wie bei Drähten in Reihe: Der Strom ist überall gleich. Verglichen wird die Spannung, die der Draht braucht.'
   : 'Das Netzgerät hält die Spannung fest. Gezählt wird, wie viele Elektronen durch die Zählfläche kommen: Der Strom ist das Ergebnis.'; }
 modeLine();
 const BRETT = [{d:1}, {d:0.7}, {d:0.7}, {d:0.5}, {d:0.35}, {d:0.5, m:'ms'}];
@@ -730,6 +731,7 @@ function brettCalc(){
   if (!devs.length){ n.textContent = 'Konstantan (Ko) nach Tabellenbuch: ρ = 0,49 Ω·mm²/m; Messing (Ms): Literaturwert 0,07.'; return; }
   const avg = devs.reduce((a, b) => a + b, 0) / devs.length;
   n.textContent = Math.abs(avg) < 6 ? 'Messung und Rechnung passen gut zusammen.'
+    : avg < 0 && avg > -11 ? 'Gemessen etwas kleiner als gerechnet. Das ist normal: Durchmesser, Länge und Werkstoff haben Toleranzen. Schon 3 % mehr Durchmesser bedeuten rund 6 % weniger Widerstand.'
     : avg < 0 ? 'Gemessen deutlich kleiner als gerechnet. Übergangswiderstände würden den Wert vergrößern, nicht verkleinern. Prüfen: Wird der Strom richtig abgelesen? Ist der Durchmesser größer? Ist der Werkstoff ein anderer (Nickelin: ρ = 0,40, also etwa −18 %)?'
     : 'Gemessen größer als gerechnet. Möglich: Übergangswiderstände an Klemmen und Messleitungen (dann die Spannung direkt an den Drahtenden abgreifen), warmer Draht, dünnerer Durchmesser.';
 }

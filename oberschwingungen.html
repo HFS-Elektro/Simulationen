@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="oberschwingungen|sim|816cc5dc6bad">
+<meta name="hfs-app" content="oberschwingungen|sim|74c4e8f654f8">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Oberschwingungen und N-L">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -150,9 +150,9 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
           <button type="button" data-v="fu">Frequenzumrichter</button>
         </div>
         <div class="ctls">
-          <div class="ctl"><label for="h3"><span class="c-h3">3. OS (150 Hz)</span> <output for="h3"></output></label><input type="range" id="h3" min="0" max="100" step="1" value="75"></div>
-          <div class="ctl"><label for="h5"><span class="c-h5">5. OS (250 Hz)</span> <output for="h5"></output></label><input type="range" id="h5" min="0" max="100" step="1" value="45"></div>
-          <div class="ctl"><label for="h7"><span class="c-h7">7. OS (350 Hz)</span> <output for="h7"></output></label><input type="range" id="h7" min="0" max="100" step="1" value="20"></div>
+          <div class="ctl"><label for="h3"><span class="c-h3">3. Teilschw. (150 Hz)</span> <output for="h3"></output></label><input type="range" id="h3" min="0" max="100" step="1" value="75"></div>
+          <div class="ctl"><label for="h5"><span class="c-h5">5. Teilschw. (250 Hz)</span> <output for="h5"></output></label><input type="range" id="h5" min="0" max="100" step="1" value="45"></div>
+          <div class="ctl"><label for="h7"><span class="c-h7">7. Teilschw. (350 Hz)</span> <output for="h7"></output></label><input type="range" id="h7" min="0" max="100" step="1" value="20"></div>
         </div>
         <div class="seg" id="shape" role="group" aria-label="Phasenlage">
           <button type="button" data-v="peak" aria-pressed="true">spitze Kurve</button>
@@ -167,11 +167,11 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
         <dl class="vals">
           <div><dt>Außenleiterstrom I<sub>L</sub></dt><dd class="c-i" id="vIL"></dd></div>
           <div><dt>THD des Stroms</dt><dd id="vTHD"></dd></div>
-          <div><dt>Anteil 3. OS an I<sub>L</sub></dt><dd class="c-h3" id="vA3"></dd></div>
+          <div><dt>Anteil 3. Teilschwingung (I<sub>3</sub> / I<sub>1</sub>)</dt><dd class="c-h3" id="vA3"></dd></div>
           <div><dt>Neutralleiterstrom I<sub>N</sub></dt><dd class="c-i1" id="vIN"></dd></div>
           <div><dt>I<sub>N</sub> / I<sub>L</sub></dt><dd id="vRat"></dd></div>
         </dl>
-        <p class="formula">I<sub>N</sub> = 3 · I<sub>3. OS</sub> · I<sub>L</sub> = √(I₁² + I₃² + I₅² + I₇²)</p>
+        <p class="formula">I<sub>N</sub> = 3 · I₃<br>I<sub>L</sub> = √(I₁² + I₃² + I₅² + I₇²)</p>
         <p class="note" id="vde" aria-live="polite"></p>
       </section>
     </div>
@@ -187,7 +187,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
     </ol>
     <details><summary>Lösungen anzeigen</summary>
       <p>1. Bei Sinus ist I<sub>N</sub> = 0 A. Die 5. und 7. Teilschwingung heben sich im N-Leiter ebenfalls auf – I<sub>N</sub> bleibt 0 A. Nur die 3. (und 9., 15. …) addieren sich.
-      2. Etwa ab einem Drittel (rund 33 %) Anteil der 3. Teilschwingung am Außenleiterstrom ist I<sub>N</sub> &gt; I<sub>L</sub>.
+      2. Ohne 5. und 7. Teilschwingung ab rund 35 % der Grundschwingung (I₃ = 3,5 A → I<sub>N</sub> = 10,6 A, I<sub>L</sub> = 10,6 A). Sind auch die 5. und 7. dabei, ist I<sub>L</sub> größer und die Grenze liegt etwas höher.
       3. Die 3. Teilschwingung hat die dreifache Frequenz. Aus 120° Versatz werden 3 · 120° = 360° – die drei Zeiger zeigen in dieselbe Richtung und addieren sich.
       4. Anteil über 15 % bis 33 %: Bemessung nach dem Außenleiterstrom mit Umrechnungsfaktor 0,86.</p>
     </details>
@@ -528,14 +528,14 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
   bindSeg("shape", (v) => { shape = v; });
   function res() {
     const IL = I1 * Math.sqrt(1 + H[3] ** 2 + H[5] ** 2 + H[7] ** 2), I3 = I1 * H[3], IN = 3 * I3;
-    const thd = Math.sqrt(H[3] ** 2 + H[5] ** 2 + H[7] ** 2), a3 = I3 / IL;
+    const thd = Math.sqrt(H[3] ** 2 + H[5] ** 2 + H[7] ** 2), a3 = H[3];
     setText("vIL", nf(IL, 1) + " A"); setText("vTHD", nf(thd * 100, 0) + " %"); setText("vA3", nf(a3 * 100, 0) + " %");
     setText("vIN", nf(IN, 1) + " A"); setText("vRat", nf(IN / IL, 2));
     const band = a3 <= 0.15 ? `bis 15 %: Bemessung nach dem Außenleiterstrom ${nf(IL, 1)} A, Faktor 1,0.`
-      : a3 <= 0.33 ? `über 15 % bis 33 %: Bemessung nach dem Außenleiterstrom, Faktor 0,86 → I<sub>z</sub> ≥ ${nf(IL / 0.86, 1)} A.`
-      : a3 <= 0.45 ? `über 33 % bis 45 %: Bemessung nach dem Neutralleiterstrom, Faktor 0,86 → I<sub>z</sub> ≥ ${nf(IN / 0.86, 1)} A.`
+      : a3 <= 0.33 ? `über 15 % bis 33 %: Bemessung nach dem Außenleiterstrom, Faktor f₃ = 0,86 → I<sub>r</sub> = I<sub>L</sub> / f₃ = ${nf(IL / 0.86, 1)} A.`
+      : a3 <= 0.45 ? `über 33 % bis 45 %: Bemessung nach dem Neutralleiterstrom, Faktor f₃ = 0,86 → I<sub>r</sub> = I<sub>N</sub> / f₃ = ${nf(IN / 0.86, 1)} A.`
       : `über 45 %: Bemessung nach dem Neutralleiterstrom ${nf(IN, 1)} A, Faktor 1,0.`;
-    $("#vde").innerHTML = (IN > IL ? `<span class="badge warn">N stärker belastet als die Außenleiter</span> ` : "") + `Anteil der 3. OS ${band}`;
+    $("#vde").innerHTML = (IN > IL ? `<span class="badge warn">N stärker belastet als die Außenleiter</span> ` : "") + `Anteil der 3. Teilschwingung ${band}`;
     spec();
   }
   function spec() {
@@ -548,7 +548,7 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     const R = Math.min(W, Hh) / 2 - 14, ox = W / 2, oy = Hh / 2, PC = [COL.i1, COL.i2, COL.i3];
     c.strokeStyle = COL.grid; c.beginPath(); c.arc(ox, oy, R, 0, TAU); c.stroke();
     let sx = 0, sy = 0;
-    const L = k === 1 ? 0.5 : 0.3 * H[3];
+    const L = k === 1 ? 0.5 : 0.3 * H[3] * sgn(3);
     for (let p = 0; p < 3; p++) { const ang = k * (a - p * 120 * DEG); const x = Math.cos(ang) * L, y = Math.sin(ang) * L; arrow(c, ox, oy, ox + R * x, oy - R * y, PC[p], 2.4 - p * 0.4, 8); sx += x; sy += y; }
     if (k === 3) arrow(c, ox, oy, ox + R * sx * 0.98, oy - R * sy * 0.98, COL.i1, 2, 8, [4, 3]);
     else { c.fillStyle = COL.i1; c.beginPath(); c.arc(ox, oy, 4, 0, TAU); c.fill(); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="oberschwingungen-spektrum|sim|93de7adef159">
+<meta name="hfs-app" content="oberschwingungen-spektrum|sim|2e22b7887f05">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Oberschwingungen: Zeiger">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -124,7 +124,7 @@ sub { font-size: .72em; }
         <div class="btns drei" role="group" aria-label="Grundformen">
           <button type="button" data-v="rechteck">Rechteck</button>
           <button type="button" data-v="dreieck">Dreieck</button>
-          <button type="button" data-v="trapez">Trapez</button>
+          <button type="button" data-v="trapez">Gekappter Sinus</button>
         </div>
         <p class="beschr" id="beschr"></p>
         <div class="sub" id="subDimmer" hidden>
@@ -197,9 +197,9 @@ sub { font-size: .72em; }
     dimmer: { name: "Dimmer (Phasenanschnitt)", text: "Triac-Dimmer mit ohmscher Last: Der Strom setzt erst beim Zündwinkel α ein. Je größer α, desto stärker die Oberschwingungen – und die Grundschwingung eilt nach, obwohl die Last ohmsch ist.", f: (t) => { const a = +$("alpha").value, x = deg(t); return (x >= a && x < 180) || x >= 180 + a ? sin(t) : 0; } },
     buero: { name: "Bürogebäude", text: "Viele Verbraucher an einem Außenleiter: Ihre Ströme addieren sich. Teilschwingungen mit unterschiedlicher Phasenlage heben sich teilweise auf.", f: null },
     eigen: { name: "Eigene Kurve", text: "Stelle die Amplituden selbst ein und beobachte Kurvenform, Spektrum und THD.", f: null },
-    rechteck: { name: "Rechteck", text: "Grundform Rechteck: alle ungeraden Teilschwingungen, Amplitude 1/ν der Grundschwingung. Ideal: Scheitelfaktor 1 – mit endlich vielen Teilschwingungen bleibt an den Kanten ein kleiner Überschwinger.", f: (t) => (deg(t) < 180 ? 1 : -1) },
+    rechteck: { name: "Rechteck", text: "Grundform Rechteck: alle ungeraden Teilschwingungen, Amplitude 1/ν der Grundschwingung. Ideal: Scheitelfaktor 1 – mit endlich vielen Teilschwingungen bleibt an den Kanten ein Überschwinger. Er wird mit jeder Teilschwingung schmaler, aber nicht kleiner.", f: (t) => (deg(t) < 180 ? 1 : -1) },
     dreieck: { name: "Dreieck", text: "Grundform Dreieck: ungerade Teilschwingungen, Amplitude nur 1/ν² – sie verschwinden schnell. Scheitelfaktor √3 ≈ 1,73.", f: (t) => { const x = deg(t); return x < 90 ? x / 90 : x < 270 ? (180 - x) / 90 : (x - 360) / 90; } },
-    trapez: { name: "Trapez", text: "Grundform Trapez (abgeflachter Sinus, wie bei verzerrter Netzspannung): Mischung aus Sinus und Rechteck.", f: (t) => Math.max(-1, Math.min(1, 1.6 * sin(t))) },
+    trapez: { name: "Gekappter Sinus", text: "Sinus mit abgeschnittener Kuppe, fast ein Trapez. Ähnlich abgeflacht sieht eine verzerrte Netzspannung aus.", f: (t) => Math.max(-1, Math.min(1, 1.6 * sin(t))) },
   };
   const MIX = [
     { k: "heizung", name: "Heizung, Kaffeemaschine", w: 20 },
@@ -426,6 +426,7 @@ sub { font-size: .72em; }
   // ---------- Messwerte ----------
   function messen() {
     const Cmp = komp(), amp = +$("amp").value, f1 = +$("frq").value;
+    if (!K[0].A) { $("meter").innerHTML = "<dt>Strom I</dt><dd>0 A</dd>"; $("formel").textContent = "Kein Verbraucher eingeschaltet."; $("sel").innerHTML = '<option value="0">keine hervorheben</option>'; sel = 0; $("einzel").innerHTML = ""; return; }
     const eff = (A) => A * amp / Math.SQRT2;
     const I1 = eff(1), Ioss = Math.sqrt(Cmp.filter((k) => k.n > 1).reduce((s, k) => s + eff(k.A) ** 2, 0));
     const I = Math.hypot(I1, Ioss);
@@ -448,6 +449,8 @@ sub { font-size: .72em; }
     $("formel").innerHTML = os.length
       ? `THD<sub>I</sub> = √(${glied}) / I<sub>1</sub><br>= √(${zahl}) / ${fmt(I1, 2)} A<br>= ${fmt(Ioss, 2)} A / ${fmt(I1, 2)} A = <b>${fmt(thd * 100, 1)} %</b>`
       : `THD<sub>I</sub> = 0 % – keine Oberschwingungen ${+$("anz").value === 1 ? "eingerechnet" : "vorhanden"}`;
+    const voll = Math.sqrt(K.filter((k) => k.n > 1).reduce((s, k) => s + k.A ** 2, 0));
+    if (Math.abs(voll - thd) > 0.0005) $("formel").innerHTML += `<br>Gerechnet nur bis zur ${nBis()}. Teilschwingung. Mit allen bis zur ${NMAX}.: <b>${fmt(voll * 100, 1)} %</b>`;
     // Auswahl einzelner Teilschwingung
     const s = $("sel"), opts = K.filter((k) => k.A > 0 && k.n <= NMAX).map((k) => k.n);
     s.innerHTML = `<option value="0">keine hervorheben</option>` + opts.map((n) => `<option value="${n}">ν = ${n} (${Math.round(n * f1)} Hz)</option>`).join("");

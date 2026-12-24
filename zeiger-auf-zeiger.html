@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="zeiger-auf-zeiger|sim|568298511387">
+<meta name="hfs-app" content="zeiger-auf-zeiger|sim|f8d1b6ef5943">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Zeiger auf Zeiger">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -67,7 +67,7 @@ sub { font-size: .7em; }
       <div class="eyebrow">Ausblick · Oberschwingungen</div>
       <h1>Zeiger auf Zeiger</h1>
     </div>
-    <p class="lead">Am Ende des 50-Hz-Zeigers dreht sich ein kleinerer Zeiger dreimal, fünfmal oder siebenmal so schnell. Die Spitze der Kette zeichnet den verzerrten Strom – genau so setzt ein Netzanalysator ein Signal aus Grund- und Oberschwingungen zusammen.</p>
+    <p class="lead">Am Ende des 50-Hz-Zeigers dreht sich ein kleinerer Zeiger dreimal, fünfmal oder siebenmal so schnell. Die Spitze der Kette zeichnet den verzerrten Strom – ein Netzanalysator macht es umgekehrt: Er zerlegt den gemessenen Strom in Grund- und Oberschwingungen.</p>
   </header>
 
   <div class="presets" role="group" aria-label="Beispiele">
@@ -128,7 +128,7 @@ sub { font-size: .7em; }
       <p>1. Beim reinen Sinus läuft die Zeigerspitze auf einem Kreis, der Strom ist sinusförmig. Beim LED-Netzteil drehen sich am Ende des 50-Hz-Zeigers zusätzlich ein 150-Hz-Zeiger (3. Teilschwingung, 45 %) und ein 250-Hz-Zeiger (5. Teilschwingung, 20 %). Die Bahn wird zu einer Schleifenform, der Strom wird spitz und schmal – typisch für Netzteile mit Gleichrichter und Ladekondensator, die nur im Scheitel der Spannung Strom ziehen.
       2. THD<sub>I</sub> = √(0,45² + 0,20²) = √0,2425 ≈ 0,49 = 49 %. I<sub>eff</sub> / I<sub>1,eff</sub> = √(1 + 0,2425) ≈ 1,11: Der Effektivwert des Stroms ist um 11 % größer als der der Grundschwingung. Leitungen und Sicherungen werden stärker belastet, obwohl nur die Grundschwingung Wirkleistung überträgt.
       3. LED-Netzteil: I<sub>N</sub> / I<sub>L</sub> ≈ 1,2 – der Neutralleiter führt mehr Strom als ein Außenleiter. Die 3. Teilschwingungen der drei Außenleiter sind um 3 · 120° = 360° verschoben, also gleichphasig, und addieren sich im N-Leiter: 3 · 45 % = 135 % der Grundschwingung. Frequenzumrichter: Er erzeugt vor allem die 5. und 7. Teilschwingung. Diese heben sich im N-Leiter wie die Grundschwingung auf, I<sub>N</sub> ≈ 0.
-      4. Der N-Leiter darf nicht kleiner als die Außenleiter gewählt werden. Bei einem hohen Anteil der 3. Teilschwingung muss der Querschnitt nach dem N-Leiterstrom bemessen werden (Reduktionsfaktoren nach DIN VDE 0100-520, Anhang E), sonst wird der N-Leiter überlastet, ohne dass eine Sicherung auslöst.</p>
+      4. Der N-Leiter darf nicht kleiner als die Außenleiter gewählt werden. Bei einem hohen Anteil der 3. Teilschwingung muss der Querschnitt nach dem N-Leiterstrom bemessen werden (Reduktionsfaktoren f₃ im Tabellenbuch, Abschnitt „Leitungsberechnung bei Oberschwingungen“), sonst wird der N-Leiter überlastet, ohne dass eine Sicherung auslöst.</p>
     </details>
   </section>
 </div>
@@ -252,7 +252,7 @@ sub { font-size: .7em; }
     let html = `<dt>Grundschwingung</dt><dd>50 Hz · 100 %</dd>`;
     html += `<dt>${p.nA}. Teilschw.</dt><dd>${p.nA * 50} Hz · ${pct(p.aA)}</dd>`;
     html += `<dt>${p.nB}. Teilschw.</dt><dd>${p.nB * 50} Hz · ${pct(p.aB)}</dd>`;
-    html += `<dt>THD<sub>I</sub></dt><dd>${(Math.sqrt(p.aA ** 2 + p.aB ** 2) * 100).toFixed(1)} %</dd>`;
+    html += `<dt>THD<sub>I</sub></dt><dd>${(Math.sqrt(Math.max(0, p.aA ** 2 + p.aB ** 2 + (p.nA === p.nB ? 2 * p.aA * p.aB * Math.cos(rad(p.pA - p.pB)) : 0))) * 100).toFixed(1)} %</dd>`;
     html += `<dt>I<sub>eff</sub> / I<sub>1,eff</sub></dt><dd>${(rms / (1 / Math.SQRT2)).toFixed(2)}</dd>`;
     if (showN) html += `<dt>I<sub>N</sub> / I<sub>L</sub></dt><dd>${(rmsN / rms).toFixed(2)}</dd>`;
     $("meter").innerHTML = html;

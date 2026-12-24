@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="leitungsdimensionierung|sim|e12dd1c29285">
+<meta name="hfs-app" content="leitungsdimensionierung|sim|7210ce36c4ad">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Leitungsdimensionierung">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -170,7 +170,7 @@ table.qs tr.pick td:first-child { box-shadow: inset 4px 0 0 var(--ok) }
       </section>
 
       <section class="panel">
-        <header><h2>Stromkreis im Bild</h2><small>gelbe Punkte = Strom · je schneller, desto höher die Stromdichte</small></header>
+        <header><h2>Stromkreis im Bild</h2><small>rote Punkte = Strom · je schneller, desto höher die Stromdichte</small></header>
         <div class="stage-g scroll"><svg id="gCirc" class="gfx" viewBox="0 0 520 236" role="img" aria-label="Verteiler, Leitung und Verbraucher mit Spannungsverlauf entlang der Leitung"></svg></div>
       </section>
       <section class="panel">
@@ -249,7 +249,7 @@ table.qs tr.pick td:first-child { box-shadow: inset 4px 0 0 var(--ok) }
     <details><summary>Lösungen anzeigen</summary>
       <p>1. 1 Stromkreis: 1,5 mm² (16 A erforderlich, 17,5 A vorhanden). 2 und 3 Stromkreise: 2,5 mm² (20 A bzw. 22,9 A erforderlich, 24 A vorhanden). Ab 4 Stromkreisen (f<sub>2</sub> = 0,65 → 24,6 A erforderlich): 4 mm². Je mehr Leitungen gebündelt sind, desto schlechter wird die Wärme abgeführt.
       2. l<sub>max</sub> ≈ 30 m mit 2,5 mm² (bei 3 % und I<sub>n</sub> = 16 A); darüber wird 4 mm² gewählt (l<sub>max</sub> ≈ 48 m).
-      3. f<sub>1</sub> sinkt auf 0,71 – die Leitung kann ihre Wärme schlechter abgeben, die erforderliche Belastbarkeit steigt, evtl. wird ein größerer Querschnitt nötig.
+      3. f<sub>1</sub> sinkt auf 0,71 – die Leitung kann ihre Wärme schlechter abgeben, die erforderliche Belastbarkeit steigt. Bei der Pumpe bleibt es trotzdem beim selben Querschnitt, weil dort der Spannungsfall entscheidet und nicht die Erwärmung.
       4. In A1 staut sich die Wärme in der Dämmung, in E wird sie frei an die Luft abgegeben. E erlaubt deutlich höhere Ströme.</p>
     </details>
   </section>

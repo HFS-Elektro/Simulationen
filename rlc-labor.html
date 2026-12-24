@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="rlc-labor|sim|59bcaa5f9c26">
+<meta name="hfs-app" content="rlc-labor|sim|fbd8ad38e5c1">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="R-L-C-Labor">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -558,13 +558,13 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     line(xS, yT, xS, (yT + yB) / 2 - 14); line(xS, (yT + yB) / 2 + 14, xS, yB);
     const comp = (type, x, y, horiz) => {
       const s = 46;
-      if (type === "R") { if (horiz) { c.strokeRect(x - s / 2, y - 8, s, 16); } else { c.strokeRect(x - 8, y - s / 2, 16, s); } label(c, "R", horiz ? x : x + 20, horiz ? y - 18 : y, COL.ink, { size: 12 }); }
+      if (type === "R") { if (horiz) { c.strokeRect(x - s / 2, y - 8, s, 16); } else { c.strokeRect(x - 8, y - s / 2, 16, s); } label(c, "R", horiz ? x : x - 20, horiz ? y - 18 : y, COL.ink, { size: 12 }); }
       if (type === "L") { c.save(); c.lineWidth = 2.2; c.beginPath();
         for (let k = 0; k < 4; k++) { if (horiz) c.arc(x - s / 2 + 5.75 + k * 11.5, y, 5.75, Math.PI, 0); else c.arc(x, y - s / 2 + 5.75 + k * 11.5, 5.75, -Math.PI / 2, Math.PI / 2); }
-        c.stroke(); c.restore(); label(c, "L", horiz ? x : x + 20, horiz ? y - 18 : y, COL.ink, { size: 12 }); }
+        c.stroke(); c.restore(); label(c, "L", horiz ? x : x - 20, horiz ? y - 18 : y, COL.ink, { size: 12 }); }
       if (type === "C") { c.save(); c.lineWidth = 2.6;
         if (horiz) { line(x - 4, y - 12, x - 4, y + 12); line(x + 4, y - 12, x + 4, y + 12); } else { line(x - 12, y - 4, x + 12, y - 4); line(x - 12, y + 4, x + 12, y + 4); }
-        c.restore(); label(c, "C", horiz ? x : x + 22, horiz ? y - 20 : y, COL.ink, { size: 12 }); }
+        c.restore(); label(c, "C", horiz ? x : x - 24, horiz ? y - 20 : y, COL.ink, { size: 12 }); }
       return s;
     };
     const parts = mode === "R" ? ["R"] : mode === "L" ? ["L"] : mode === "C" ? ["C"] : ["R", mode[1]];
@@ -591,7 +591,7 @@ function fillBetween(ctx, A, f, g, x0, x1, color, alpha = 0.25, cond = null) {
     if (res.hasC) curve(cxf, A, (x) => clipY(1 / (TAU * Math.max(x, 0.5) * C)), 1, 200, COL.rw, 2.2, { dash: [7, 4] });
     if (res.hasR) curve(cxf, A, () => R, 0, 200, COL.muted, 1.4, { dash: [5, 4] });
     const xv = res.hasL ? res.XL : res.XC;
-    cxf.fillStyle = res.hasL ? COL.rw2 : COL.rw; cxf.beginPath(); cxf.arc(A.X(f), A.Y(Math.min(xv, 400)), 5, 0, TAU); cxf.fill();
+    cxf.fillStyle = res.hasL ? COL.rw2 : COL.rw; if (xv <= 400) { cxf.beginPath(); cxf.arc(A.X(f), A.Y(xv), 5, 0, TAU); cxf.fill(); } else { arrow(cxf, A.X(f), A.Y(330), A.X(f), A.Y(396), cxf.fillStyle, 2, 8); label(cxf, nf(xv, 0) + " Ω", A.X(f) + (f > 150 ? -34 : 34), A.Y(345), cxf.fillStyle, { size: 12 }); }
   }
   bindSeg("mode", (v) => { mode = v; show(); });
   const sf = bindRange("f", (v) => v + " Hz", (v) => { f = v; show(); });
