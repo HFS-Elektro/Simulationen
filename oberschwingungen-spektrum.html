@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="oberschwingungen-spektrum|sim|33c2bc35129f">
+<meta name="hfs-app" content="oberschwingungen-spektrum|sim|93de7adef159">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Oberschwingungen: Zeiger">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -12,6 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oberschwingungen: Zeiger, Liniendiagramm und Spektrum</title>
 <link rel="stylesheet" href="fonts/barlow.css">
+<link rel="stylesheet" href="fonts/ibmplexmono.css">
 <link rel="stylesheet" href="fonts/barlowsemicondensed.css">
 <link rel="stylesheet" href="fonts/jetbrainsmono.css">
 <style>
@@ -77,6 +78,7 @@ details.folgen summary { font-family: var(--f-disp); font-weight: 600; text-tran
 details.folgen ul { margin: 8px 0 0; padding-left: 1.2em; }
 sub { font-size: .72em; }
 </style>
+<style id="hfs-look">html:root{--bg:#EDF2F5;--panel:#FFFFFF;--fg:#13202A;--muted:#586B78;--line:#D2DDE4;--accent:#0089C4;--f-disp:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0D151B;--panel:#142028;--fg:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}}html:root[data-theme="dark"]{--bg:#0D151B;--panel:#142028;--fg:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}</style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
 <body>

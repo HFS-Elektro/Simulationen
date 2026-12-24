@@ -23,6 +23,8 @@
   color:#fff;font:800 13px/1 var(--hfs-font);letter-spacing:.06em}
 .hfs-home .hfs-back{font-size:18px;line-height:1;opacity:.85}
 .hfs-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.9;font-weight:500}
+.hfs-bar .hfs-zwei{border:1px solid rgba(255,255,255,.35)}
+.hfs-bar .hfs-zwei:hover{background:rgba(255,255,255,.12)}
 .hfs-bar .hfs-share{background:var(--hfs-blue)}
 .hfs-bar .hfs-share:hover{background:var(--hfs-blue-dk)}
 .hfs-bar .hfs-cc{padding:0 6px;opacity:.9;font-weight:500;font-size:12px}
@@ -85,12 +87,12 @@
 /* ---------- Lösungssperre: Antwortfeld je Aufgabe ---------- */
 .hfs-ans{all:initial;box-sizing:border-box;display:grid;gap:8px;margin:8px 0 14px;font:400 15px/1.45 var(--hfs-font);color:var(--hfs-navy)}
 .hfs-ans *{box-sizing:border-box;font-family:var(--hfs-font)}
-.hfs-ans textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:1.5px solid var(--hfs-line);border-radius:10px;
-  background:#fff;color:var(--hfs-navy);font:400 16px/1.4 var(--hfs-font)}
+.hfs-ans textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:1.5px solid var(--hfs-feld-line,var(--hfs-line));border-radius:10px;
+  background:#fff;color:var(--hfs-navy);font:400 16px/1.4 var(--hfs-font);background:var(--hfs-feld,#fff);color:var(--hfs-feld-ink,#13202A)}
 .hfs-ans textarea:focus{outline:none;border-color:var(--hfs-blue);box-shadow:0 0 0 3px rgba(0,137,196,.18)}
-.hfs-ans textarea[readonly]{background:var(--hfs-bg)}
+.hfs-ans textarea[readonly]{background:var(--hfs-feld-aus,var(--hfs-bg))}
 .hfs-ans .hfs-row{justify-content:flex-start;align-items:center}
-.hfs-ans .hfs-hint{font-size:13px;color:var(--hfs-muted)}
+.hfs-ans .hfs-hint{font-size:13px;color:var(--hfs-feld-hint,var(--hfs-muted))}
 .hfs-sol{border-left:4px solid var(--hfs-ok);background:var(--hfs-ok-lt);border-radius:0 10px 10px 0;padding:10px 14px;color:var(--hfs-navy);font-size:15px}
 .hfs-sol b.hfs-sol-h{display:block;margin-bottom:4px;color:var(--hfs-ok);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .hfs-sol p{margin:.3em 0}

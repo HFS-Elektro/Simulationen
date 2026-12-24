@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="messen-0100-600|sim|95b1383dd1d7">
+<meta name="hfs-app" content="messen-0100-600|sim|e5ca4a3e5886">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Prüfen nach DIN VDE 0100">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -86,6 +86,7 @@ select { font: 500 .9rem var(--f-body); padding: 6px 8px; border-radius: 8px; bo
 footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid var(--line); padding-top: 10px }
 [hidden] { display: none !important }
 </style>
+<style id="hfs-look">html:root{--bg:#EDF2F5;--surface:#FFFFFF;--surface2:#F5F8FA;--ink:#13202A;--muted:#586B78;--line:#D2DDE4;--accent:#0089C4;--accent-ink:#FFFFFF;--f-head:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}}html:root[data-theme="dark"]{--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}</style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
 <body>
@@ -342,7 +343,7 @@ function draw() {
   const xV = 20, yT = 20, ys = [70, 170, 270], xC = 560;
   let g = `<rect x="${xV}" y="${yT}" width="300" height="310" rx="10" class="box"/>` + T(xV + 150, yT + 300, 'UNTERVERTEILUNG', 't-b');
   // Einspeisung
-  g += `<path d="M0 40 H${xV + 30}" class="w" style="stroke:var(--L)"/>` + T(4, 58, 'Einspeisung', 't-m', 'start');
+  g += `<path d="M0 40 H${xV + 30}" class="w" style="stroke:var(--L)"/>` + T(24, 74, 'Einspeisung', 't-m', 'start');
   const sw = (x, y, on, lbl, col = 'var(--ink)') => `<rect x="${x}" y="${y - 14}" width="40" height="28" rx="4" fill="var(--surface2)" stroke="${col}" stroke-width="1.5"/>` + (on ? `<path d="M${x + 6} ${y}H${x + 34}" stroke="${col}" stroke-width="2.5"/>` : `<path d="M${x + 6} ${y + 6}L${x + 32} ${y - 9}" stroke="var(--warn)" stroke-width="2.5"/>`) + T(x + 20, y - 18, lbl, 't-mono');
   g += sw(xV + 30, 40, S.main, 'Q1 Haupt');
   g += `<path d="M${xV + 70} 40 H${xV + 100}" class="w" style="stroke:var(--L)"/>` + sw(xV + 100, 40, !S.rcdTripped, 'RCD 30 mA', 'var(--accent)');

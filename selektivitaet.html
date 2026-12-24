@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="selektivitaet|sim|b8602d00fcda">
+<meta name="hfs-app" content="selektivitaet|sim|a57cb170035e">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Selektivität">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -36,6 +36,7 @@ button.go { background:var(--warn); border-color:var(--warn); color:#fff; font-s
 .tasks ol { margin:0; padding-left:1.3em; display:flex; flex-direction:column; gap:6px; max-width:85ch } .tasks details { border-top:1px solid var(--line); padding-top:8px } .tasks summary { cursor:pointer; color:var(--accent); font-weight:600 } .tasks details p { margin-top:6px; color:var(--muted) }
 footer.foot { font-size:.8rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 16px; border-top:1px solid var(--line); padding-top:10px }
 </style>
+<style id="hfs-look">html:root{--bg:#EDF2F5;--surface:#FFFFFF;--surface2:#F5F8FA;--ink:#13202A;--muted:#586B78;--line:#D2DDE4;--accent:#0089C4;--accent-ink:#FFFFFF;--f-head:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}}html:root[data-theme="dark"]{--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}</style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
 <body>
@@ -90,10 +91,10 @@ footer.foot { font-size:.8rem; color:var(--muted); display:flex; flex-wrap:wrap;
     </ol>
     <details><summary>Lösungen anzeigen</summary>
       <p>1. Selektivität bedeutet: Nur die Schutzeinrichtung unmittelbar vor der Fehlerstelle schaltet ab. Bei einem Kurzschluss in der Küche soll nur der LS der Küche auslösen, Licht, Kühlschrank und Heizung im restlichen Haus bleiben in Betrieb. Löst stattdessen die Hausanschlusssicherung aus, ist das ganze Haus dunkel, und nur der Netzbetreiber darf sie wechseln.
-      2. Etwa bis 1,1 kA (Richtwert in dieser Simulation). Darüber schmilzt die Sicherung so schnell (unter 10 ms), dass sie gleichzeitig mit oder vor dem LS abschaltet. Bei 4 kA löst deshalb auch die Hausanschlusssicherung aus.
+      2. Etwa bis 1,2 kA (Richtwert in dieser Simulation). Darüber schmilzt die Sicherung so schnell (unter 10 ms), dass sie gleichzeitig mit oder vor dem LS abschaltet. Bei 4 kA löst deshalb auch die Hausanschlusssicherung aus.
       3. Die Grenze sinkt deutlich (auf rund 0,6 kA), weil die kleinere Sicherung schon bei kleineren Strömen sehr schnell schmilzt. Faustregel: Die vorgeschaltete Sicherung sollte mindestens zwei Stufen größer sein, und für hohe Kurzschlussströme braucht man Herstellertabellen.
-      4. Der SLS hat im Kurzschlussbereich eine kurze Verzögerung: Er begrenzt den Strom zunächst nur, schaltet aber erst nach einigen zehn Millisekunden ab. Der nachgeschaltete LS ist dann längst ausgelöst (nach etwa 5–10 ms). Deshalb sind SLS bis zu ihrem Schaltvermögen voll selektiv.
-      5. Im Überlastbereich arbeitet der thermische Auslöser des LS. Bei 30 A ist der B16 nach einigen Sekunden aus, während die 63-A-Sicherung bei 30 A (unter ihrem Nennstrom) gar nicht auslöst. Die Kennlinien liegen hier weit auseinander.</p>
+      4. Der SLS hat im Kurzschlussbereich eine kurze Verzögerung: Er begrenzt den Strom zunächst nur, schaltet aber erst verzögert ab (hier je nach Strom nach etwa 50 bis 230 ms). Der nachgeschaltete LS hat dann längst ausgelöst (nach etwa 5–10 ms). Deshalb ist der SLS zu den üblichen B-Automaten auch bei großen Kurzschlussströmen selektiv. Ausnahme: Beim C32 zeigt die Simulation eine Lücke. Er löst erst ab dem 10-fachen Nennstrom (320 A) unverzögert aus, der SLS schaltet schon vorher ab.
+      5. Im Überlastbereich arbeitet der thermische Auslöser des LS. Bei 30 A ist der B16 in dieser Simulation nach knapp einer Minute aus, während die 63-A-Sicherung bei 30 A (unter ihrem Nennstrom) gar nicht auslöst. Die Kennlinien liegen hier weit auseinander.</p>
     </details>
   </section>
   <footer class="foot"><span>Hans-Freudenberg-Schule Weinheim</span><span>Pablo Disson</span><span>Vereinfachte Kennlinien – die tatsächliche Selektivität im Kurzschlussbereich steht in den Selektivitätstabellen der Hersteller (I²t-Vergleich).</span></footer>
@@ -103,6 +104,7 @@ footer.foot { font-size:.8rem; color:var(--muted); display:flex; flex-wrap:wrap;
 const $ = (s) => document.querySelector(s);
 function nf(v, d = 1) { if (!isFinite(v)) return '–'; return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }); }
 function T(x, y, t, cls = '', a = 'middle', ex = '') { return `<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" ${ex}>${t}</text>`; }
+const SM = matchMedia('(max-width: 560px)'), vb = (id, w, h, y = 0) => $(id).setAttribute('viewBox', `0 ${y} ${w} ${h}`);   // SM: schmaler Bildschirm (Handy) → Bilder hochkant, Schrift bleibt lesbar
 const GG = { 35: [295, 173], 50: [470, 260], 63: [550, 320] };
 const s = { upT: 'gG', upI: 63, dn: 'B16', I: 0, fault: false };
 const fI = (i) => (i >= 1000 ? nf(i / 1000, i >= 10000 ? 0 : 1) + ' kA' : nf(i, 0) + ' A');
@@ -116,53 +118,59 @@ function tUp(I) {
   return k > 1.13 ? 300 / (k * k - 1.2) : Infinity;
 }
 const selective = (I) => { const a = tLS(I, s.dn), b = tUp(I); return isFinite(a) && b > Math.max(1.6 * a, 0.012); };
-function grenze() { let last = null; for (let v = 0; v <= 1000; v++) { const I = slider(v); if (!isFinite(tLS(I, s.dn))) continue; if (selective(I)) last = I; else if (last) return last; } return last; }
+/* Alle Strombereiche ohne Selektivität [von, bis]; bis = Infinity: gilt bis zum größten Kurzschlussstrom */
+function luecken() { const l = []; let von = null; for (let v = 0; v <= 1000; v++) { const I = slider(v), no = isFinite(tLS(I, s.dn)) && !selective(I); if (no && von === null) von = I; if (!no && von !== null) { l.push([von, I]); von = null; } } if (von !== null) l.push([von, Infinity]); return l; }
 function upd() {
   s.I = slider(+$('#ik').value); $('#ik').previousElementSibling.querySelector('output').textContent = fI(s.I);
-  const a = tLS(s.I, s.dn), b = tUp(s.I), sel = selective(s.I), Is = grenze();
-  $('#tD').textContent = fT(a); $('#tU').textContent = fT(b); $('#iS').textContent = Is && Is < 15000 ? '≈ ' + fI(Is) : 'voll selektiv';
+  const a = tLS(s.I, s.dn), b = tUp(s.I), sel = selective(s.I), lk = luecken(), oben = lk.find((x) => x[1] === Infinity), Is = oben ? oben[0] : null, unten = lk.filter((x) => x[1] !== Infinity);
+  $('#tD').textContent = fT(a); $('#tU').textContent = fT(b); $('#iS').textContent = unten.length ? 'nur teilweise selektiv' : Is ? '≈ ' + fI(Is) : 'voll selektiv';
   const v = $('#verdict'), up = s.upT === 'gG' ? `Sicherung gG ${s.upI} A` : `SLS E ${s.upI} A`;
   if (!isFinite(a) && !isFinite(b)) { v.className = 'verdict'; v.innerHTML = '<b class="big">Kein Fehler im Sinne des Schutzes</b>Der Strom ist so klein, dass keine Schutzeinrichtung auslöst.'; }
-  else if (sel) { v.className = 'verdict ok'; v.innerHTML = `<b class="big">Selektiv ✓</b>Der ${s.dn} schaltet nach ${fT(a)} ab, ${isFinite(b) ? `die ${up} bräuchte ${fT(b)}` : `die ${up} löst gar nicht aus`}. Nur die Küche ist ohne Strom.`; }
-  else { v.className = 'verdict no'; v.innerHTML = `<b class="big">Nicht selektiv ✗</b>Bei ${fI(s.I)} ${s.upT === 'gG' ? 'schmilzt die Sicherung' : 'schaltet der vorgeschaltete Schalter'} in ${fT(b)} – genauso schnell oder schneller als der ${s.dn} (${fT(a)}). Das <b>ganze Haus</b> ist dunkel.`; }
+  else if (sel) { v.className = 'verdict ok'; v.innerHTML = `<b class="big">Selektiv ✓</b>Der ${s.dn} schaltet nach ${fT(a)} ab, ${isFinite(b) ? `die ${up} bräuchte ${fT(b)}` : `die ${up} löst gar nicht aus`}. Nur die Küche ist ohne Strom.` + (unten.length ? ` <b>Aber:</b> Zwischen ${fI(unten[0][0])} und ${fI(unten[0][1])} ist diese Kombination nicht selektiv.` : ''); }
+  else { v.className = 'verdict no'; v.innerHTML = `<b class="big">Nicht selektiv ✗</b>Bei ${fI(s.I)} ${s.upT === 'gG' ? 'schmilzt die Sicherung' : 'schaltet der vorgeschaltete Schalter'} in ${fT(b)}${b > a ? ` – das ist zu knapp nach dem ${s.dn} (${fT(a)}). Der Abstand reicht nicht sicher aus` : ` – genauso schnell oder schneller als der ${s.dn} (${fT(a)})`}. Das <b>ganze Haus</b> ist dunkel.`; }
   $('#go').textContent = s.fault ? 'Zurücksetzen' : '⚡ Fehler auslösen';
-  drawHaus(sel, a, b); drawKl(Is);
+  drawHaus(sel, a, b); drawKl(lk);
 }
 function drawHaus(sel, a, b) {
+  const sm = SM.matches;
   const tripUp = s.fault && !sel && isFinite(b), tripDn = s.fault && isFinite(a);
-  let g = `<rect x="20" y="40" width="90" height="70" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>` + T(65, 32, 'Netz / HAK', 't-m') + T(65, 80, '230/400 V', 't-mono');
+  let g = sm ? `<rect x="8" y="26" width="90" height="46" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>` + T(53, 18, 'Netz / HAK', 't-m') + T(53, 53, '230/400 V', 't-mono') : `<rect x="20" y="40" width="90" height="70" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>` + T(65, 32, 'Netz / HAK', 't-m') + T(65, 80, '230/400 V', 't-mono');
   const dev = (x, y, lbl, open, col) => `<rect x="${x}" y="${y - 16}" width="64" height="32" rx="5" fill="var(--surface)" stroke="${col}" stroke-width="2"/>` + (open ? `<path d="M${x + 8} ${y + 8}L${x + 54} ${y - 10}" stroke="var(--warn)" stroke-width="3"/>` : `<path d="M${x + 8} ${y}H${x + 56}" stroke="${col}" stroke-width="3"/>`) + T(x + 32, y - 22, lbl, 't-mono');
-  g += `<path d="M110 75 H160" stroke="var(--L)" stroke-width="3"/>` + dev(160, 75, s.upT === 'gG' ? 'gG ' + s.upI + ' A' : 'SLS E' + s.upI, tripUp, 'var(--up)');
-  g += `<path d="M224 75 H290 V215" stroke="var(--L)" stroke-width="4" fill="none"/>` + T(298, 225, 'Sammelschiene', 't-m', 'start');
+  const vor = s.upT === 'gG' ? 'gG ' + s.upI + ' A' : 'SLS E' + s.upI;
+  if (sm) g += `<path d="M98 49 H150" stroke="var(--L)" stroke-width="3"/>` + dev(150, 49, vor, tripUp, 'var(--up)') + `<path d="M214 49 H250 V92 H20 V286" stroke="var(--L)" stroke-width="4" fill="none"/>` + T(258, 88, 'Sammelschiene', 't-m', 'start');
+  else g += `<path d="M110 75 H160" stroke="var(--L)" stroke-width="3"/>` + dev(160, 75, vor, tripUp, 'var(--up)') + `<path d="M224 75 H290 M290 38 V215" stroke="var(--L)" stroke-width="4" fill="none"/>` + T(298, 225, 'Sammelschiene', 't-m', 'start');
   const kreise = [['Küche (Fehler)', s.dn], ['Wohnen', 'B16'], ['Licht', 'B10'], ['Heizung', 'B16']];
   kreise.forEach(([n, ls], i) => {
-    const y = 40 + i * 52, open = i === 0 && tripDn, dark = tripUp || open;
-    g += `<path d="M290 ${y} H330" stroke="var(--L)" stroke-width="3"/>` + dev(330, y, ls, open, 'var(--down)') + `<path d="M394 ${y} H560" stroke="var(--L)" stroke-width="3"/>`;
-    g += `<circle cx="580" cy="${y}" r="15" fill="${dark ? 'var(--surface2)' : 'var(--lamp)'}" stroke="var(--muted)" stroke-width="2"/>` + T(605, y + 4, n, 't-b', 'start', dark ? 'style="fill:var(--muted)"' : '');
-    if (i === 0 && s.fault) g += `<path d="M480 ${y - 18} l-8 14 h10 l-8 14" stroke="var(--warn)" stroke-width="3" fill="none"/>` + T(480, y + 26, fI(s.I), 't-mono', 'middle', 'style="fill:var(--warn)"');
+    const y = sm ? 130 + i * 52 : 40 + i * 52, x0 = sm ? 20 : 290, xd = sm ? 52 : 330, xl = sm ? 232 : 580, xf = sm ? 168 : 480, open = i === 0 && tripDn, dark = tripUp || open;
+    g += `<path d="M${x0} ${y} H${xd}" stroke="var(--L)" stroke-width="3"/>` + dev(xd, y, ls, open, 'var(--down)') + `<path d="M${xd + 64} ${y} H${xl - 16}" stroke="var(--L)" stroke-width="3"/>`;
+    g += `<circle cx="${xl}" cy="${y}" r="15" fill="${dark ? 'var(--surface2)' : 'var(--lamp)'}" stroke="var(--muted)" stroke-width="2"/>` + T(xl + 23, y + 4, n, 't-b', 'start', dark ? 'style="fill:var(--muted)"' : '');
+    if (i === 0 && s.fault) g += `<path d="M${xf} ${y - 18} l-8 14 h10 l-8 14" stroke="var(--warn)" stroke-width="3" fill="none"/>` + T(xf, y + 26, fI(s.I), 't-mono', 'middle', 'style="fill:var(--warn)"');
   });
-  if (s.fault && tripUp) g += `<rect x="20" y="200" width="250" height="40" rx="8" fill="var(--warn)" opacity=".12"/>` + T(30, 225, 'Ganzes Haus ohne Strom!', 't-b', 'start', 'style="fill:var(--warn)"');
-  $('#haus').innerHTML = g;
+  if (s.fault && tripUp) g += `<rect x="20" y="${sm ? 314 : 200}" width="250" height="40" rx="8" fill="var(--warn)" opacity=".12"/>` + T(30, sm ? 339 : 225, 'Ganzes Haus ohne Strom!', 't-b', 'start', 'style="fill:var(--warn)"');
+  vb('#haus', sm ? 360 : 720, sm ? 360 : 250); $('#haus').innerHTML = g;
 }
-function drawKl(Is) {
-  const W = 640, H = 380, P = { l: 56, r: 14, t: 14, b: 34 }, lx = (i) => Math.log10(i), X = (i) => P.l + (lx(i) - 0) / 4.3 * (W - P.l - P.r), Y = (t) => P.t + (Math.log10(1e4) - Math.log10(Math.max(0.001, Math.min(t, 1e4)))) / 7 * (H - P.t - P.b);
+function drawKl(lk) {
+  const W = SM.matches ? 360 : 640, H = 380, P = { l: 56, r: 14, t: 14, b: 34 }, lx = (i) => Math.log10(i), X = (i) => P.l + (lx(i) - 0) / 4.3 * (W - P.l - P.r), Y = (t) => P.t + (Math.log10(1e4) - Math.log10(Math.max(0.001, Math.min(t, 1e4)))) / 7 * (H - P.t - P.b);
   let g = '';
   [1, 10, 100, 1000, 10000].forEach((i) => (g += `<line x1="${X(i)}" y1="${P.t}" x2="${X(i)}" y2="${H - P.b}" stroke="var(--grid)"/>` + T(X(i), H - P.b + 15, fI(i), 't-m')));
   [0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000].forEach((t) => (g += `<line x1="${P.l}" y1="${Y(t)}" x2="${W - P.r}" y2="${Y(t)}" stroke="var(--grid)"/>` + T(P.l - 6, Y(t) + 4, t < 1 ? nf(t * 1000, 0) + ' ms' : nf(t, 0) + ' s', 't-m', 'end')));
-  if (Is && Is < 15000) g += `<rect x="${X(Is)}" y="${P.t}" width="${W - P.r - X(Is)}" height="${H - P.t - P.b}" fill="var(--warn)" opacity=".08"/>` + `<line x1="${X(Is)}" y1="${P.t}" x2="${X(Is)}" y2="${H - P.b}" stroke="var(--warn)" stroke-dasharray="5 4"/>` + T(X(Is) + 4, P.t + 14, 'Selektivitätsgrenze ' + fI(Is), 't-m', 'start', 'style="fill:var(--warn)"');
+  lk.forEach(([von, bis]) => { const x1 = X(von), x2 = bis === Infinity ? W - P.r : X(bis); g += `<rect x="${x1}" y="${P.t}" width="${x2 - x1}" height="${H - P.t - P.b}" fill="var(--warn)" opacity=".1"/><line x1="${x1}" y1="${P.t}" x2="${x1}" y2="${H - P.b}" stroke="var(--warn)" stroke-dasharray="5 4"/>`;
+    if (bis === Infinity && lk.length > 1) g += T(W - P.r - 4, H - P.b - 8, 'rot: nicht selektiv', 't-m', 'end', 'style="fill:var(--warn)"');
+    else if (bis === Infinity) g += x1 > W * 0.6 ? T(x1 - 4, H - P.b - 8, 'Selektivitätsgrenze ' + fI(von), 't-m', 'end', 'style="fill:var(--warn)"') : T(x1 + 4, H - P.b - 8, 'nicht selektiv ab ' + fI(von), 't-m', 'start', 'style="fill:var(--warn)"'); });
   const path = (f, col, lbl) => { let d = '', on = false; for (let v = 0; v <= 430; v++) { const I = Math.pow(10, v / 100), t = f(I); if (!isFinite(t) || t > 1e4) { on = false; continue; } d += (on ? 'L' : 'M') + X(I).toFixed(1) + ' ' + Y(t).toFixed(1); on = true; } return `<path d="${d}" fill="none" stroke="var(${col})" stroke-width="3"/>`; };
   g += path((I) => tLS(I, s.dn), '--down') + path(tUp, '--up');
   g += T(W - P.r - 4, P.t + 30, 'LS ' + s.dn, 't-b', 'end', 'style="fill:var(--down)"') + T(W - P.r - 4, P.t + 48, (s.upT === 'gG' ? 'gG ' : 'SLS E') + s.upI + ' A', 't-b', 'end', 'style="fill:var(--up)"');
   g += `<line x1="${X(s.I)}" y1="${P.t}" x2="${X(s.I)}" y2="${H - P.b}" stroke="var(--ink)" stroke-width="2"/>`;
   const a = tLS(s.I, s.dn), b = tUp(s.I); if (isFinite(a)) g += `<circle cx="${X(s.I)}" cy="${Y(a)}" r="6" fill="var(--down)" stroke="var(--surface)" stroke-width="2"/>`; if (isFinite(b) && b < 1e4) g += `<circle cx="${X(s.I)}" cy="${Y(b)}" r="6" fill="var(--up)" stroke="var(--surface)" stroke-width="2"/>`;
   g += T(W - P.r, H - 3, 'Strom I', 't-m', 'end') + T(P.l + 4, P.t + 10, 'Auslösezeit t', 't-m', 'start');
-  $('#kl').innerHTML = g;
+  vb('#kl', W, H); $('#kl').innerHTML = g;
 }
 function seg(id, cb) { const box = document.getElementById(id); box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); cb(b.dataset.v); }); }
 seg('upT', (v) => { s.upT = v; s.fault = false; upd(); }); seg('upI', (v) => { s.upI = +v; s.fault = false; upd(); }); seg('dn', (v) => { s.dn = v; s.fault = false; upd(); });
 seg('pre', (v) => { $('#ik').value = Math.round(Math.log10(+v / 5) / 3.5 * 1000); s.fault = false; upd(); });
 $('#ik').addEventListener('input', () => { s.fault = false; upd(); });
 $('#go').addEventListener('click', () => { s.fault = !s.fault; $('#go').textContent = s.fault ? 'Zurücksetzen' : '⚡ Fehler auslösen'; upd(); });
+SM.addEventListener('change', upd);
 upd();
 </script>
 

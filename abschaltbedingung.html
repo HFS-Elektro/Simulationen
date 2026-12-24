@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="abschaltbedingung|sim|fd2b5ece704c">
+<meta name="hfs-app" content="abschaltbedingung|sim|0d7f4e551a2f">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Abschaltbedingung und Sc">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -85,6 +85,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
 :root[data-theme="dark"] { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0; --r2: #D2DAE2 }
 #vRL, #vZs, #vZm { color: var(--r2) } #vIk, #vIa { color: var(--i) } #vUB { color: var(--u) }
 </style>
+<style id="hfs-look">html:root{--bg:#EDF2F5;--surface:#FFFFFF;--surface2:#F5F8FA;--ink:#13202A;--muted:#586B78;--line:#D2DDE4;--accent:#0089C4;--accent-ink:#FFFFFF;--f-head:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}}html:root[data-theme="dark"]{--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}</style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
 <body>
@@ -230,7 +231,8 @@ function calc() {
   $('#formula').innerHTML = `Z<sub>s</sub> = ${nf(s.zv, 2)} Ω + 2 · ${s.l} m / (56 · ${nf(s.A, 1)} mm²) = <b>${nf(Zs, 3)} Ω</b> ${okZ ? '≤' : '>'} Z<sub>s,max</sub> = ${f < 1 ? '⅔ · ' : ''}230 V / ${nf(Ia, 0)} A = <b>${nf(Zmax, 3)} Ω</b>`;
   const v = $('#verdict'); v.className = 'verdict ' + (ok ? 'ok' : 'no');
   v.innerHTML = okZ ? `<b class="big">Abschaltbedingung erfüllt ✓</b>Z<sub>s</sub> ≤ Z<sub>s,max</sub>: Im Fehlerfall fließen ${nf(Ik, 0)} A ≥ I<sub>a</sub> = ${nf(Ia, 0)} A. ${s.typ === 'gG' ? 'Die Sicherung' : 'Der LS'} schaltet rechtzeitig ab. Die Leitung dürfte bis ${nf(lmax, 0)} m lang sein.`
-    : s.rcd ? `<b class="big">Erfüllt – aber nur durch den RCD</b>Z<sub>s</sub> ist zu groß für ${s.typ === 'gG' ? 'die Sicherung' : 'den LS'} (I<sub>k</sub> = ${nf(Ik, 0)} A < I<sub>a</sub> = ${nf(Ia, 0)} A). Der RCD 30 mA übernimmt den Fehlerschutz und schaltet in höchstens 40 ms ab.`
+    : s.rcd ? `<b class="big">Erfüllt – aber nur durch den RCD</b>Z<sub>s</sub> ist zu groß für ${s.typ === 'gG' ? 'die Sicherung' : 'den LS'} (${Ik >= Ia ? `I<sub>k</sub> = ${nf(Ik, 0)} A reicht nur ohne die Reserve der ⅔-Regel` : `I<sub>k</sub> = ${nf(Ik, 0)} A < I<sub>a</sub> = ${nf(Ia, 0)} A`}). Der RCD 30 mA übernimmt den Fehlerschutz und schaltet in höchstens 40 ms ab.`
+    : Ik >= Ia ? `<b class="big">Abschaltbedingung mit ⅔-Regel NICHT erfüllt ✗</b>Rechnerisch fließen zwar ${nf(Ik, 0)} A ≥ I<sub>a</sub> = ${nf(Ia, 0)} A. Der gemessene Wert Z<sub>s</sub> = ${nf(Zs, 2)} Ω liegt aber über ⅔ · U<sub>0</sub> / I<sub>a</sub> = ${nf(Zmax, 2)} Ω. Die Reserve fehlt: Wird die Leitung im Betrieb warm, steigt ihr Widerstand und der Strom sinkt. Abhilfe: Querschnitt erhöhen, Leitung kürzen, ${s.typ === 'C' ? 'Charakteristik B, ' : ''}RCD einsetzen.`
     : `<b class="big">Abschaltbedingung NICHT erfüllt ✗</b>I<sub>k</sub> = ${nf(Ik, 0)} A ist kleiner als I<sub>a</sub> = ${nf(Ia, 0)} A. Abschaltung erst nach ${fmtT(t)} statt ${s.ta === 5 ? '5' : '0,4'} s – so lange liegt am Gehäuse eine Berührungsspannung von etwa ${nf(UB, 0)} V an. Abhilfe: Querschnitt erhöhen, Leitung kürzen, ${s.typ === 'C' ? 'Charakteristik B, ' : ''}RCD einsetzen.`;
   drawNet(); drawChart();
 }

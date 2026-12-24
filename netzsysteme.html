@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="hfs-app" content="netzsysteme|sim|2821121de812">
+<meta name="hfs-app" content="netzsysteme|sim|b1e05be948bf">
 <meta name="theme-color" content="#13202A">
 <meta name="apple-mobile-web-app-title" content="Netzsysteme TN, TT und I">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -93,6 +93,7 @@ footer.foot { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: w
 :root[data-theme="dark"] { --u: #5CB4FF; --i: #FF6F62; --p: #5BD488; --r: #A9B4C0; --r2: #D2DAE2 }
 #vI { color: var(--i) } #vU { color: var(--u) } #vU.alarm { text-decoration: underline wavy var(--warn); text-underline-offset: 4px; font-weight: 700 }
 </style>
+<style id="hfs-look">html:root{--bg:#EDF2F5;--surface:#FFFFFF;--surface2:#F5F8FA;--ink:#13202A;--muted:#586B78;--line:#D2DDE4;--accent:#0089C4;--accent-ink:#FFFFFF;--f-head:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}}html:root[data-theme="dark"]{--bg:#0D151B;--surface:#142028;--surface2:#1A2832;--ink:#E2EBF1;--muted:#93A6B3;--line:#2A3B47;--accent:#29B6F0;--accent-ink:#062030;--hfs-feld:#142028;--hfs-feld-ink:#E2EBF1;--hfs-feld-aus:#1A2832;--hfs-feld-line:#2A3B47;--hfs-feld-hint:#93A6B3}</style>
 <link rel="stylesheet" href="hfs-app.css">
 </head>
 <body>
@@ -220,12 +221,12 @@ function compute() {
   if (f === 'ks') {
     if (tn) { I = 230 / (ZV + RL); UB = I * RPE; path = 'tn'; cap = 'nur über Metall: Z<sub>s</sub> = Z<sub>v</sub> + R<sub>L</sub>'; }
     else if (sys === 'TT') { I = 230 / (s.RA + s.RB + RL / 2); UB = I * s.RA; path = 'tt'; cap = 'über das Erdreich: R<sub>A</sub> + R<sub>B</sub>'; }
-    else { I = 230 / (s.RA + 460); UB = I * s.RA; path = 'it1'; cap = 'nur über die Netzkapazitäten (≈ 460 Ω)'; }
+    else { I = 230 / Math.hypot(s.RA, 460); UB = I * s.RA; path = 'it1'; cap = 'nur über die Netzkapazitäten (≈ 460 Ω)'; }
     const tLs = sys === 'IT' ? Infinity : lsT(I), tR = s.rcd && sys !== 'TNC' && sys !== 'IT' && I >= 0.0225 ? 0.03 : Infinity;
-    t = Math.min(tLs, tR); by = !isFinite(t) ? 'keins' : tR < tLs ? 'RCD' : 'LS (magnetisch)';
+    t = Math.min(tLs, tR); by = !isFinite(t) ? 'keins' : tR < tLs ? 'RCD' : I >= IA ? 'LS (magnetisch)' : 'LS (thermisch)';
     if (sys === 'IT') { kind = 'info'; by = 'Meldung'; info = `<b class="big">1. Fehler: keine Abschaltung – Meldung durch die Isolationsüberwachung</b>Der Trafo ist nicht geerdet. Es fließen nur ${fI(I)} über die Leitungskapazitäten zurück. Die Berührungsspannung beträgt U<sub>B</sub> = ${nf(UB, 1)} V${UB > 50 ? ' – bei diesem schlechten Erder schon zu viel!' : ' und bleibt ungefährlich'}. Der Betrieb läuft weiter, der Fehler muss aber schnell gesucht werden.`; danger = UB > 50; if (danger) kind = 'no'; }
     else if (isFinite(t) && t <= (sys === 'TT' ? 0.2 : 0.4)) { kind = 'ok'; info = `<b class="big">Abschaltung rechtzeitig ✓</b>${by === 'RCD' ? 'Der RCD erkennt die Differenz zwischen hin- und zurückfließendem Strom' : `Der große Fehlerstrom (${fI(I)} ≥ 5 · I<sub>n</sub> = 80 A) löst den magnetischen Auslöser aus`} und schaltet in ${fT(t)} ab. Die Berührungsspannung von ${nf(UB, 0)} V liegt nur ganz kurz an.`; }
-    else { kind = 'no'; danger = UB > 50; info = `<b class="big">Keine rechtzeitige Abschaltung ✗</b>Es fließen nur ${fI(I)} – zu wenig für den magnetischen Auslöser (80 A)${I < IN * 1.13 ? ', sogar weniger als der Nennstrom: Der LS löst nie aus' : ''}. Am Gehäuse liegen <b>${nf(UB, 0)} V dauerhaft</b> an. ${sys === 'TT' ? 'Im TT-System ist deshalb ein <b>RCD vorgeschrieben</b>.' : ''}`; }
+    else { kind = 'no'; danger = UB > 50; info = `<b class="big">Keine rechtzeitige Abschaltung ✗</b>Es fließen nur ${fI(I)} – zu wenig für den magnetischen Auslöser (80 A)${I < IN ? ', sogar weniger als der Nennstrom: Der LS löst nie aus' : I < IN * 1.13 ? ', kaum mehr als der Nennstrom: Der LS löst nie aus' : `. Nur der thermische Auslöser spricht an, etwa nach ${nf(t, 0)} s – viel zu spät`}. Am Gehäuse liegen <b>${nf(UB, 0)} V ${isFinite(t) ? 'so lange' : 'dauerhaft'}</b> an. ${sys === 'TT' ? 'Im TT-System ist deshalb ein <b>RCD vorgeschrieben</b>.' : ''}`; }
   } else if (f === 'pen') {
     if (sys === 'IT') { kind = 'info'; info = '<b class="big">Nicht vorgesehen</b>In IT-Systemen wird der Neutralleiter meist nicht mitgeführt.'; }
     else if (sys === 'TNC' || sys === 'TNCS') {
@@ -272,7 +273,7 @@ function update() {
   $('#vP').textContent = s.fault ? R.by : (s.rcd ? 'LS + RCD' : s.sys === 'IT' ? 'LS + IMD' : 'LS B16'); $('#vPf').innerHTML = s.rcd ? 'RCD löst bei ≥ 22,5 mA aus' : 'LS: magnetisch ab 80 A';
   $('#vT').textContent = s.fault ? fT(R.t) : '–';
   $('#calc').innerHTML = s.fault && s.fall === 'ks' ? (s.sys === 'TT' ? `I<sub>F</sub> = 230 V / (R<sub>A</sub> + R<sub>B</sub> + R<sub>L</sub>/2) = 230 V / (${nf(s.RA, 0)} Ω + ${nf(s.RB, 1)} Ω + 0,3 Ω) = ${fI(R.I)} · U<sub>B</sub> = I<sub>F</sub> · R<sub>A</sub> = ${nf(R.UB, 0)} V` :
-    s.sys === 'IT' ? `I<sub>F</sub> ≈ 230 V / (R<sub>A</sub> + X<sub>C</sub>) = 230 V / (${nf(s.RA, 0)} Ω + 460 Ω) = ${fI(R.I)} · U<sub>B</sub> = I<sub>F</sub> · R<sub>A</sub> = ${nf(R.UB, 1)} V` :
+    s.sys === 'IT' ? `I<sub>F</sub> ≈ 230 V / √(R<sub>A</sub>² + X<sub>C</sub>²) = 230 V / √((${nf(s.RA, 0)} Ω)² + (460 Ω)²) = ${fI(R.I)} · U<sub>B</sub> = I<sub>F</sub> · R<sub>A</sub> = ${nf(R.UB, 1)} V` :
     `I<sub>F</sub> = 230 V / (Z<sub>v</sub> + R<sub>L</sub>) = 230 V / (0,3 Ω + 0,6 Ω) = ${fI(R.I)} · U<sub>B</sub> ≈ I<sub>F</sub> · R<sub>PE</sub> = ${fI(R.I)} · 0,3 Ω = ${nf(R.UB, 0)} V`) : '';
   draw();
 }
@@ -291,7 +292,7 @@ function draw() {
   g += T(xT - 6, 30, 'TRANSFORMATOR', 't-b');
   yL.forEach((y, i) => { g += `<path d="M${xS} ${y}H40` + ' a7 7 0 0 1 14 0'.repeat(4) + `H${xT + 40}" stroke="var(${['--L1', '--L2', '--L3'][i]})" stroke-width="2.6" fill="none"/><circle cx="${xS}" cy="${y}" r="3" fill="var(--ink)"/>`; });
   g += `<path d="M${xS} ${yL[0]}V${yL[2]}" stroke="var(--ink)" stroke-width="2.6"/>`;
-  yL.forEach((y, i) => { g += W(`M${xT + 40} ${y}H${xD + 20 + (i === 0 ? 0 : 0)}`, ['--L1', '--L2', '--L3'][i]) + T(xT + 46 + i * 0, y - 4, 'L' + (i + 1), 't-m', 'start'); });
+  yL.forEach((y, i) => { g += W(`M${xT + 40} ${y}H${i === 0 ? xD + 20 : xD}`, ['--L1', '--L2', '--L3'][i]) + T(xT + 46 + i * 0, y - 4, 'L' + (i + 1), 't-m', 'start'); });
   // Sternpunkt-Leiter
   const star = `M${xS} ${yL[2]} V${sys === 'IT' ? 120 : 130}`;
   if (sys === 'IT') g += `<path d="${star}" stroke="var(--muted)" stroke-width="2"/>` + T(xS + 4, 134, 'Sternpunkt isoliert', 't-m', 'start') + `<path d="M${xT - 60} 175 h20 M${xT - 50} 165 v20" stroke="none"/>` +
@@ -306,7 +307,7 @@ function draw() {
   else { g += PE(`M${xD - 30} 230 V${yPE + 70} H${xD - 70} V${yPE + 90}`) + earth(xD - 70, yPE + 90, sub('R', 'A') + ' = ' + nf(s.RA, 0) + ' Ω'); }
   if (penBreak) { const y = sys === 'TNS' || sys === 'TT' ? yN : 130; g += `<rect x="${bx - 8}" y="${y - 12}" width="16" height="24" fill="var(--surface2)"/><path d="M${bx - 9} ${y - 10}l18 20M${bx + 9} ${y - 10}l-18 20" stroke="var(--fault)" stroke-width="3"/>` + T(bx, y + 26, 'Bruch', 't-b', 'middle', 'style="fill:var(--fault)"'); }
   // Verteiler mit LS (und RCD)
-  g += `<rect x="${xV}" y="30" width="96" height="${s.rcd ? 140 : 80}" rx="8" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>` + T(xV + 48, 26, 'VERTEILER', 't-m');
+  g += `<rect x="${xV}" y="18" width="96" height="${s.rcd ? 152 : 90}" rx="8" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>` + T(xV + 48, 13, 'VERTEILER', 't-m');
   const open = tripped && s.fall !== 'pen';
   g += `<rect x="${xV + 14}" y="${yL[0] - 12}" width="34" height="24" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>` + (open ? `<path d="M${xV + 18} ${yL[0] + 6}L${xV + 44} ${yL[0] - 8}" stroke="var(--warn)" stroke-width="2.5"/>` : `<path d="M${xV + 18} ${yL[0]}H${xV + 44}" stroke="var(--ink)" stroke-width="2.5"/>`) + T(xV + 31, yL[0] - 16, 'B16', 't-mono');
   if (s.rcd) g += `<rect x="${xV + 56}" y="${yL[0] - 12}" width="30" height="${yN - yL[0] + 24}" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>` + T(xV + 71, yN + 26, 'RCD', 't-mono') + (open && R.by === 'RCD' ? T(xV + 71, yN + 40, 'AUS', 't-b', 'middle', 'style="fill:var(--warn)"') : '');
@@ -318,7 +319,7 @@ function draw() {
   if (s.fault && (s.fall === 'ks' || s.fall === 'f2')) g += `<path d="M${xD + 20} 230 l-8 14 h10 l-8 14" stroke="var(--fault)" stroke-width="3" fill="none"/>`;
   // Gerät 2 (für IT 2. Fehler)
   if (sys === 'IT' && s.fall === 'f2') {
-    g += `<rect x="${xD + 120}" y="230" width="70" height="80" rx="10" fill="var(--dev)" stroke="var(--muted)" stroke-width="2"/>` + T(xD + 155, 252, 'GERÄT 2', 't-b') + W(`M${xD + 20} ${yL[1]} H${xD + 160} V230`, '--L2') + PE(`M${xD + 130} 310 V318 H${xD - 30} V310`);
+    g += `<rect x="${xD + 120}" y="230" width="70" height="80" rx="10" fill="var(--dev)" stroke="var(--muted)" stroke-width="2"/>` + T(xD + 155, 252, 'GERÄT 2', 't-b') + W(`M${xD} ${yL[1]} H${xD + 160} V230`, '--L2') + PE(`M${xD + 130} 310 V318 H${xD - 30} V310`);
     if (s.fault) g += `<path d="M${xD + 160} 230 l-8 14 h10 l-8 14" stroke="var(--fault)" stroke-width="3" fill="none"/>`;
   }
   // Fehlerschleife

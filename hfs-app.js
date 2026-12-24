@@ -307,8 +307,25 @@
       .observe(q, { childList: true, characterData: true, subtree: true });
   }
 
+  /* ---------- Kopf- und Fußleiste bündig an den Rand, auch wenn die App dem body einen Innenabstand gibt ---------- */
+  function initRand() {
+    var bar = doc.getElementById('hfs-bar'), foot = doc.getElementById('hfs-foot');
+    function rand() {
+      var c = getComputedStyle(doc.body), t = parseFloat(c.paddingTop) || 0, r = parseFloat(c.paddingRight) || 0,
+        b = parseFloat(c.paddingBottom) || 0, l = parseFloat(c.paddingLeft) || 0;
+      [bar, foot].forEach(function (e) {
+        if (!e || e.classList.contains('hfs-float') || e.parentNode !== doc.body || !(t || r || b || l)) return;
+        e.style.width = 'calc(100% + ' + (l + r) + 'px)'; e.style.maxWidth = 'none';
+        e.style.marginLeft = -l + 'px'; e.style.marginRight = -r + 'px';
+        if (e === bar) { e.style.marginTop = -t + 'px'; e.style.marginBottom = t + 'px' } else e.style.marginBottom = -b + 'px';
+      });
+    }
+    rand(); window.addEventListener('resize', rand);
+  }
+
   function start() {
     initBar();
+    initRand();
     try { initSolutions() } catch (e) { if (window.console) console.warn('Lösungssperre:', e) }
     if (APP.id === 'zuordnen') initZuordnen();
     if (APP.id === 'lernkartei') initLernkartei();
